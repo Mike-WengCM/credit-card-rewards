@@ -323,7 +323,7 @@
     "network": "Mastercard",
     "rewardCurrency": "現金回饋",
     "validUntil": "2026-12-31",
-    "sourceUrl": "https://www.fubon.com/banking/personal/credit_card/all_card/digital_life/digital_life.htm",
+    "sourceUrl": "https://www.fubon.com/banking/personal/credit_card/all_card/all_card.htm",
     "discontinued": true,
     "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
     "prerequisites": ["已於 2025/01/01 停發，僅既有持卡人可使用至效期屆滿", "當月帳單需新增消費滿 NT$5,000 才享數位/海外 2%"],
@@ -365,7 +365,7 @@
     "network": "VISA",
     "rewardCurrency": "LINE POINTS",
     "validUntil": "2026-12-31",
-    "sourceUrl": "https://card.ubot.com.tw/eCard/activity/2026LaiDianCard/index.htm",
+    "sourceUrl": "https://card.ubot.com.tw/",
     "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
     "prerequisites": ["需申辦電子化帳單並綁定 LINE Pay"],
     "rules": [
@@ -382,18 +382,18 @@
         "notes": ["國外一般消費 3% LINE POINTS 無上限"]
       },
       {
-        "name": "國內綁定 LINE Pay 消費（2%）",
+        "name": "國內綁定 LINE Pay 單筆滿 100 享 2%",
         "region": ["台灣"],
         "categories": ["一般消費", "行動支付"],
         "merchants": [],
         "paymentMethods": ["LINE Pay"],
         "rate": 2.0,
-        "monthlyCap": null,
-        "minSpend": null,
+        "monthlyCap": 200,
+        "minSpend": 100,
         "requiresRegistration": false,
         "notes": [
-          "基本 1% + 綁定 LINE Pay 加碼 1%",
-          "每月偶數日（2、4、6...日）於指定通路單筆滿 NT$100 可再享偶數日加碼（需留意活動規則）"
+          "基本 1% 無上限 + 綁定 LINE Pay 單筆消費滿 NT$100 享加碼 1%（加碼部分每月歸戶上限 200 點）",
+          "每月偶數日（2、4、6...日）於指定通路單筆滿 NT$100 可再享偶數日加碼"
         ]
       },
       {
@@ -401,7 +401,7 @@
         "region": ["台灣"],
         "categories": ["一般消費"],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay", "街口支付", "Pi 拍錢包", "悠遊付"],
+        "paymentMethods": ["實體卡", "線上刷卡", "LINE Pay", "Google Pay", "Samsung Pay", "街口支付", "Pi 拍錢包", "悠遊付"],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
@@ -418,7 +418,7 @@
     "network": "JCB",
     "rewardCurrency": "現金回饋",
     "validUntil": "2026-12-31",
-    "sourceUrl": "https://card.ubot.com.tw/eCard/activity/2026JiHoCard/index.htm",
+    "sourceUrl": "https://card.ubot.com.tw/",
     "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
     "prerequisites": ["需申辦電子化帳單"],
     "rules": [
@@ -471,7 +471,7 @@
     "network": "Mastercard",
     "rewardCurrency": "現金回饋",
     "validUntil": "2026-12-31",
-    "sourceUrl": "https://card.ubot.com.tw/eCard/activity/2026MCard/index.htm",
+    "sourceUrl": "https://card.ubot.com.tw/",
     "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
     "prerequisites": ["需申辦電子化帳單"],
     "rules": [
@@ -536,7 +536,7 @@
     "network": "VISA",
     "rewardCurrency": "現金回饋",
     "validUntil": "2027-07-31",
-    "sourceUrl": "https://card.ubot.com.tw/eCard/activity/LINEBankCard/index.htm",
+    "sourceUrl": "https://card.ubot.com.tw/",
     "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
     "prerequisites": ["需透過 LINE Bank App 申辦"],
     "rules": [
@@ -598,7 +598,7 @@
     "network": "VISA",
     "rewardCurrency": "現金回饋",
     "validUntil": "2026-12-31",
-    "sourceUrl": "https://card.ubot.com.tw/eCard/activity/2026GreenCard/index.htm",
+    "sourceUrl": "https://card.ubot.com.tw/",
     "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
     "prerequisites": ["需申辦電子化帳單"],
     "rules": [

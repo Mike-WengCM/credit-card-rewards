@@ -199,6 +199,9 @@ export function recommendOptions(
       for (const rule of card.rules) {
         if (rule.newUserOnly) continue;
         if (!rule.paymentMethods.includes(pm)) continue;
+        if (input.amount !== null && rule.minSpend && input.amount < rule.minSpend) {
+          continue;
+        }
         const scopeScore = matchesScope(
           rule.region,
           rule.categories,
