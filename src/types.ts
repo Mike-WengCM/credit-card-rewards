@@ -17,6 +17,7 @@ export interface CardRule {
   region: string[];
   categories: string[];
   merchants: string[];
+  excludedMerchants?: string[];
   paymentMethods: PaymentMethod[];
   rate: number;
   monthlyCap: number | null;

@@ -42,6 +42,7 @@ export interface RecommendationItem {
   hasPendingActivation: boolean;
   requiresRegistration: boolean;
   spendCapHints: string[];
+  whitelistMerchants: string[];
   notes: string[];
 }
 
@@ -130,20 +131,29 @@ function matchesScope(
   ruleMerchants: string[],
   targetRegion: string,
   targetCategories: string[],
-  targetMerchantName?: string
+  targetMerchantName?: string,
+  excludedMerchants: string[] = []
 ): number {
   if (!ruleRegions.includes(targetRegion)) return 0;
 
-  // When a rule/campaign defines an explicit merchant whitelist, it must ONLY match those merchants
-  if (ruleMerchants.length > 0) {
-    return targetMerchantName && ruleMerchants.includes(targetMerchantName)
-      ? 3
-      : 0;
+  if (targetMerchantName && excludedMerchants.includes(targetMerchantName)) {
+    return 0;
   }
 
   const hasCategoryMatch =
     ruleCategories.some((c) => targetCategories.includes(c)) &&
     !(ruleCategories.length === 1 && ruleCategories[0] === '一般消費');
+
+  // When a rule/campaign defines an explicit merchant whitelist:
+  // - With a specific merchant query, it must ONLY match those merchants.
+  // - With a category-only query (no merchant), allow category match so users can see the option with a whitelist hint.
+  if (ruleMerchants.length > 0) {
+    if (targetMerchantName) {
+      return ruleMerchants.includes(targetMerchantName) ? 3 : 0;
+    }
+    return hasCategoryMatch ? 2 : 0;
+  }
+
   if (hasCategoryMatch) {
     return 2;
   }
@@ -288,7 +298,8 @@ export function recommendOptions(
           rule.merchants,
           input.region,
           targetCategories,
-          targetMerchantName
+          targetMerchantName,
+          rule.excludedMerchants ?? []
         );
         if (scopeScore === 0) continue;
 
@@ -388,6 +399,15 @@ export function recommendOptions(
         notes.push(...ac.campaign.notes);
       }
 
+      const whitelistMerchants = !targetMerchantName
+        ? Array.from(
+            new Set([
+              ...bestRule.merchants,
+              ...appliedCampaigns.flatMap((ac) => ac.campaign.merchants),
+            ])
+          )
+        : [];
+
       rawResults.push({
         id: `${card.id}__${pm}`,
         card,
@@ -406,6 +426,7 @@ export function recommendOptions(
           bestRule.requiresRegistration ||
           appliedCampaigns.some((c) => c.campaign.registration.required),
         spendCapHints: buildSpendCapHints(bestRule, appliedCampaigns),
+        whitelistMerchants,
         notes: Array.from(new Set(notes)),
       });
     }
@@ -464,6 +485,7 @@ export function recommendOptions(
         hasPendingActivation: needsActivation,
         requiresRegistration: camp.registration.required,
         spendCapHints: buildSpendCapHints(null, applied),
+        whitelistMerchants: !targetMerchantName ? camp.merchants : [],
         notes: camp.notes,
       });
     }

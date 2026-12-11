@@ -55,6 +55,7 @@
             "region": { "type": "array", "items": { "type": "string" } },
             "categories": { "type": "array", "items": { "type": "string" } },
             "merchants": { "type": "array", "items": { "type": "string" } },
+            "excludedMerchants": { "type": "array", "items": { "type": "string" } },
             "paymentMethods": {
               "type": "array",
               "items": {

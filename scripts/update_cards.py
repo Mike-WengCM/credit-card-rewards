@@ -102,9 +102,10 @@ def call_gemini_compare(cards: list[dict], page_texts: dict[str, str], schema: d
 重要規則：
 1. **嚴格排除任何「新戶」專屬優惠或首刷禮**，只保留既有卡友適用的常駐權益。
 2. **嚴格排除 Apple Pay / iOS 限定規則**（使用者為 Android 手機，僅支援實體卡、線上刷卡、LINE Pay、Pi 拍錢包、街口支付、icash Pay、悠遊付、Google Pay、Samsung Pay）。
-3. 保留原本每張卡的 `id`、`bank`、`name`、`tier`、`network`、`sourceUrl`，不可刪除卡片。
-4. 若某張卡官網為 SPA 動態載入或未能抓到完整條款，請保持該卡現有規則不變，並在 changelog 標註「需人工複查」。
-5. 輸出的 `cards` 陣列必須完全符合以下 JSON Schema：
+3. **特別核對白名單店家（`merchants` 與 `excludedMerchants`）的增減**：例如聯邦幸福 M 卡五大場景、聯邦 LINE Bank 卡網購／影音／遊戲、聯邦綠卡綠色通路、中信 uniopen 統一集團通路、中信 ALL ME 卡指定通路，若官網新增或移出店家（如高鐵是否列入交通白名單），請同步更新 `merchants` 並在 changelog 明確列出增減項目；同時勿將「有指定白名單的網購／通路」與「不限店家的海外／行動支付」混寫在同一條規則中。
+4. 保留原本每張卡的 `id`、`bank`、`name`、`tier`、`network`、`sourceUrl`，不可刪除卡片。
+5. 若某張卡官網為 SPA 動態載入或未能抓到完整條款，請保持該卡現有規則不變，並在 changelog 標註「需人工複查」。
+6. 輸出的 `cards` 陣列必須完全符合以下 JSON Schema：
 {json.dumps(schema, ensure_ascii=False)}
 
 請回傳一個 JSON 物件，包含兩個欄位：

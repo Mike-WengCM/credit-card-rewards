@@ -427,7 +427,22 @@ export const SearchView: React.FC<SearchViewProps> = ({
                 {hint}
               </span>
             ))}
+            {topPick.whitelistMerchants.length > 0 && (
+              <span className="rounded-md bg-indigo-400/25 px-2 py-0.5 text-indigo-200">
+                限指定白名單（{topPick.whitelistMerchants.length} 家）
+              </span>
+            )}
           </div>
+
+          {topPick.whitelistMerchants.length > 0 && (
+            <div className="mt-2.5 rounded-xl bg-indigo-500/20 px-3 py-2 text-xs text-indigo-100">
+              <span className="font-semibold">適用白名單：</span>
+              {topPick.whitelistMerchants.slice(0, 12).join('、')}
+              {topPick.whitelistMerchants.length > 12
+                ? ` 等共 ${topPick.whitelistMerchants.length} 家`
+                : ''}
+            </div>
+          )}
 
           {topPick.hasPendingActivation && (
             <div className="mt-2.5 rounded-xl bg-amber-500/20 px-3 py-2 text-xs text-amber-200">
@@ -580,6 +595,11 @@ const RunnerUpCard: React.FC<{
                 {hint}
               </span>
             ))}
+            {item.whitelistMerchants.length > 0 && (
+              <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                限指定白名單（{item.whitelistMerchants.length} 家）
+              </span>
+            )}
           </div>
         </div>
 
@@ -607,6 +627,11 @@ const RunnerUpCard: React.FC<{
           {item.paymentMethods.length > maxShowMethods && (
             <div className="text-slate-500 dark:text-slate-400">
               適用支付：{item.paymentMethods.join('、')}
+            </div>
+          )}
+          {item.whitelistMerchants.length > 0 && (
+            <div className="text-indigo-700 dark:text-indigo-300">
+              適用白名單：{item.whitelistMerchants.join('、')}
             </div>
           )}
           {item.appliedCampaigns.map((ac) => (
