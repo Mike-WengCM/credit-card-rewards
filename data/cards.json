@@ -8,27 +8,81 @@
     "rewardCurrency": "OPENPOINT",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/uniopen.html",
-    "excludedCategories": ["繳稅", "公用事業代繳", "全聯", "超商非指定支付", "特約商店分期"],
-    "prerequisites": ["部分位於百貨／美食街／車站內之統一集團店櫃可能因帳單明細無法辨識而不回饋"],
+    "excludedCategories": [
+      "繳稅",
+      "公用事業代繳",
+      "全聯",
+      "超商非指定支付",
+      "特約商店分期"
+    ],
+    "prerequisites": [
+      "部分位於百貨／美食街／車站內之統一集團店櫃可能因帳單明細無法辨識而不回饋",
+      "官網內容未完全載入，需人工複查"
+    ],
     "rules": [
       {
         "name": "統一企業集團指定通路（含基本 1% + 集團加碼 2%）",
-        "region": ["台灣"],
-        "categories": ["統一集團", "超商", "藥妝", "咖啡", "百貨"],
-        "merchants": ["7-ELEVEN", "康是美", "星巴克", "夢時代", "統一時代百貨", "21Plus", "聖德科斯", "博客來"],
-        "paymentMethods": ["實體卡", "線上刷卡", "icash Pay", "Google Pay", "Samsung Pay", "LINE Pay"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "統一集團",
+          "超商",
+          "藥妝",
+          "咖啡",
+          "百貨"
+        ],
+        "merchants": [
+          "7-ELEVEN",
+          "康是美",
+          "星巴克",
+          "夢時代",
+          "統一時代百貨",
+          "21Plus",
+          "聖德科斯",
+          "博客來"
+        ],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "icash Pay",
+          "Google Pay",
+          "Samsung Pay",
+          "LINE Pay"
+        ],
         "rate": 3.0,
         "monthlyCap": 500,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["基本 1% 無上限 + 統一集團加碼 2%（每月上限 500 點）"]
+        "notes": [
+          "基本 1% 無上限 + 統一集團加碼 2%（每月上限 500 點）"
+        ]
       },
       {
         "name": "綁定 icash Pay 於統一集團滿 NT$199 加碼（合計 7%）",
-        "region": ["台灣"],
-        "categories": ["統一集團", "超商", "藥妝", "咖啡", "百貨"],
-        "merchants": ["7-ELEVEN", "康是美", "星巴克", "夢時代", "統一時代百貨", "21Plus", "聖德科斯", "博客來"],
-        "paymentMethods": ["icash Pay"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "統一集團",
+          "超商",
+          "藥妝",
+          "咖啡",
+          "百貨"
+        ],
+        "merchants": [
+          "7-ELEVEN",
+          "康是美",
+          "星巴克",
+          "夢時代",
+          "統一時代百貨",
+          "21Plus",
+          "聖德科斯",
+          "博客來"
+        ],
+        "paymentMethods": [
+          "icash Pay"
+        ],
         "rate": 7.0,
         "monthlyCap": 150,
         "minSpend": 199,
@@ -40,39 +94,79 @@
       },
       {
         "name": "國外實體商店消費（最高 11%）",
-        "region": ["日本", "韓國", "海外"],
-        "categories": ["一般消費", "海外實體"],
+        "region": [
+          "日本",
+          "韓國",
+          "海外"
+        ],
+        "categories": [
+          "一般消費",
+          "海外實體"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 11.0,
         "monthlyCap": 500,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國外實體消費基本 3% 無上限 + 加碼 8%（加碼上限 500 點/月，超過部分享 3%）"]
+        "notes": [
+          "國外實體消費基本 3% 無上限 + 加碼 8%（加碼上限 500 點/月，超過部分享 3%）"
+        ]
       },
       {
         "name": "國外線上／一般消費",
-        "region": ["日本", "韓國", "海外"],
-        "categories": ["網購", "一般消費"],
+        "region": [
+          "日本",
+          "韓國",
+          "海外"
+        ],
+        "categories": [
+          "網購",
+          "一般消費"
+        ],
         "merchants": [],
-        "paymentMethods": ["線上刷卡"],
+        "paymentMethods": [
+          "線上刷卡"
+        ],
         "rate": 2.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國外非實體一般消費 2% 無上限"]
+        "notes": [
+          "國外非實體一般消費 2% 無上限"
+        ]
       },
       {
         "name": "國內一般消費",
-        "region": ["台灣"],
-        "categories": ["一般消費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "一般消費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay", "LINE Pay", "街口支付", "Pi 拍錢包", "icash Pay", "悠遊付"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "Google Pay",
+          "Samsung Pay",
+          "LINE Pay",
+          "街口支付",
+          "Pi 拍錢包",
+          "icash Pay",
+          "悠遊付"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國內一般消費 1% 無上限"]
+        "notes": [
+          "國內一般消費 1% 無上限"
+        ]
       }
     ]
   },
@@ -85,56 +179,122 @@
     "rewardCurrency": "LINE POINTS",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/linepay.html",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
-    "prerequisites": ["需綁定台灣 LINE Pay 帳號或申請電子帳單享免年費", "分期交易、跨機構共用平台掃碼及百貨店中店可能不適用加碼"],
+    "excludedCategories": [
+      "超商",
+      "全聯",
+      "繳稅",
+      "公用事業代繳",
+      "特約商店分期"
+    ],
+    "prerequisites": [
+      "需綁定台灣 LINE Pay 帳號或申請電子帳單享免年費",
+      "分期交易、跨機構共用平台掃碼及百貨店中店可能不適用加碼",
+      "官網內容未完全載入，需人工複查"
+    ],
     "rules": [
       {
         "name": "海外實體商店消費（基本 2.8%）",
-        "region": ["日本", "韓國", "海外"],
-        "categories": ["一般消費", "海外實體"],
+        "region": [
+          "日本",
+          "韓國",
+          "海外"
+        ],
+        "categories": [
+          "一般消費",
+          "海外實體"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 2.8,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["基本 1% + 海外實體加碼 1.8% 無上限；搭配銀行登錄活動可享最高 5%"]
+        "notes": [
+          "基本 1% + 海外實體加碼 1.8% 無上限；搭配銀行登錄活動可享最高 5%"
+        ]
       },
       {
         "name": "指定餐飲／外送生活圈（VISA 專屬登錄最高 5%）",
-        "region": ["台灣"],
-        "categories": ["餐飲", "外送", "咖啡"],
-        "merchants": ["Uber Eats", "星巴克"],
-        "paymentMethods": ["LINE Pay", "實體卡", "線上刷卡"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "餐飲",
+          "外送",
+          "咖啡"
+        ],
+        "merchants": [
+          "Uber Eats",
+          "星巴克"
+        ],
+        "paymentMethods": [
+          "LINE Pay",
+          "實體卡",
+          "線上刷卡"
+        ],
         "rate": 5.0,
         "monthlyCap": 300,
         "minSpend": null,
         "requiresRegistration": true,
-        "notes": ["需於中信活動登錄平台完成 VISA 專屬點數生活圈登錄，依當月名額與上限為準"]
+        "notes": [
+          "需於中信活動登錄平台完成 VISA 專屬點數生活圈登錄，依當月名額與上限為準"
+        ]
       },
       {
         "name": "國內一般消費",
-        "region": ["台灣"],
-        "categories": ["一般消費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "一般消費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "LINE Pay", "Google Pay", "Samsung Pay", "街口支付", "Pi 拍錢包", "悠遊付"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "LINE Pay",
+          "Google Pay",
+          "Samsung Pay",
+          "街口支付",
+          "Pi 拍錢包",
+          "悠遊付"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["1% LINE POINTS 回饋無上限"]
+        "notes": [
+          "1% LINE POINTS 回饋無上限"
+        ]
       },
       {
         "name": "一卡通大眾運輸",
-        "region": ["台灣"],
-        "categories": ["交通", "大眾運輸"],
-        "merchants": ["台北捷運", "高雄捷運", "台鐵"],
-        "paymentMethods": ["一卡通自動加值"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "交通",
+          "大眾運輸"
+        ],
+        "merchants": [
+          "台北捷運",
+          "高雄捷運",
+          "台鐵"
+        ],
+        "paymentMethods": [
+          "一卡通自動加值"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["一卡通儲值金支付全台大眾運輸（高鐵除外）享 1% 回饋"]
+        "notes": [
+          "一卡通儲值金支付全台大眾運輸（高鐵除外）享 1% 回饋"
+        ]
       }
     ]
   },
@@ -147,56 +307,122 @@
     "rewardCurrency": "LINE POINTS",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/linepay.html",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
-    "prerequisites": ["需綁定台灣 LINE Pay 帳號或申請電子帳單享免年費", "分期交易、跨機構共用平台掃碼及百貨店中店可能不適用加碼"],
+    "excludedCategories": [
+      "超商",
+      "全聯",
+      "繳稅",
+      "公用事業代繳",
+      "特約商店分期"
+    ],
+    "prerequisites": [
+      "需綁定台灣 LINE Pay 帳號或申請電子帳單享免年費",
+      "分期交易、跨機構共用平台掃碼及百貨店中店可能不適用加碼",
+      "官網內容未完全載入，需人工複查"
+    ],
     "rules": [
       {
         "name": "海外實體商店消費（基本 2.8%）",
-        "region": ["日本", "韓國", "海外"],
-        "categories": ["一般消費", "海外實體"],
+        "region": [
+          "日本",
+          "韓國",
+          "海外"
+        ],
+        "categories": [
+          "一般消費",
+          "海外實體"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 2.8,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["基本 1% + 海外實體加碼 1.8% 無上限；搭配銀行登錄活動可享最高 5%"]
+        "notes": [
+          "基本 1% + 海外實體加碼 1.8% 無上限；搭配銀行登錄活動可享最高 5%"
+        ]
       },
       {
         "name": "指定日系連鎖餐飲（JCB 專屬登錄最高 10%）",
-        "region": ["台灣"],
-        "categories": ["餐飲", "日系餐飲"],
-        "merchants": ["壽司郎", "藏壽司", "摩斯漢堡", "客美多咖啡"],
-        "paymentMethods": ["LINE Pay", "實體卡"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "餐飲",
+          "日系餐飲"
+        ],
+        "merchants": [
+          "壽司郎",
+          "藏壽司",
+          "摩斯漢堡",
+          "客美多咖啡"
+        ],
+        "paymentMethods": [
+          "LINE Pay",
+          "實體卡"
+        ],
         "rate": 10.0,
         "monthlyCap": 300,
         "minSpend": null,
         "requiresRegistration": true,
-        "notes": ["需於中信活動登錄平台完成 JCB 專屬點數生活圈登錄，依當月名額與上限為準"]
+        "notes": [
+          "需於中信活動登錄平台完成 JCB 專屬點數生活圈登錄，依當月名額與上限為準"
+        ]
       },
       {
         "name": "國內一般消費",
-        "region": ["台灣"],
-        "categories": ["一般消費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "一般消費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "LINE Pay", "Google Pay", "Samsung Pay", "街口支付", "Pi 拍錢包", "悠遊付"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "LINE Pay",
+          "Google Pay",
+          "Samsung Pay",
+          "街口支付",
+          "Pi 拍錢包",
+          "悠遊付"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["1% LINE POINTS 回饋無上限"]
+        "notes": [
+          "1% LINE POINTS 回饋無上限"
+        ]
       },
       {
         "name": "一卡通大眾運輸",
-        "region": ["台灣"],
-        "categories": ["交通", "大眾運輸"],
-        "merchants": ["台北捷運", "高雄捷運", "台鐵"],
-        "paymentMethods": ["一卡通自動加值"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "交通",
+          "大眾運輸"
+        ],
+        "merchants": [
+          "台北捷運",
+          "高雄捷運",
+          "台鐵"
+        ],
+        "paymentMethods": [
+          "一卡通自動加值"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["一卡通儲值金支付全台大眾運輸（高鐵除外）享 1% 回饋"]
+        "notes": [
+          "一卡通儲值金支付全台大眾運輸（高鐵除外）享 1% 回饋"
+        ]
       }
     ]
   },
@@ -209,13 +435,28 @@
     "rewardCurrency": "中信點（可換 P 幣 / Hami Point）",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/allme.html",
-    "excludedCategories": ["繳稅", "公用事業代繳", "全聯"],
-    "prerequisites": ["需綁定 Pi 拍錢包或電子帳單享次年免年費"],
+    "excludedCategories": [
+      "繳稅",
+      "公用事業代繳",
+      "全聯"
+    ],
+    "prerequisites": [
+      "需綁定 Pi 拍錢包或電子帳單享次年免年費",
+      "官網內容未完全載入，需人工複查"
+    ],
     "rules": [
       {
         "name": "Pi 拍錢包掃碼指定通路（超商／餐飲／生活百貨 3%）",
-        "region": ["台灣"],
-        "categories": ["超商", "餐飲", "咖啡", "藥妝", "生活消費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "超商",
+          "餐飲",
+          "咖啡",
+          "藥妝",
+          "生活消費"
+        ],
         "merchants": [
           "7-ELEVEN",
           "全家便利商店",
@@ -242,7 +483,9 @@
           "寵物公園",
           "讀墨電子書"
         ],
-        "paymentMethods": ["Pi 拍錢包"],
+        "paymentMethods": [
+          "Pi 拍錢包"
+        ],
         "rate": 3.0,
         "monthlyCap": 300,
         "minSpend": null,
@@ -254,10 +497,27 @@
       },
       {
         "name": "指定電信／網家集團通路（3%）",
-        "region": ["台灣"],
-        "categories": ["網購", "電信"],
-        "merchants": ["PChome 24h", "露天市集", "中華電信", "神腦國際", "KKBOX"],
-        "paymentMethods": ["線上刷卡", "Pi 拍錢包", "Google Pay", "Samsung Pay", "實體卡"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "網購",
+          "電信"
+        ],
+        "merchants": [
+          "PChome 24h",
+          "露天市集",
+          "中華電信",
+          "神腦國際",
+          "KKBOX"
+        ],
+        "paymentMethods": [
+          "線上刷卡",
+          "Pi 拍錢包",
+          "Google Pay",
+          "Samsung Pay",
+          "實體卡"
+        ],
         "rate": 3.0,
         "monthlyCap": 300,
         "minSpend": null,
@@ -268,27 +528,55 @@
       },
       {
         "name": "國外實體商店消費",
-        "region": ["日本", "韓國", "海外"],
-        "categories": ["一般消費", "海外實體"],
+        "region": [
+          "日本",
+          "韓國",
+          "海外"
+        ],
+        "categories": [
+          "一般消費",
+          "海外實體"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 2.2,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["基本 1% + 國外實體加碼 1.2% 無上限"]
+        "notes": [
+          "基本 1% + 國外實體加碼 1.2% 無上限"
+        ]
       },
       {
         "name": "國內一般消費",
-        "region": ["台灣"],
-        "categories": ["一般消費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "一般消費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "Pi 拍錢包", "LINE Pay", "街口支付", "Google Pay", "Samsung Pay", "悠遊付"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "Pi 拍錢包",
+          "LINE Pay",
+          "街口支付",
+          "Google Pay",
+          "Samsung Pay",
+          "悠遊付"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["1% 中信點回饋無上限"]
+        "notes": [
+          "1% 中信點回饋無上限"
+        ]
       }
     ]
   },
@@ -301,7 +589,14 @@
     "rewardCurrency": "LINE POINTS",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://www.fubon.com/banking/personal/credit_card/all_card/omiyage/omiyage.htm",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期", "YouTube/Spotify/Google等指定平台"],
+    "excludedCategories": [
+      "超商",
+      "全聯",
+      "繳稅",
+      "公用事業代繳",
+      "特約商店分期",
+      "YouTube/Spotify/Google等指定平台"
+    ],
     "prerequisites": [
       "需設定富邦帳戶自動扣繳或申請電子帳單，否則國內/日韓基本回饋降為 0.5%",
       "歐洲經濟區實體商店與特約商店分期不列入一般消費回饋"
@@ -309,51 +604,100 @@
     "rules": [
       {
         "name": "日韓旅遊基本回饋（無上限 3%）",
-        "region": ["日本", "韓國"],
-        "categories": ["一般消費", "海外實體", "網購"],
+        "region": [
+          "日本",
+          "韓國"
+        ],
+        "categories": [
+          "一般消費",
+          "海外實體",
+          "網購"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 3.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["日韓消費 3% LINE POINTS 無上限；搭配當季登錄活動單筆滿 NT$1,000 可再加碼 3%（合計 6%）"]
+        "notes": [
+          "日韓消費 3% LINE POINTS 無上限；搭配當季登錄活動單筆滿 NT$1,000 可再加碼 3%（合計 6%）"
+        ]
       },
       {
         "name": "國內一般消費",
-        "region": ["台灣"],
-        "categories": ["一般消費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "一般消費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "LINE Pay", "街口支付", "Pi 拍錢包", "悠遊付", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "LINE Pay",
+          "街口支付",
+          "Pi 拍錢包",
+          "悠遊付",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["1% LINE POINTS 無上限（需設電子帳單或富邦帳戶自扣）"]
+        "notes": [
+          "1% LINE POINTS 無上限（需設電子帳單或富邦帳戶自扣）"
+        ]
       },
       {
         "name": "其他海外一般消費",
-        "region": ["海外"],
-        "categories": ["一般消費"],
+        "region": [
+          "海外"
+        ],
+        "categories": [
+          "一般消費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["日韓泰以外海外地區享 1% 無上限（注意：歐洲經濟區實體商店排除回饋，歐盟網購不影響）"]
+        "notes": [
+          "日韓泰以外海外地區享 1% 無上限（注意：歐洲經濟區實體商店排除回饋，歐盟網購不影響）"
+        ]
       },
       {
         "name": "保費回饋",
-        "region": ["台灣"],
-        "categories": ["保費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "保費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡"
+        ],
         "rate": 0.5,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["0.5% 無上限或可選分期 0 利率（二擇一）"]
+        "notes": [
+          "0.5% 無上限或可選分期 0 利率（二擇一）"
+        ]
       }
     ]
   },
@@ -367,15 +711,47 @@
     "validUntil": "2026-12-31",
     "sourceUrl": "https://www.fubon.com/banking/personal/credit_card/all_card/all_card.htm",
     "discontinued": true,
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
-    "prerequisites": ["已於 2025/01/01 停發，僅既有持卡人可使用至效期屆滿", "當月帳單需新增消費滿 NT$5,000 才享數位/海外 2%"],
+    "excludedCategories": [
+      "超商",
+      "全聯",
+      "繳稅",
+      "公用事業代繳"
+    ],
+    "prerequisites": [
+      "已於 2025/01/01 停發，僅既有持卡人可使用至效期屆滿",
+      "當月帳單需新增消費滿 NT$5,000 才享數位/海外 2%"
+    ],
     "rules": [
       {
         "name": "數位通路／指定行動支付／海外消費（滿 5,000 享 2%）",
-        "region": ["台灣", "日本", "韓國", "海外"],
-        "categories": ["網購", "電信", "行動支付", "數位通路"],
-        "merchants": ["PChome 24h", "momo購物網", "蝦皮購物", "Yahoo購物中心", "博客來", "中華電信", "台灣大哥大", "遠傳電信"],
-        "paymentMethods": ["線上刷卡", "LINE Pay", "街口支付", "Pi 拍錢包"],
+        "region": [
+          "台灣",
+          "日本",
+          "韓國",
+          "海外"
+        ],
+        "categories": [
+          "網購",
+          "電信",
+          "行動支付",
+          "數位通路"
+        ],
+        "merchants": [
+          "PChome 24h",
+          "momo購物網",
+          "蝦皮購物",
+          "Yahoo購物中心",
+          "博客來",
+          "中華電信",
+          "台灣大哥大",
+          "遠傳電信"
+        ],
+        "paymentMethods": [
+          "線上刷卡",
+          "LINE Pay",
+          "街口支付",
+          "Pi 拍錢包"
+        ],
         "rate": 2.0,
         "monthlyCap": 300,
         "minSpend": null,
@@ -387,15 +763,27 @@
       },
       {
         "name": "一般消費／保費",
-        "region": ["台灣"],
-        "categories": ["一般消費", "保費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "一般消費",
+          "保費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "Google Pay", "Samsung Pay", "悠遊付"],
+        "paymentMethods": [
+          "實體卡",
+          "Google Pay",
+          "Samsung Pay",
+          "悠遊付"
+        ],
         "rate": 0.5,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["0.5% 現金回饋無上限"]
+        "notes": [
+          "0.5% 現金回饋無上限"
+        ]
       }
     ]
   },
@@ -408,27 +796,58 @@
     "rewardCurrency": "LINE POINTS",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://card.ubot.com.tw/",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
-    "prerequisites": ["需申辦電子化帳單、設定聯邦帳戶自動扣繳（含 NewNewBank）並綁定 LINE Pay"],
+    "excludedCategories": [
+      "超商",
+      "全聯",
+      "繳稅",
+      "公用事業代繳",
+      "特約商店分期"
+    ],
+    "prerequisites": [
+      "需申辦電子化帳單、設定聯邦帳戶自動扣繳（含 NewNewBank）並綁定 LINE Pay",
+      "官網抓取發生連線錯誤，需人工複查"
+    ],
     "rules": [
       {
         "name": "國外一般消費（無上限 3%）",
-        "region": ["日本", "韓國", "海外"],
-        "categories": ["一般消費", "海外實體", "網購"],
+        "region": [
+          "日本",
+          "韓國",
+          "海外"
+        ],
+        "categories": [
+          "一般消費",
+          "海外實體",
+          "網購"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 3.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國外一般消費 3% LINE POINTS 無上限（含歐洲實體商店，可作為歐洲旅遊首選）"]
+        "notes": [
+          "國外一般消費 3% LINE POINTS 無上限（含歐洲實體商店，可作為歐洲旅遊首選）"
+        ]
       },
       {
         "name": "國內綁定 LINE Pay 單筆滿 100 享 2%",
-        "region": ["台灣"],
-        "categories": ["一般消費", "行動支付"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "一般消費",
+          "行動支付"
+        ],
         "merchants": [],
-        "paymentMethods": ["LINE Pay"],
+        "paymentMethods": [
+          "LINE Pay"
+        ],
         "rate": 2.0,
         "monthlyCap": 200,
         "minSpend": 100,
@@ -440,15 +859,30 @@
       },
       {
         "name": "國內一般消費",
-        "region": ["台灣"],
-        "categories": ["一般消費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "一般消費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "LINE Pay", "Google Pay", "Samsung Pay", "街口支付", "Pi 拍錢包", "悠遊付"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "LINE Pay",
+          "Google Pay",
+          "Samsung Pay",
+          "街口支付",
+          "Pi 拍錢包",
+          "悠遊付"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國內一般消費 1% LINE POINTS 無上限"]
+        "notes": [
+          "國內一般消費 1% LINE POINTS 無上限"
+        ]
       }
     ]
   },
@@ -461,15 +895,34 @@
     "rewardCurrency": "現金回饋",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://card.ubot.com.tw/",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
-    "prerequisites": ["需申辦電子化帳單"],
+    "excludedCategories": [
+      "超商",
+      "全聯",
+      "繳稅",
+      "公用事業代繳"
+    ],
+    "prerequisites": [
+      "需申辦電子化帳單",
+      "官網抓取發生連線錯誤，需人工複查"
+    ],
     "rules": [
       {
         "name": "日本日幣消費（無上限 2.5%）",
-        "region": ["日本"],
-        "categories": ["一般消費", "海外實體", "網購"],
+        "region": [
+          "日本"
+        ],
+        "categories": [
+          "一般消費",
+          "海外實體",
+          "網購"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 2.5,
         "monthlyCap": null,
         "minSpend": null,
@@ -481,27 +934,54 @@
       },
       {
         "name": "國內一般消費",
-        "region": ["台灣"],
-        "categories": ["一般消費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "一般消費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "LINE Pay", "街口支付", "Pi 拍錢包", "悠遊付", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "LINE Pay",
+          "街口支付",
+          "Pi 拍錢包",
+          "悠遊付",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國內一般消費 1% 現金回饋無上限（需綁定聯邦帳戶自扣或電子帳單；國內指定日系名店另有滿額折抵或加碼）"]
+        "notes": [
+          "國內一般消費 1% 現金回饋無上限（需綁定聯邦帳戶自扣或電子帳單；國內指定日系名店另有滿額折抵或加碼）"
+        ]
       },
       {
         "name": "其他海外一般消費（非日幣）",
-        "region": ["韓國", "海外"],
-        "categories": ["一般消費"],
+        "region": [
+          "韓國",
+          "海外"
+        ],
+        "categories": [
+          "一般消費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["非日幣海外消費享 1% 無上限"]
+        "notes": [
+          "非日幣海外消費享 1% 無上限"
+        ]
       }
     ]
   },
@@ -514,15 +994,43 @@
     "rewardCurrency": "現金回饋",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://card.ubot.com.tw/",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
-    "prerequisites": ["需申辦電子化帳單", "國內保險 1.2% 與分期 0 利率互斥；歐洲實體交易請留意當期公告"],
+    "excludedCategories": [
+      "超商",
+      "全聯",
+      "繳稅",
+      "公用事業代繳",
+      "特約商店分期"
+    ],
+    "prerequisites": [
+      "需申辦電子化帳單",
+      "國內保險 1.2% 與分期 0 利率互斥；歐洲實體交易請留意當期公告",
+      "官網抓取發生連線錯誤，需人工複查"
+    ],
     "rules": [
       {
         "name": "五大指定交通／旅遊／訂房／航空／旅行社（6%）",
-        "region": ["台灣", "日本", "韓國", "海外"],
-        "categories": ["交通", "旅遊", "航空", "訂房", "旅行社"],
+        "region": [
+          "台灣",
+          "日本",
+          "韓國",
+          "海外"
+        ],
+        "categories": [
+          "交通",
+          "旅遊",
+          "航空",
+          "訂房",
+          "旅行社"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay", "LINE Pay", "街口支付"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "Google Pay",
+          "Samsung Pay",
+          "LINE Pay",
+          "街口支付"
+        ],
         "rate": 6.0,
         "monthlyCap": 300,
         "minSpend": null,
@@ -534,39 +1042,78 @@
       },
       {
         "name": "國外一般消費（無上限 3%）",
-        "region": ["日本", "韓國", "海外"],
-        "categories": ["一般消費", "海外實體", "網購"],
+        "region": [
+          "日本",
+          "韓國",
+          "海外"
+        ],
+        "categories": [
+          "一般消費",
+          "海外實體",
+          "網購"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 3.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國外消費 3% 現金回饋無上限"]
+        "notes": [
+          "國外消費 3% 現金回饋無上限"
+        ]
       },
       {
         "name": "保費回饋",
-        "region": ["台灣"],
-        "categories": ["保費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "保費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡"
+        ],
         "rate": 1.2,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國內保費最高 1.2% 或 12 期 0 利率（二擇一）"]
+        "notes": [
+          "國內保費最高 1.2% 或 12 期 0 利率（二擇一）"
+        ]
       },
       {
         "name": "國內一般消費",
-        "region": ["台灣"],
-        "categories": ["一般消費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "一般消費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "LINE Pay", "街口支付", "Pi 拍錢包", "悠遊付", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "LINE Pay",
+          "街口支付",
+          "Pi 拍錢包",
+          "悠遊付",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國內一般消費 1% 無上限"]
+        "notes": [
+          "國內一般消費 1% 無上限"
+        ]
       }
     ]
   },
@@ -579,56 +1126,131 @@
     "rewardCurrency": "現金回饋",
     "validUntil": "2027-07-31",
     "sourceUrl": "https://card.ubot.com.tw/",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
-    "prerequisites": ["需透過 LINE Bank App 申辦"],
+    "excludedCategories": [
+      "超商",
+      "全聯",
+      "繳稅",
+      "公用事業代繳"
+    ],
+    "prerequisites": [
+      "需透過 LINE Bank App 申辦",
+      "官網抓取發生連線錯誤，需人工複查"
+    ],
     "rules": [
       {
         "name": "海外指定網購／影音遊戲／購票（最高 5.5%）",
-        "region": ["海外", "日本", "韓國"],
-        "categories": ["網購", "影音串流", "遊戲", "購票"],
-        "merchants": ["淘寶", "Amazon", "Netflix", "Spotify", "Steam", "Nintendo"],
-        "paymentMethods": ["線上刷卡"],
+        "region": [
+          "海外",
+          "日本",
+          "韓國"
+        ],
+        "categories": [
+          "網購",
+          "影音串流",
+          "遊戲",
+          "購票"
+        ],
+        "merchants": [
+          "淘寶",
+          "Amazon",
+          "Netflix",
+          "Spotify",
+          "Steam",
+          "Nintendo"
+        ],
+        "paymentMethods": [
+          "線上刷卡"
+        ],
         "rate": 5.5,
         "monthlyCap": 300,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["海外基本 2.5% 無上限 + 指定通路加碼 3%（加碼部分每月上限 300 元，月刷 10,000 元封頂）"]
+        "notes": [
+          "海外基本 2.5% 無上限 + 指定通路加碼 3%（加碼部分每月上限 300 元，月刷 10,000 元封頂）"
+        ]
       },
       {
         "name": "國內指定網購／影音遊戲／購票（最高 4%）",
-        "region": ["台灣"],
-        "categories": ["網購", "影音串流", "遊戲", "購票"],
-        "merchants": ["momo購物網", "PChome 24h", "蝦皮購物", "博客來", "拓元售票"],
-        "paymentMethods": ["線上刷卡", "LINE Pay"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "網購",
+          "影音串流",
+          "遊戲",
+          "購票"
+        ],
+        "merchants": [
+          "momo購物網",
+          "PChome 24h",
+          "蝦皮購物",
+          "博客來",
+          "拓元售票"
+        ],
+        "paymentMethods": [
+          "線上刷卡",
+          "LINE Pay"
+        ],
         "rate": 4.0,
         "monthlyCap": 300,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國內基本 1% 無上限 + 指定通路加碼 3%（加碼部分每月上限 300 元）"]
+        "notes": [
+          "國內基本 1% 無上限 + 指定通路加碼 3%（加碼部分每月上限 300 元）"
+        ]
       },
       {
         "name": "國外一般消費（無上限 2.5%）",
-        "region": ["日本", "韓國", "海外"],
-        "categories": ["一般消費", "海外實體"],
+        "region": [
+          "日本",
+          "韓國",
+          "海外"
+        ],
+        "categories": [
+          "一般消費",
+          "海外實體"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 2.5,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國外一般消費 2.5% 現金回饋無上限"]
+        "notes": [
+          "國外一般消費 2.5% 現金回饋無上限"
+        ]
       },
       {
         "name": "國內一般消費",
-        "region": ["台灣"],
-        "categories": ["一般消費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "一般消費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "LINE Pay", "街口支付", "Pi 拍錢包", "悠遊付", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "LINE Pay",
+          "街口支付",
+          "Pi 拍錢包",
+          "悠遊付",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國內一般消費 1% 現金回饋無上限"]
+        "notes": [
+          "國內一般消費 1% 現金回饋無上限"
+        ]
       }
     ]
   },
@@ -641,13 +1263,30 @@
     "rewardCurrency": "現金回饋",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://card.ubot.com.tw/",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
-    "prerequisites": ["需申辦電子化帳單", "百貨店／店中店及第三方串接不計入綠色消費 6%"],
+    "excludedCategories": [
+      "超商",
+      "全聯",
+      "繳稅",
+      "公用事業代繳",
+      "特約商店分期"
+    ],
+    "prerequisites": [
+      "需申辦電子化帳單",
+      "百貨店／店中店及第三方串接不計入綠色消費 6%",
+      "官網抓取發生連線錯誤，需人工複查"
+    ],
     "rules": [
       {
         "name": "指定綠色消費通路（電動車充電／共享交通／生機選品 6%）",
-        "region": ["台灣"],
-        "categories": ["綠色消費", "電動車充電", "共享交通", "生機選品"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "綠色消費",
+          "電動車充電",
+          "共享交通",
+          "生機選品"
+        ],
         "merchants": [
           "Tesla",
           "EVOASIS",
@@ -664,48 +1303,94 @@
           "綠藤生機",
           "主婦聯盟"
         ],
-        "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay", "LINE Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "Google Pay",
+          "Samsung Pay",
+          "LINE Pay"
+        ],
         "rate": 6.0,
         "monthlyCap": 150,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["含基本 1% + 綠色通路加碼 5%（每月上限 NT$150，約月刷 2,500 元封頂；部分時期/方案依官網最新上限為準）"]
+        "notes": [
+          "含基本 1% + 綠色通路加碼 5%（每月上限 NT$150，約月刷 2,500 元封頂；部分時期/方案依官網最新上限為準）"
+        ]
       },
       {
         "name": "一卡通自動加值（每筆贈 NT$10 iPASS MONEY）",
-        "region": ["台灣"],
-        "categories": ["交通", "大眾運輸"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "交通",
+          "大眾運輸"
+        ],
         "merchants": [],
-        "paymentMethods": ["一卡通自動加值"],
+        "paymentMethods": [
+          "一卡通自動加值"
+        ],
         "rate": 2.0,
         "monthlyCap": 50,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["一卡通自動加值每筆贈 NT$10 iPASS MONEY（等同 2%，每月上限 NT$50，需電子帳單且有總名額限制）"]
+        "notes": [
+          "一卡通自動加值每筆贈 NT$10 iPASS MONEY（等同 2%，每月上限 NT$50，需電子帳單且有總名額限制）"
+        ]
       },
       {
         "name": "國外一般消費",
-        "region": ["日本", "韓國", "海外"],
-        "categories": ["一般消費", "海外實體"],
+        "region": [
+          "日本",
+          "韓國",
+          "海外"
+        ],
+        "categories": [
+          "一般消費",
+          "海外實體"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 2.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國外一般消費 2% 無上限"]
+        "notes": [
+          "國外一般消費 2% 無上限"
+        ]
       },
       {
         "name": "國內一般消費",
-        "region": ["台灣"],
-        "categories": ["一般消費"],
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "一般消費"
+        ],
         "merchants": [],
-        "paymentMethods": ["實體卡", "線上刷卡", "LINE Pay", "街口支付", "Pi 拍錢包", "悠遊付", "Google Pay", "Samsung Pay"],
+        "paymentMethods": [
+          "實體卡",
+          "線上刷卡",
+          "LINE Pay",
+          "街口支付",
+          "Pi 拍錢包",
+          "悠遊付",
+          "Google Pay",
+          "Samsung Pay"
+        ],
         "rate": 1.0,
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國內一般消費 1% 無上限"]
+        "notes": [
+          "國內一般消費 1% 無上限"
+        ]
       }
     ]
   }
