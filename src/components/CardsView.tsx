@@ -93,11 +93,23 @@ export const CardsView: React.FC<CardsViewProps> = ({ cards }) => {
                                 地區：{rule.region.join('、')} ｜ 支付：
                                 {rule.paymentMethods.join('、')}
                               </div>
-                              {rule.monthlyCap !== null && (
-                                <div className="mt-0.5 text-slate-500 dark:text-slate-400">
-                                  每月上限：{rule.monthlyCap}
-                                </div>
-                              )}
+                              {rule.monthlyCap !== null && (() => {
+                                const capRate = rule.capRate ?? rule.rate;
+                                const maxSpend =
+                                  capRate > 0
+                                    ? Math.round(rule.monthlyCap / (capRate / 100))
+                                    : null;
+                                return (
+                                  <div className="mt-0.5 text-slate-500 dark:text-slate-400">
+                                    每月上限：{rule.monthlyCap}
+                                    {maxSpend !== null && (
+                                      <span className="ml-1 text-sky-700 dark:text-sky-400">
+                                        （月刷約 NT${maxSpend.toLocaleString()} 封頂）
+                                      </span>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                               {rule.notes.map((n) => (
                                 <div
                                   key={n}
