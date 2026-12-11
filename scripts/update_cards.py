@@ -106,14 +106,18 @@ def call_gemini_compare(cards: list[dict], page_texts: dict[str, str], schema: d
 """
 
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
             temperature=0.1,
         ),
     )
-    return json.loads(response.text)
+    raw_text = (response.text or "").strip()
+    if raw_text.startswith("```"):
+        raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text)
+        raw_text = re.sub(r"\s*```$", "", raw_text)
+    return json.loads(raw_text)
 
 
 def main() -> int:
