@@ -8,6 +8,11 @@ interface CardsViewProps {
 
 export const CardsView: React.FC<CardsViewProps> = ({ cards }) => {
   const [expandedId, setExpandedId] = useState<string | null>(cards[0]?.id ?? null);
+  const [openWhitelists, setOpenWhitelists] = useState<Record<string, boolean>>({});
+
+  const toggleWhitelist = (key: string) => {
+    setOpenWhitelists((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const banks = Array.from(new Set(cards.map((c) => c.bank)));
 
@@ -101,6 +106,26 @@ export const CardsView: React.FC<CardsViewProps> = ({ cards }) => {
                                   • {n}
                                 </div>
                               ))}
+                              {rule.merchants.length > 0 && (() => {
+                                const wlKey = `${card.id}__${rule.name}`;
+                                const isWlOpen = Boolean(openWhitelists[wlKey]);
+                                return (
+                                  <div className="mt-2 border-t border-slate-100 pt-1.5 dark:border-slate-800">
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleWhitelist(wlKey)}
+                                      className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                                    >
+                                      {isWlOpen ? '收合' : '查看'}適用白名單（{rule.merchants.length} 家）
+                                    </button>
+                                    {isWlOpen && (
+                                      <div className="mt-1 text-slate-600 dark:text-slate-300">
+                                        {rule.merchants.join('、')}
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                             </div>
                           ))}
                       </div>

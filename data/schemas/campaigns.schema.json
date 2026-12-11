@@ -88,9 +88,19 @@
       "merchants": { "type": "array", "items": { "type": "string" } },
       "minSpend": { "type": ["number", "null"], "minimum": 0 },
       "rate": { "type": ["number", "null"], "minimum": 0 },
+      "capRate": { "type": ["number", "null"], "minimum": 0 },
       "fixedReward": { "type": ["number", "null"], "minimum": 0 },
       "rewardCap": { "type": ["number", "null"], "minimum": 0 },
       "rewardCurrency": { "type": "string" },
+      "activeSchedule": {
+        "type": ["object", "null"],
+        "properties": {
+          "evenDaysOnly": { "type": "boolean" },
+          "weekdays": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 6 } },
+          "monthDays": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 31 } },
+          "label": { "type": "string" }
+        }
+      },
       "notes": { "type": "array", "items": { "type": "string" } }
     }
   }

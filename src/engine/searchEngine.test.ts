@@ -1,0 +1,170 @@
+import { describe, expect, it } from 'vitest';
+import cardsData from '../../data/cards.json';
+import merchantsData from '../../data/merchants.json';
+import campaignsData from '../../data/campaigns.json';
+import brandGroupsData from '../../data/brandGroups.json';
+import {
+  BrandGroup,
+  Campaign,
+  CreditCard,
+  Merchant,
+} from '../types';
+import {
+  buildSearchableMerchants,
+  matchMerchants,
+  recommendOptions,
+} from './searchEngine';
+
+const cards = cardsData as CreditCard[];
+const merchants = merchantsData as Merchant[];
+const campaigns = campaignsData as Campaign[];
+const brandGroups = brandGroupsData as BrandGroup[];
+
+const allMerchants = buildSearchableMerchants(
+  merchants,
+  cards,
+  campaigns,
+  brandGroups
+);
+
+function findMerchant(query: string): Merchant {
+  const found = matchMerchants(query, allMerchants);
+  expect(found.length).toBeGreaterThan(0);
+  return found[0];
+}
+
+describe('searchEngine regression suite', () => {
+  it('excludes 台灣高鐵 from 聯邦幸福 M 卡 6%', () => {
+    const thsr = findMerchant('台灣高鐵');
+    const res = recommendOptions(cards, campaigns, {}, {
+      merchant: thsr,
+      categories: thsr.categories,
+      region: '台灣',
+      amount: 1500,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    const mCard = res.find((r) => r.card?.id === 'ubot-m');
+    expect(mCard?.effectiveRate).toBe(1);
+  });
+
+  it('excludes 屈臣氏 from 中信 uniopen 7%/11%', () => {
+    const watsons = findMerchant('屈臣氏');
+    const res = recommendOptions(cards, campaigns, {}, {
+      merchant: watsons,
+      categories: watsons.categories,
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    const uniopen = res.find((r) => r.card?.id === 'ctbc-uniopen');
+    expect(uniopen?.effectiveRate).toBe(1);
+  });
+
+  it('matches 家樂福 alias to 萬家福 on 中信 uniopen', () => {
+    const carrefour = findMerchant('家樂福');
+    expect(carrefour.name).toBe('萬家福');
+    const res = recommendOptions(cards, campaigns, {}, {
+      merchant: carrefour,
+      categories: carrefour.categories,
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    const uniopen = res.find((r) => r.card?.id === 'ctbc-uniopen');
+    expect(uniopen).toBeDefined();
+    expect(uniopen!.effectiveRate).toBeGreaterThanOrEqual(7);
+  });
+
+  it('matches brand groups (王品/三商/輕井澤) on 聯邦賴點卡 even days only', () => {
+    for (const q of ['石二鍋', '三商巧福', '茶六燒肉堂']) {
+      const m = findMerchant(q);
+      const evenRes = recommendOptions(cards, campaigns, {}, {
+        merchant: m,
+        categories: m.categories,
+        region: '台灣',
+        amount: 500,
+        includeUnregistered: true,
+        today: '2026-12-12', // even day
+      });
+      const evenLaidian = evenRes.find((r) => r.card?.id === 'ubot-laidian');
+      expect(evenLaidian?.effectiveRate).toBe(7);
+
+      const oddRes = recommendOptions(cards, campaigns, {}, {
+        merchant: m,
+        categories: m.categories,
+        region: '台灣',
+        amount: 500,
+        includeUnregistered: true,
+        today: '2026-12-11', // odd day
+      });
+      const oddLaidian = oddRes.find((r) => r.card?.id === 'ubot-laidian');
+      expect(oddLaidian?.effectiveRate).toBe(2);
+    }
+  });
+
+  it('respects registration toggle & skipped status for UNIQLO on LINE Pay JCB 10%', () => {
+    const uniqlo = findMerchant('UNIQLO');
+    const included = recommendOptions(cards, campaigns, {}, {
+      merchant: uniqlo,
+      categories: uniqlo.categories,
+      region: '台灣',
+      amount: 1000,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    expect(included.find((r) => r.card?.id === 'ctbc-linepay-jcb')?.effectiveRate).toBe(10);
+
+    const excluded = recommendOptions(cards, campaigns, {}, {
+      merchant: uniqlo,
+      categories: uniqlo.categories,
+      region: '台灣',
+      amount: 1000,
+      includeUnregistered: false,
+      today: '2026-12-11',
+    });
+    expect(excluded.find((r) => r.card?.id === 'ctbc-linepay-jcb')?.effectiveRate).toBe(1);
+  });
+
+  it('computes unlimited base + capped bonus correctly via capRate on ALL ME', () => {
+    const m = findMerchant('鬍鬚張');
+    const res = recommendOptions(cards, campaigns, {}, {
+      merchant: m,
+      categories: m.categories,
+      region: '台灣',
+      amount: 15000,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    const allme = res.find((r) => r.card?.id === 'ctbc-allme');
+    expect(allme?.effectiveRate).toBe(3);
+    expect(allme?.totalRewardAmount).toBe(450);
+    expect(allme?.spendCapHints.some((h) => h.includes('15,000'))).toBe(true);
+  });
+
+  it('uses exact split rates for 寶雅 (3%) and 全國特急電 (10%) on LINE Pay card', () => {
+    const poya = findMerchant('寶雅');
+    const poyaRes = recommendOptions(cards, campaigns, {}, {
+      merchant: poya,
+      categories: poya.categories,
+      region: '台灣',
+      amount: 300,
+      includeUnregistered: false,
+      today: '2026-12-11',
+    });
+    expect(poyaRes.find((r) => r.card?.id === 'ctbc-linepay-visa')?.effectiveRate).toBe(3);
+
+    const ev = findMerchant('全國特急電');
+    const evRes = recommendOptions(cards, campaigns, {}, {
+      merchant: ev,
+      categories: ev.categories,
+      region: '台灣',
+      amount: 200,
+      includeUnregistered: false,
+      today: '2026-12-11',
+    });
+    expect(evRes.find((r) => r.card?.id === 'ctbc-linepay-visa')?.effectiveRate).toBe(10);
+  });
+});

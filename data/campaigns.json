@@ -136,6 +136,7 @@
     ],
     "minSpend": null,
     "rate": 5.0,
+    "capRate": 4.0,
     "fixedReward": null,
     "rewardCap": 100,
     "rewardCurrency": "LINE POINTS",
@@ -179,6 +180,7 @@
     ],
     "minSpend": null,
     "rate": 10.0,
+    "capRate": 9.0,
     "fixedReward": null,
     "rewardCap": 200,
     "rewardCurrency": "LINE POINTS",
@@ -302,6 +304,7 @@
     "fixedReward": null,
     "rewardCap": 200,
     "rewardCurrency": "LINE POINTS",
+    "activeSchedule": { "evenDaysOnly": true, "label": "限每月偶數日" },
     "notes": [
       "限每月偶數日使用 LINE Pay 綁定賴點卡單筆滿 NT$100",
       "可與原卡 LINE Pay 2% 疊加（合計 7%）"
@@ -477,6 +480,7 @@
     "fixedReward": null,
     "rewardCap": 100,
     "rewardCurrency": "OPENPOINT",
+    "activeSchedule": { "weekdays": [5, 6, 0], "label": "限每週五、六、日" },
     "notes": ["若綁定 uniopen 聯名卡消費，可與原卡回饋疊加（依當月活動公告門檻為準）"]
   },
   {
@@ -509,6 +513,7 @@
     "fixedReward": null,
     "rewardCap": 100,
     "rewardCurrency": "悠遊付回饋金",
+    "activeSchedule": { "weekdays": [5], "label": "限每週五" },
     "notes": ["限使用悠遊付錢包或綁定銀行帳戶扣款，綁定信用卡不適用；不與信用卡回饋疊加"]
   },
   {
@@ -573,6 +578,7 @@
     "fixedReward": null,
     "rewardCap": 150,
     "rewardCurrency": "街口幣",
+    "activeSchedule": { "monthDays": [5], "label": "限每月 5 號" },
     "notes": ["多限街口帳戶或指定銀行帳戶扣款，依當月街口 App 公告為準"]
   },
   {

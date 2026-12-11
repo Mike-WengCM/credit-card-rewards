@@ -1,4 +1,5 @@
 import {
+  ActiveSchedule,
   BrandGroup,
   Campaign,
   CampaignUserStatus,
@@ -145,6 +146,26 @@ function isWithinDateRange(today: string, start: string, end: string): boolean {
   return today >= start && today <= end;
 }
 
+function isScheduleActive(
+  schedule: ActiveSchedule | null | undefined,
+  today: string
+): boolean {
+  if (!schedule) return true;
+  const parts = today.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return true;
+  const [y, m, d] = parts;
+  const weekday = new Date(y, m - 1, d).getDay();
+
+  if (schedule.evenDaysOnly && d % 2 !== 0) return false;
+  if (schedule.weekdays && schedule.weekdays.length > 0 && !schedule.weekdays.includes(weekday)) {
+    return false;
+  }
+  if (schedule.monthDays && schedule.monthDays.length > 0 && !schedule.monthDays.includes(d)) {
+    return false;
+  }
+  return true;
+}
+
 function matchesScope(
   ruleRegions: string[],
   ruleCategories: string[],
@@ -195,14 +216,18 @@ function buildSpendCapHints(
   appliedCampaigns: AppliedCampaignDetail[]
 ): string[] {
   const hints: string[] = [];
-  if (baseRule && baseRule.monthlyCap !== null && baseRule.rate > 0) {
-    const maxSpend = Math.round(baseRule.monthlyCap / (baseRule.rate / 100));
-    hints.push(`原卡月刷約 NT$${maxSpend.toLocaleString()} 封頂`);
+  if (baseRule && baseRule.monthlyCap !== null) {
+    const capRate = baseRule.capRate ?? baseRule.rate;
+    if (capRate > 0) {
+      const maxSpend = Math.round(baseRule.monthlyCap / (capRate / 100));
+      hints.push(`原卡月刷約 NT$${maxSpend.toLocaleString()} 封頂`);
+    }
   }
   for (const ac of appliedCampaigns) {
     const camp = ac.campaign;
-    if (camp.rewardCap !== null && camp.rate && camp.rate > 0) {
-      const maxSpend = Math.round(camp.rewardCap / (camp.rate / 100));
+    const capRate = camp.capRate ?? camp.rate;
+    if (camp.rewardCap !== null && capRate && capRate > 0) {
+      const maxSpend = Math.round(camp.rewardCap / (capRate / 100));
       hints.push(`活動刷約 NT$${maxSpend.toLocaleString()} 封頂`);
     }
   }
@@ -222,7 +247,8 @@ function calcCappedReward(
   fixedReward: number | null | undefined,
   cap: number | null,
   minSpend: number | null | undefined,
-  amount: number | null
+  amount: number | null,
+  capRate?: number | null
 ): { effectiveRate: number; rewardAmount: number | null } {
   const nominalRate = rate ?? 0;
   if (amount === null || amount <= 0) {
@@ -233,14 +259,42 @@ function calcCappedReward(
     return { effectiveRate: 0, rewardAmount: 0 };
   }
 
-  let rawReward = fixedReward ?? (amount * nominalRate) / 100;
-  if (cap !== null && rawReward > cap) {
-    rawReward = cap;
+  let rawReward: number;
+  if (fixedReward !== null && fixedReward !== undefined) {
+    rawReward = cap !== null ? Math.min(fixedReward, cap) : fixedReward;
+  } else if (
+    cap !== null &&
+    capRate !== null &&
+    capRate !== undefined &&
+    capRate > 0 &&
+    nominalRate > capRate
+  ) {
+    const unlimitedPart = (amount * (nominalRate - capRate)) / 100;
+    const cappedPart = Math.min((amount * capRate) / 100, cap);
+    rawReward = unlimitedPart + cappedPart;
+  } else {
+    rawReward = (amount * nominalRate) / 100;
+    if (cap !== null && rawReward > cap) {
+      rawReward = cap;
+    }
   }
 
   const rounded = Math.round(rawReward * 10) / 10;
   const effectiveRate = Math.round((rounded / amount) * 100 * 100) / 100;
   return { effectiveRate, rewardAmount: rounded };
+}
+
+function getTaipeiToday(): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Taipei',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
 }
 
 export function recommendOptions(
@@ -249,7 +303,7 @@ export function recommendOptions(
   campaignStates: Record<string, CampaignUserStatus>,
   input: SearchQueryInput
 ): RecommendationItem[] {
-  const today = input.today ?? new Date().toISOString().slice(0, 10);
+  const today = input.today ?? getTaipeiToday();
   const targetMerchantName = input.merchant?.name;
   const targetParentGroup = input.merchant?.parentGroup;
   const targetCategories =
@@ -259,6 +313,9 @@ export function recommendOptions(
   const activeCampaigns = campaigns.filter((c) => {
     if (c.newUserOnly) return false;
     if (!isWithinDateRange(today, c.spendPeriod.start, c.spendPeriod.end)) {
+      return false;
+    }
+    if (!isScheduleActive(c.activeSchedule, today)) {
       return false;
     }
     const status = campaignStates[c.id] ?? 'pending';
@@ -314,6 +371,8 @@ export function recommendOptions(
 
       for (const rule of card.rules) {
         if (rule.newUserOnly) continue;
+        if (rule.requiresRegistration && !input.includeUnregistered) continue;
+        if (!isScheduleActive(rule.activeSchedule, today)) continue;
         if (!rule.paymentMethods.includes(pm)) continue;
         if (input.amount !== null && rule.minSpend && input.amount < rule.minSpend) {
           continue;
@@ -348,11 +407,13 @@ export function recommendOptions(
         null,
         bestRule.monthlyCap,
         bestRule.minSpend,
-        input.amount
+        input.amount,
+        bestRule.capRate
       );
 
       const appliedCampaigns: AppliedCampaignDetail[] = [];
       let totalCampaignRate = 0;
+      let totalCampaignNominalRate = 0;
       let totalCampaignReward = input.amount !== null ? 0 : null;
 
       for (const camp of activeCampaigns) {
@@ -389,34 +450,46 @@ export function recommendOptions(
           camp.fixedReward,
           camp.rewardCap,
           camp.minSpend,
-          input.amount
+          input.amount,
+          camp.capRate
         );
+
+        // Non-stackable campaigns quote an inclusive rate (e.g. 5% or 10% total replacing base 1%)
+        const addedRate = camp.stackable
+          ? campCalc.effectiveRate
+          : Math.max(0, Math.round((campCalc.effectiveRate - baseCalc.effectiveRate) * 100) / 100);
+        const addedNominalRate = camp.stackable
+          ? (camp.rate ?? 0)
+          : Math.max(0, (camp.rate ?? 0) - bestRule.rate);
+        const addedRewardAmount =
+          campCalc.rewardAmount !== null
+            ? camp.stackable
+              ? campCalc.rewardAmount
+              : Math.max(
+                  0,
+                  Math.round((campCalc.rewardAmount - (baseCalc.rewardAmount ?? 0)) * 10) / 10
+                )
+            : null;
 
         appliedCampaigns.push({
           campaign: camp,
           status,
-          addedRate: campCalc.effectiveRate,
-          addedRewardAmount: campCalc.rewardAmount,
+          addedRate,
+          addedRewardAmount,
           needsActivation,
         });
 
-        totalCampaignRate += campCalc.effectiveRate;
-        if (totalCampaignReward !== null && campCalc.rewardAmount !== null) {
-          totalCampaignReward += campCalc.rewardAmount;
+        totalCampaignRate += addedRate;
+        totalCampaignNominalRate += addedNominalRate;
+        if (totalCampaignReward !== null && addedRewardAmount !== null) {
+          totalCampaignReward += addedRewardAmount;
         }
       }
 
       const effectiveRate =
         Math.round((baseCalc.effectiveRate + totalCampaignRate) * 100) / 100;
       const totalRate =
-        Math.round(
-          (bestRule.rate +
-            appliedCampaigns.reduce(
-              (acc, c) => acc + (c.campaign.rate ?? 0),
-              0
-            )) *
-            100
-        ) / 100;
+        Math.round((bestRule.rate + totalCampaignNominalRate) * 100) / 100;
 
       const totalRewardAmount =
         baseCalc.rewardAmount !== null && totalCampaignReward !== null
@@ -424,7 +497,13 @@ export function recommendOptions(
           : null;
 
       const notes = [...bestRule.notes];
+      if (bestRule.activeSchedule) {
+        notes.unshift(`今日適用（${bestRule.activeSchedule.label}）`);
+      }
       for (const ac of appliedCampaigns) {
+        if (ac.campaign.activeSchedule) {
+          notes.push(`今日適用（${ac.campaign.activeSchedule.label}）`);
+        }
         notes.push(...ac.campaign.notes);
       }
 
@@ -487,7 +566,8 @@ export function recommendOptions(
         camp.fixedReward,
         camp.rewardCap,
         camp.minSpend,
-        input.amount
+        input.amount,
+        camp.capRate
       );
 
       const applied = [

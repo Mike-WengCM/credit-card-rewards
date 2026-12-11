@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Bell, CreditCard as CardIcon, Moon, Search, Sun } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Bell, CreditCard as CardIcon, Moon, RefreshCw, Search, Sun } from 'lucide-react';
+import { registerSW } from 'virtual:pwa-register';
 import cardsData from '../data/cards.json';
 import merchantsData from '../data/merchants.json';
 import campaignsData from '../data/campaigns.json';
@@ -46,6 +47,20 @@ export function App() {
   const [customCampaigns, setCustomCampaigns] = useState<Campaign[]>(() =>
     loadCustomCampaigns()
   );
+  const [needRefresh, setNeedRefresh] = useState(false);
+  const updateSWRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
+
+  useEffect(() => {
+    try {
+      updateSWRef.current = registerSW({
+        onNeedRefresh() {
+          setNeedRefresh(true);
+        },
+      });
+    } catch {
+      // ignore SW registration errors in unsupported environments
+    }
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
@@ -61,16 +76,21 @@ export function App() {
     [customCampaigns]
   );
 
-  const pendingCount = useMemo(
-    () =>
-      allCampaigns.filter(
-        (c) =>
-          !c.newUserOnly &&
-          c.registration.required &&
-          (campaignStates[c.id] ?? 'pending') === 'pending'
-      ).length,
-    [allCampaigns, campaignStates]
-  );
+  const pendingCount = useMemo(() => {
+    const today = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Taipei',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+    return allCampaigns.filter(
+      (c) =>
+        !c.newUserOnly &&
+        c.spendPeriod.end >= today &&
+        c.registration.required &&
+        (campaignStates[c.id] ?? 'pending') === 'pending'
+    ).length;
+  }, [allCampaigns, campaignStates]);
 
   const handleUpdateStatus = (id: string, status: CampaignUserStatus) => {
     const next = { ...campaignStates, [id]: status };
@@ -108,7 +128,7 @@ export function App() {
               刷哪張？信用卡回饋查詢
             </h1>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              11 張卡 · 7 種行動支付 · 活動登錄疊加
+              11 張卡 · 7 種行動支付 · 更新 {typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : ''}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -129,6 +149,19 @@ export function App() {
 
       {/* Main Content */}
       <main className="flex-1 px-3.5 pt-4 pb-20">
+        {needRefresh && (
+          <div className="mb-3 flex items-center justify-between gap-2 rounded-xl bg-sky-600 px-3.5 py-2.5 text-xs font-medium text-white shadow-sm">
+            <span>發現新版本信用卡／活動資料，請重新整理套用。</span>
+            <button
+              type="button"
+              onClick={() => updateSWRef.current?.(true)}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-semibold text-sky-700 hover:bg-sky-50"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              立即更新
+            </button>
+          </div>
+        )}
         {activeTab === 'search' && (
           <SearchView
             cards={cards}

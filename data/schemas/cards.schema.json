@@ -77,10 +77,20 @@
               }
             },
             "rate": { "type": "number", "minimum": 0 },
+            "capRate": { "type": ["number", "null"], "minimum": 0 },
             "monthlyCap": { "type": ["number", "null"], "minimum": 0 },
             "minSpend": { "type": ["number", "null"], "minimum": 0 },
             "requiresRegistration": { "type": "boolean" },
             "newUserOnly": { "type": "boolean" },
+            "activeSchedule": {
+              "type": ["object", "null"],
+              "properties": {
+                "evenDaysOnly": { "type": "boolean" },
+                "weekdays": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 6 } },
+                "monthDays": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 31 } },
+                "label": { "type": "string" }
+              }
+            },
             "notes": { "type": "array", "items": { "type": "string" } }
           }
         }

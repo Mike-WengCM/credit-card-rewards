@@ -12,6 +12,13 @@ export type PaymentMethod =
   | 'icash2.0 自動加值'
   | '悠遊卡自動加值';
 
+export interface ActiveSchedule {
+  evenDaysOnly?: boolean;
+  weekdays?: number[]; // 0=Sun .. 6=Sat
+  monthDays?: number[]; // 1..31
+  label: string;
+}
+
 export interface CardRule {
   name: string;
   region: string[];
@@ -20,10 +27,12 @@ export interface CardRule {
   excludedMerchants?: string[];
   paymentMethods: PaymentMethod[];
   rate: number;
+  capRate?: number | null;
   monthlyCap: number | null;
   minSpend?: number | null;
   requiresRegistration: boolean;
   newUserOnly?: boolean;
+  activeSchedule?: ActiveSchedule | null;
   notes: string[];
 }
 
@@ -90,9 +99,11 @@ export interface Campaign {
   merchants: string[];
   minSpend: number | null;
   rate: number | null;
+  capRate?: number | null;
   fixedReward?: number | null;
   rewardCap: number | null;
   rewardCurrency: string;
+  activeSchedule?: ActiveSchedule | null;
   notes: string[];
   isCustom?: boolean;
 }

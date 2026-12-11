@@ -52,9 +52,17 @@ export const CampaignHubView: React.FC<CampaignHubViewProps> = ({
 }) => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [filterTab, setFilterTab] = useState<'pending' | 'registered' | 'skipped'>('pending');
+  const [sourceFilter, setSourceFilter] = useState<string>('全部');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const visibleCampaigns = campaigns.filter((c) => !c.newUserOnly);
+  const SOURCE_FILTERS = ['全部', '中國信託', '台北富邦', '聯邦銀行', '行動支付'];
+
+  const visibleCampaigns = campaigns.filter((c) => {
+    if (c.newUserOnly) return false;
+    if (sourceFilter === '全部') return true;
+    if (sourceFilter === '行動支付') return c.sourceType === 'payment' || c.bank === null;
+    return c.bank === sourceFilter;
+  });
 
   const grouped = {
     pending: visibleCampaigns.filter(
@@ -136,6 +144,24 @@ export const CampaignHubView: React.FC<CampaignHubViewProps> = ({
             className="hidden"
           />
         </div>
+      </div>
+
+      {/* Source / Bank Filter Chips */}
+      <div className="flex flex-wrap gap-1.5">
+        {SOURCE_FILTERS.map((sf) => (
+          <button
+            key={sf}
+            type="button"
+            onClick={() => setSourceFilter(sf)}
+            className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+              sourceFilter === sf
+                ? 'bg-slate-900 text-white dark:bg-sky-500 dark:text-slate-950'
+                : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-800'
+            }`}
+          >
+            {sf}
+          </button>
+        ))}
       </div>
 
       {/* Status Filter Tabs */}
