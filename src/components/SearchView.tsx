@@ -15,12 +15,20 @@ import {
   CampaignUserStatus,
   CreditCard,
   Merchant,
+  MerchantHabit,
+  RewardPreference,
 } from '../types';
 import {
   matchMerchants,
   recommendOptions,
   RecommendationItem,
 } from '../engine/searchEngine';
+import {
+  loadMerchantHabits,
+  loadRewardPreference,
+  recordMerchantHit,
+  saveRewardPreference,
+} from '../utils/storage';
 
 interface SearchViewProps {
   cards: CreditCard[];
@@ -56,6 +64,21 @@ export const SearchView: React.FC<SearchViewProps> = ({
   const [includeUnregistered, setIncludeUnregistered] = useState<boolean>(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showBaseFallback, setShowBaseFallback] = useState<boolean>(false);
+  const [merchantHabits, setMerchantHabits] = useState<
+    Record<string, MerchantHabit>
+  >(() => loadMerchantHabits());
+  const [rewardPreference, setRewardPreference] = useState<RewardPreference>(() =>
+    loadRewardPreference()
+  );
+
+  const topHabitMerchants = useMemo(() => {
+    const merchantMap = new Map(merchants.map((m) => [m.name, m]));
+    return Object.entries(merchantHabits)
+      .sort((a, b) => b[1].count - a[1].count)
+      .map(([name]) => merchantMap.get(name))
+      .filter((m): m is Merchant => Boolean(m))
+      .slice(0, 5);
+  }, [merchantHabits, merchants]);
 
   const suggestions = useMemo(() => {
     if (selectedMerchant || !query.trim()) return [];
@@ -77,6 +100,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
       region,
       amount: parsedAmount,
       includeUnregistered,
+      rewardPreference,
     });
   }, [
     cards,
@@ -87,12 +111,19 @@ export const SearchView: React.FC<SearchViewProps> = ({
     region,
     parsedAmount,
     includeUnregistered,
+    rewardPreference,
   ]);
 
   const handleSelectMerchant = (m: Merchant) => {
     setSelectedMerchant(m);
     setQuery(m.name);
     setRegion(m.defaultRegion);
+    setMerchantHabits(recordMerchantHit(m.name));
+  };
+
+  const handleChangeRewardPref = (pref: RewardPreference) => {
+    setRewardPreference(pref);
+    saveRewardPreference(pref);
   };
 
   const handleClearMerchant = () => {
@@ -196,6 +227,27 @@ export const SearchView: React.FC<SearchViewProps> = ({
           </div>
         )}
 
+        {/* Quick Habit Merchants (learned from usage) */}
+        {!selectedMerchant && topHabitMerchants.length > 0 && (
+          <div className="mt-2.5">
+            <div className="mb-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              常用店家（一鍵查詢）
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {topHabitMerchants.map((m) => (
+                <button
+                  key={m.name}
+                  type="button"
+                  onClick={() => handleSelectMerchant(m)}
+                  className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-800 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-300 dark:hover:bg-sky-900/60"
+                >
+                  {m.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Quick Category Chips when no merchant selected */}
         {!selectedMerchant && (
           <div className="mt-3">
@@ -266,15 +318,33 @@ export const SearchView: React.FC<SearchViewProps> = ({
           </div>
         </div>
 
-        <label className="mt-3 flex cursor-pointer items-center justify-between border-t border-slate-100 pt-2.5 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
-          <span>包含「尚未登錄／未領券」的潛在加碼活動</span>
-          <input
-            type="checkbox"
-            checked={includeUnregistered}
-            onChange={(e) => setIncludeUnregistered(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 dark:border-slate-600 dark:bg-slate-800"
-          />
-        </label>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
+          <label className="flex cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              checked={includeUnregistered}
+              onChange={(e) => setIncludeUnregistered(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 dark:border-slate-600 dark:bg-slate-800"
+            />
+            <span>包含未登錄／未領券活動</span>
+          </label>
+
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] text-slate-400">同率優先：</span>
+            <select
+              value={rewardPreference}
+              onChange={(e) =>
+                handleChangeRewardPref(e.target.value as RewardPreference)
+              }
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <option value="none">不限</option>
+              <option value="cash">現金回饋</option>
+              <option value="line_points">LINE POINTS</option>
+              <option value="openpoint">OPENPOINT</option>
+            </select>
+          </div>
+        </div>
       </section>
 
       {/* #1 Top Pick */}
@@ -341,6 +411,14 @@ export const SearchView: React.FC<SearchViewProps> = ({
                 )}
                 {ac.campaign.title.slice(0, 18)}
                 {ac.campaign.title.length > 18 ? '…' : ''} (+{ac.addedRate}%)
+              </span>
+            ))}
+            {topPick.spendCapHints.map((hint) => (
+              <span
+                key={hint}
+                className="rounded-md bg-sky-400/20 px-2 py-0.5 text-sky-200"
+              >
+                {hint}
               </span>
             ))}
           </div>
@@ -488,6 +566,14 @@ const RunnerUpCard: React.FC<{
                 需登錄/領券
               </span>
             )}
+            {item.spendCapHints.map((hint) => (
+              <span
+                key={hint}
+                className="rounded bg-sky-50 px-1.5 py-0.5 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
+              >
+                {hint}
+              </span>
+            ))}
           </div>
         </div>
 

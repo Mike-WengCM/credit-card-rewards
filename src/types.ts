@@ -90,6 +90,13 @@ export interface Campaign {
 
 export type CampaignUserStatus = 'pending' | 'registered' | 'skipped';
 
+export type RewardPreference = 'none' | 'cash' | 'line_points' | 'openpoint';
+
+export interface MerchantHabit {
+  count: number;
+  lastSeen: string;
+}
+
 export interface UserBackupData {
   version: 1;
   exportedAt: string;

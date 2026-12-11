@@ -5,6 +5,7 @@ import {
   CreditCard,
   Merchant,
   PaymentMethod,
+  RewardPreference,
 } from '../types';
 
 export interface SearchQueryInput {
@@ -13,6 +14,7 @@ export interface SearchQueryInput {
   region: string;
   amount: number | null;
   includeUnregistered: boolean;
+  rewardPreference?: RewardPreference;
   today?: string; // YYYY-MM-DD
 }
 
@@ -39,6 +41,7 @@ export interface RecommendationItem {
   rewardCurrency: string;
   hasPendingActivation: boolean;
   requiresRegistration: boolean;
+  spendCapHints: string[];
   notes: string[];
 }
 
@@ -99,6 +102,33 @@ function matchesScope(
     return 1;
   }
 
+  return 0;
+}
+
+function buildSpendCapHints(
+  baseRule: CardRule | null,
+  appliedCampaigns: AppliedCampaignDetail[]
+): string[] {
+  const hints: string[] = [];
+  if (baseRule && baseRule.monthlyCap !== null && baseRule.rate > 0) {
+    const maxSpend = Math.round(baseRule.monthlyCap / (baseRule.rate / 100));
+    hints.push(`原卡月刷約 NT$${maxSpend.toLocaleString()} 封頂`);
+  }
+  for (const ac of appliedCampaigns) {
+    const camp = ac.campaign;
+    if (camp.rewardCap !== null && camp.rate && camp.rate > 0) {
+      const maxSpend = Math.round(camp.rewardCap / (camp.rate / 100));
+      hints.push(`活動刷約 NT$${maxSpend.toLocaleString()} 封頂`);
+    }
+  }
+  return Array.from(new Set(hints));
+}
+
+function matchesRewardPref(currency: string, pref: RewardPreference): number {
+  if (pref === 'none') return 0;
+  if (pref === 'cash' && currency.includes('現金')) return 1;
+  if (pref === 'line_points' && currency.includes('LINE POINTS')) return 1;
+  if (pref === 'openpoint' && currency.includes('OPENPOINT')) return 1;
   return 0;
 }
 
@@ -325,6 +355,7 @@ export function recommendOptions(
         requiresRegistration:
           bestRule.requiresRegistration ||
           appliedCampaigns.some((c) => c.campaign.registration.required),
+        spendCapHints: buildSpendCapHints(bestRule, appliedCampaigns),
         notes: Array.from(new Set(notes)),
       });
     }
@@ -357,6 +388,16 @@ export function recommendOptions(
         input.amount
       );
 
+      const applied = [
+        {
+          campaign: camp,
+          status,
+          addedRate: campCalc.effectiveRate,
+          addedRewardAmount: campCalc.rewardAmount,
+          needsActivation,
+        },
+      ];
+
       rawResults.push({
         id: `standalone__${camp.id}__${pm}`,
         card: null,
@@ -365,21 +406,14 @@ export function recommendOptions(
         baseRule: null,
         baseRate: 0,
         baseRewardAmount: null,
-        appliedCampaigns: [
-          {
-            campaign: camp,
-            status,
-            addedRate: campCalc.effectiveRate,
-            addedRewardAmount: campCalc.rewardAmount,
-            needsActivation,
-          },
-        ],
+        appliedCampaigns: applied,
         totalRate: camp.rate ?? 0,
         effectiveRate: campCalc.effectiveRate,
         totalRewardAmount: campCalc.rewardAmount,
         rewardCurrency: camp.rewardCurrency,
         hasPendingActivation: needsActivation,
         requiresRegistration: camp.registration.required,
+        spendCapHints: buildSpendCapHints(null, applied),
         notes: camp.notes,
       });
     }
@@ -406,6 +440,7 @@ export function recommendOptions(
   }
 
   // 4. Keep only the highest-rate option per card (or if tied, keep both registered & unregistered)
+  const pref = input.rewardPreference ?? 'none';
   const sortedAll = Array.from(mergedMap.values()).sort((a, b) => {
     if (b.effectiveRate !== a.effectiveRate) {
       return b.effectiveRate - a.effectiveRate;
@@ -413,6 +448,10 @@ export function recommendOptions(
     if (a.hasPendingActivation !== b.hasPendingActivation) {
       return a.hasPendingActivation ? 1 : -1;
     }
+    const prefDiff =
+      matchesRewardPref(b.rewardCurrency, pref) -
+      matchesRewardPref(a.rewardCurrency, pref);
+    if (prefDiff !== 0) return prefDiff;
     return (a.requiresRegistration ? 1 : 0) - (b.requiresRegistration ? 1 : 0);
   });
 
