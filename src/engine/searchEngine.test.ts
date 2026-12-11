@@ -55,10 +55,11 @@ describe('searchEngine regression suite', () => {
       categories: watsons.categories,
       region: '台灣',
       amount: 500,
-      includeUnregistered: true,
+      includeUnregistered: false,
       today: '2026-12-11',
     });
     const uniopen = res.find((r) => r.card?.id === 'ctbc-uniopen');
+    expect(uniopen?.baseRate).toBe(1);
     expect(uniopen?.effectiveRate).toBe(1);
   });
 
