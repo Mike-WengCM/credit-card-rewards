@@ -353,7 +353,7 @@
     },
     "region": ["台灣"],
     "categories": ["交通", "超商", "大眾運輸"],
-    "merchants": ["7-ELEVEN", "全家便利商店", "台北捷運"],
+    "merchants": [],
     "minSpend": 500,
     "rate": 10.0,
     "fixedReward": null,

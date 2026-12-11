@@ -521,7 +521,7 @@
         "name": "五大指定交通／旅遊／訂房／航空／旅行社（6%）",
         "region": ["台灣", "日本", "韓國", "海外"],
         "categories": ["交通", "旅遊", "航空", "訂房", "旅行社"],
-        "merchants": ["台灣高鐵", "台鐵", "Uber", "Klook", "KKday", "Agoda", "Booking.com", "雄獅旅遊", "可樂旅遊", "中華航空", "長榮航空"],
+        "merchants": [],
         "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay", "LINE Pay", "街口支付"],
         "rate": 6.0,
         "monthlyCap": 300,

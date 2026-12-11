@@ -134,8 +134,11 @@ function matchesScope(
 ): number {
   if (!ruleRegions.includes(targetRegion)) return 0;
 
-  if (targetMerchantName && ruleMerchants.includes(targetMerchantName)) {
-    return 3;
+  // When a rule/campaign defines an explicit merchant whitelist, it must ONLY match those merchants
+  if (ruleMerchants.length > 0) {
+    return targetMerchantName && ruleMerchants.includes(targetMerchantName)
+      ? 3
+      : 0;
   }
 
   const hasCategoryMatch =
@@ -145,7 +148,7 @@ function matchesScope(
     return 2;
   }
 
-  if (ruleCategories.includes('一般消費') && ruleMerchants.length === 0) {
+  if (ruleCategories.includes('一般消費')) {
     return 1;
   }
 
