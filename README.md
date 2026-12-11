@@ -29,3 +29,10 @@
 ```bash
 python scripts/validate_data.py
 ```
+
+## 半年半自動更新管線（Phase 4）
+
+- **腳本**：`scripts/update_cards.py`（支援 `--dry-run` 僅檢查官網連結與卡片到期日）
+- **排程**：`.github/workflows/update-cards.yml` 於每年 **1 月 2 日、7 月 2 日** 自動執行，亦可在 GitHub **Actions** 分頁手動觸發。
+- **啟用 AI 比對**：請於 GitHub Repo 的 **Settings > Secrets and variables > Actions** 新增名為 `GEMINI_API_KEY` 的 Repository Secret，排程執行時即可自動透過 Gemini API 比對官網與現有 `cards.json` 並發送 Pull Request。
+

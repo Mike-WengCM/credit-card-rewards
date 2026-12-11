@@ -1,0 +1,56 @@
+name: Semi-Annual Card Rules Update
+
+on:
+  schedule:
+    # 每年 1/2 與 7/2 台灣時間 09:00 (01:00 UTC) 自動執行
+    - cron: '0 1 2 1,7 *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '僅執行網址與效期檢查（不呼叫 Gemini API）'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-cards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Run card rules checker / AI updater
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python scripts/update_cards.py --dry-run
+          else
+            python scripts/update_cards.py
+          fi
+
+      - name: Validate JSON data
+        run: python scripts/validate_data.py
+
+      - name: Create Pull Request
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: 'chore: semi-annual credit card rules update'
+          title: 'chore: 半年信用卡權益比對更新'
+          body-path: UPDATE_REPORT.md
+          branch: chore/update-card-rules
+          delete-branch: true
