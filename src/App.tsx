@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Bell, CreditCard as CardIcon, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Bell, CreditCard as CardIcon, Moon, Search, Sun } from 'lucide-react';
 import cardsData from '../data/cards.json';
 import merchantsData from '../data/merchants.json';
 import campaignsData from '../data/campaigns.json';
@@ -21,18 +21,40 @@ import { CardsView } from './components/CardsView';
 
 type TabKey = 'search' | 'campaigns' | 'cards';
 
+const THEME_KEY = 'ccr_theme_v1';
 const cards = cardsData as CreditCard[];
 const merchants = merchantsData as Merchant[];
 const baseCampaigns = campaignsData as Campaign[];
 
+function getInitialDark(): boolean {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'dark') return true;
+    if (saved === 'light') return false;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  } catch {
+    return false;
+  }
+}
+
 export function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('search');
+  const [isDark, setIsDark] = useState<boolean>(() => getInitialDark());
   const [campaignStates, setCampaignStates] = useState<
     Record<string, CampaignUserStatus>
   >(() => loadCampaignStates());
   const [customCampaigns, setCustomCampaigns] = useState<Campaign[]>(() =>
     loadCustomCampaigns()
   );
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+    try {
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+  }, [isDark]);
 
   const allCampaigns = useMemo(
     () => [...customCampaigns, ...baseCampaigns],
@@ -43,6 +65,7 @@ export function App() {
     () =>
       allCampaigns.filter(
         (c) =>
+          !c.newUserOnly &&
           c.registration.required &&
           (campaignStates[c.id] ?? 'pending') === 'pending'
       ).length,
@@ -76,21 +99,31 @@ export function App() {
   };
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-xl flex-col bg-slate-50">
+    <div className="mx-auto flex min-h-screen max-w-xl flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-base font-extrabold tracking-tight text-slate-900">
+            <h1 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
               刷哪張？信用卡回饋查詢
             </h1>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
               11 張卡 · 7 種行動支付 · 活動登錄疊加
             </p>
           </div>
-          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">
-            離線可用
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              離線可用
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsDark((d) => !d)}
+              aria-label={isDark ? '切換為淺色模式' : '切換為深色模式'}
+              className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -118,13 +151,15 @@ export function App() {
       </main>
 
       {/* Bottom Tab Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 mx-auto max-w-xl border-t border-slate-200 bg-white/95 backdrop-blur">
+      <nav className="fixed bottom-0 left-0 right-0 z-30 mx-auto max-w-xl border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
         <div className="grid grid-cols-3">
           <button
             type="button"
             onClick={() => setActiveTab('search')}
             className={`flex flex-col items-center py-2.5 text-xs font-medium ${
-              activeTab === 'search' ? 'text-slate-900' : 'text-slate-400'
+              activeTab === 'search'
+                ? 'text-slate-900 dark:text-white'
+                : 'text-slate-400 dark:text-slate-500'
             }`}
           >
             <Search className="mb-0.5 h-5 w-5" />
@@ -134,7 +169,9 @@ export function App() {
             type="button"
             onClick={() => setActiveTab('campaigns')}
             className={`relative flex flex-col items-center py-2.5 text-xs font-medium ${
-              activeTab === 'campaigns' ? 'text-slate-900' : 'text-slate-400'
+              activeTab === 'campaigns'
+                ? 'text-slate-900 dark:text-white'
+                : 'text-slate-400 dark:text-slate-500'
             }`}
           >
             <div className="relative">
@@ -151,7 +188,9 @@ export function App() {
             type="button"
             onClick={() => setActiveTab('cards')}
             className={`flex flex-col items-center py-2.5 text-xs font-medium ${
-              activeTab === 'cards' ? 'text-slate-900' : 'text-slate-400'
+              activeTab === 'cards'
+                ? 'text-slate-900 dark:text-white'
+                : 'text-slate-400 dark:text-slate-500'
             }`}
           >
             <CardIcon className="mb-0.5 h-5 w-5" />

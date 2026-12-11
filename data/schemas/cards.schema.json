@@ -79,6 +79,7 @@
             "monthlyCap": { "type": ["number", "null"], "minimum": 0 },
             "minSpend": { "type": ["number", "null"], "minimum": 0 },
             "requiresRegistration": { "type": "boolean" },
+            "newUserOnly": { "type": "boolean" },
             "notes": { "type": "array", "items": { "type": "string" } }
           }
         }

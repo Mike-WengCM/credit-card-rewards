@@ -27,7 +27,7 @@ export interface AppliedCampaignDetail {
 export interface RecommendationItem {
   id: string;
   card: CreditCard | null; // null when standalone bank-account mobile payment
-  paymentMethod: PaymentMethod;
+  paymentMethods: PaymentMethod[];
   fundingLabel: string;
   baseRule: CardRule | null;
   baseRate: number;
@@ -84,12 +84,10 @@ function matchesScope(
 ): number {
   if (!ruleRegions.includes(targetRegion)) return 0;
 
-  // Explicit merchant match is strongest
   if (targetMerchantName && ruleMerchants.includes(targetMerchantName)) {
     return 3;
   }
 
-  // Category match
   const hasCategoryMatch =
     ruleCategories.some((c) => targetCategories.includes(c)) &&
     !(ruleCategories.length === 1 && ruleCategories[0] === '一般消費');
@@ -97,7 +95,6 @@ function matchesScope(
     return 2;
   }
 
-  // Fallback general consumption
   if (ruleCategories.includes('一般消費') && ruleMerchants.length === 0) {
     return 1;
   }
@@ -127,7 +124,7 @@ function calcCappedReward(
   }
 
   const rounded = Math.round(rawReward * 10) / 10;
-  const effectiveRate = Math.round(((rounded / amount) * 100) * 100) / 100;
+  const effectiveRate = Math.round((rounded / amount) * 100 * 100) / 100;
   return { effectiveRate, rewardAmount: rounded };
 }
 
@@ -144,18 +141,23 @@ export function recommendOptions(
   const supportedPayments = input.merchant?.supportedPayments;
 
   const activeCampaigns = campaigns.filter((c) => {
+    if (c.newUserOnly) return false;
     if (!isWithinDateRange(today, c.spendPeriod.start, c.spendPeriod.end)) {
       return false;
     }
     const status = campaignStates[c.id] ?? 'pending';
     if (status === 'skipped') return false;
-    if (c.registration.required && status !== 'registered' && !input.includeUnregistered) {
+    if (
+      c.registration.required &&
+      status !== 'registered' &&
+      !input.includeUnregistered
+    ) {
       return false;
     }
     return true;
   });
 
-  const results: RecommendationItem[] = [];
+  const rawResults: RecommendationItem[] = [];
 
   // 1. Evaluate all (Card × PaymentMethod) combinations
   for (const card of cards) {
@@ -163,16 +165,15 @@ export function recommendOptions(
       targetCategories.includes(ex)
     );
 
-    // Collect all candidate payment methods for this card
     const paymentSet = new Set<PaymentMethod>();
     for (const rule of card.rules) {
+      if (rule.newUserOnly) continue;
       for (const pm of rule.paymentMethods) {
         paymentSet.add(pm);
       }
     }
 
     for (const pm of paymentSet) {
-      // Skip auto-topup methods unless searching for transit/convenience auto-topup
       if (
         (pm === '一卡通自動加值' ||
           pm === 'icash2.0 自動加值' ||
@@ -184,7 +185,6 @@ export function recommendOptions(
         continue;
       }
 
-      // Skip if merchant explicitly restricts supported payments
       if (
         supportedPayments &&
         !pm.includes('自動加值') &&
@@ -193,11 +193,11 @@ export function recommendOptions(
         continue;
       }
 
-      // Find best matching rule for (card, pm)
       let bestRule: CardRule | null = null;
       let bestScore = 0;
 
       for (const rule of card.rules) {
+        if (rule.newUserOnly) continue;
         if (!rule.paymentMethods.includes(pm)) continue;
         const scopeScore = matchesScope(
           rule.region,
@@ -209,7 +209,6 @@ export function recommendOptions(
         );
         if (scopeScore === 0) continue;
 
-        // If card excludes this category, only allow rules that explicitly target the merchant or specific payment method
         if (isExcluded && scopeScore < 3 && rule.merchants.length === 0) {
           continue;
         }
@@ -231,7 +230,6 @@ export function recommendOptions(
         input.amount
       );
 
-      // Find matching stackable campaigns
       const appliedCampaigns: AppliedCampaignDetail[] = [];
       let totalCampaignRate = 0;
       let totalCampaignReward = input.amount !== null ? 0 : null;
@@ -256,13 +254,13 @@ export function recommendOptions(
         );
         if (campScope === 0) continue;
 
-        // If non-stackable and lower than base, skip
         if (!camp.stackable && (camp.rate ?? 0) <= bestRule.rate) {
           continue;
         }
 
         const status = campaignStates[camp.id] ?? 'pending';
-        const needsActivation = camp.registration.required && status !== 'registered';
+        const needsActivation =
+          camp.registration.required && status !== 'registered';
         const campCalc = calcCappedReward(
           camp.rate,
           camp.fixedReward,
@@ -290,7 +288,10 @@ export function recommendOptions(
       const totalRate =
         Math.round(
           (bestRule.rate +
-            appliedCampaigns.reduce((acc, c) => acc + (c.campaign.rate ?? 0), 0)) *
+            appliedCampaigns.reduce(
+              (acc, c) => acc + (c.campaign.rate ?? 0),
+              0
+            )) *
             100
         ) / 100;
 
@@ -304,10 +305,10 @@ export function recommendOptions(
         notes.push(...ac.campaign.notes);
       }
 
-      results.push({
+      rawResults.push({
         id: `${card.id}__${pm}`,
         card,
-        paymentMethod: pm,
+        paymentMethods: [pm],
         fundingLabel: `${card.bank} ${card.name}`,
         baseRule: bestRule,
         baseRate: bestRule.rate,
@@ -343,7 +344,8 @@ export function recommendOptions(
       if (supportedPayments && !supportedPayments.includes(pm)) continue;
 
       const status = campaignStates[camp.id] ?? 'pending';
-      const needsActivation = camp.registration.required && status !== 'registered';
+      const needsActivation =
+        camp.registration.required && status !== 'registered';
       const campCalc = calcCappedReward(
         camp.rate,
         camp.fixedReward,
@@ -352,10 +354,10 @@ export function recommendOptions(
         input.amount
       );
 
-      results.push({
+      rawResults.push({
         id: `standalone__${camp.id}__${pm}`,
         card: null,
-        paymentMethod: pm,
+        paymentMethods: [pm],
         fundingLabel: `${pm}（錢包／銀行帳戶扣款）`,
         baseRule: null,
         baseRate: 0,
@@ -380,8 +382,28 @@ export function recommendOptions(
     }
   }
 
-  // 3. Sort descending by effectiveRate, then registered first, then fewer caveats
-  results.sort((a, b) => {
+  // 3. Merge identical (cardId, effectiveRate, appliedCampaignIds) across paymentMethods
+  const mergedMap = new Map<string, RecommendationItem>();
+  for (const item of rawResults) {
+    const campKey = item.appliedCampaigns
+      .map((ac) => ac.campaign.id)
+      .sort()
+      .join(',');
+    const groupKey = `${item.card?.id ?? item.fundingLabel}__${item.effectiveRate}__${campKey}`;
+    const existing = mergedMap.get(groupKey);
+    if (existing) {
+      for (const pm of item.paymentMethods) {
+        if (!existing.paymentMethods.includes(pm)) {
+          existing.paymentMethods.push(pm);
+        }
+      }
+    } else {
+      mergedMap.set(groupKey, { ...item, id: groupKey });
+    }
+  }
+
+  // 4. Keep only the highest-rate option per card (or if tied, keep both registered & unregistered)
+  const sortedAll = Array.from(mergedMap.values()).sort((a, b) => {
     if (b.effectiveRate !== a.effectiveRate) {
       return b.effectiveRate - a.effectiveRate;
     }
@@ -391,5 +413,22 @@ export function recommendOptions(
     return (a.requiresRegistration ? 1 : 0) - (b.requiresRegistration ? 1 : 0);
   });
 
-  return results;
+  const bestCardRate = new Map<string, number>();
+  const finalResults: RecommendationItem[] = [];
+  for (const item of sortedAll) {
+    if (!item.card) {
+      finalResults.push(item);
+      continue;
+    }
+    const prevBest = bestCardRate.get(item.card.id);
+    if (prevBest === undefined) {
+      bestCardRate.set(item.card.id, item.effectiveRate);
+      finalResults.push(item);
+    } else if (item.effectiveRate >= prevBest) {
+      finalResults.push(item);
+    }
+    // Lower-rate payment options on the same card are omitted to prevent clutter
+  }
+
+  return finalResults;
 }

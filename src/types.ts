@@ -22,6 +22,7 @@ export interface CardRule {
   monthlyCap: number | null;
   minSpend?: number | null;
   requiresRegistration: boolean;
+  newUserOnly?: boolean;
   notes: string[];
 }
 
@@ -59,6 +60,7 @@ export interface Campaign {
   fundingRequirement: 'credit_card' | 'bank_account_only' | 'any';
   activationType: 'none' | 'register' | 'coupon';
   stackable: boolean;
+  newUserOnly?: boolean;
   spendPeriod: {
     start: string;
     end: string;
@@ -70,6 +72,7 @@ export interface Campaign {
     recurrenceRule?: string | null;
     quota: string | null;
     url: string | null;
+    urlType?: 'register' | 'info' | null;
     appPathHint: string | null;
   };
   region: string[];

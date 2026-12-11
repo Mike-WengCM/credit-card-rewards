@@ -17,7 +17,7 @@ export const CardsView: React.FC<CardsViewProps> = ({ cards }) => {
         const bankCards = cards.filter((c) => c.bank === bank);
         return (
           <section key={bank} className="space-y-2.5">
-            <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {bank}（{bankCards.length} 張）
             </h2>
 
@@ -26,7 +26,7 @@ export const CardsView: React.FC<CardsViewProps> = ({ cards }) => {
               return (
                 <div
                   key={card.id}
-                  className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80"
+                  className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-800"
                 >
                   <button
                     type="button"
@@ -35,19 +35,19 @@ export const CardsView: React.FC<CardsViewProps> = ({ cards }) => {
                   >
                     <div>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-sm font-bold text-slate-900">
+                        <span className="text-sm font-bold text-slate-900 dark:text-white">
                           {card.name}
                         </span>
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                           {card.network} · {card.tier}
                         </span>
                         {card.discontinued && (
-                          <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[11px] font-medium text-rose-700">
+                          <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
                             已停發
                           </span>
                         )}
                       </div>
-                      <div className="mt-1 text-xs text-slate-500">
+                      <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         回饋幣別：{card.rewardCurrency} ｜ 效期至 {card.validUntil}
                       </div>
                     </div>
@@ -60,47 +60,52 @@ export const CardsView: React.FC<CardsViewProps> = ({ cards }) => {
                   </button>
 
                   {isOpen && (
-                    <div className="space-y-3 border-t border-slate-100 bg-slate-50/60 p-4 text-xs">
+                    <div className="space-y-3 border-t border-slate-100 bg-slate-50/60 p-4 text-xs dark:border-slate-800 dark:bg-slate-950/40">
                       {card.prerequisites && card.prerequisites.length > 0 && (
-                        <div className="rounded-xl bg-amber-50 p-2.5 text-amber-800">
+                        <div className="rounded-xl bg-amber-50 p-2.5 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
                           <strong>門檻／注意事項：</strong>
                           {card.prerequisites.join('；')}
                         </div>
                       )}
 
                       <div className="space-y-2">
-                        {card.rules.map((rule) => (
-                          <div
-                            key={rule.name}
-                            className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70"
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <span className="font-semibold text-slate-900">
-                                {rule.name}
-                              </span>
-                              <span className="shrink-0 font-bold text-emerald-600">
-                                {rule.rate}%
-                              </span>
-                            </div>
-                            <div className="mt-1 text-slate-500">
-                              地區：{rule.region.join('、')} ｜ 支付：
-                              {rule.paymentMethods.join('、')}
-                            </div>
-                            {rule.monthlyCap !== null && (
-                              <div className="mt-0.5 text-slate-500">
-                                每月上限：{rule.monthlyCap}
+                        {card.rules
+                          .filter((r) => !r.newUserOnly)
+                          .map((rule) => (
+                            <div
+                              key={rule.name}
+                              className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-slate-800"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <span className="font-semibold text-slate-900 dark:text-white">
+                                  {rule.name}
+                                </span>
+                                <span className="shrink-0 font-bold text-emerald-600 dark:text-emerald-400">
+                                  {rule.rate}%
+                                </span>
                               </div>
-                            )}
-                            {rule.notes.map((n) => (
-                              <div key={n} className="mt-0.5 text-slate-500">
-                                • {n}
+                              <div className="mt-1 text-slate-500 dark:text-slate-400">
+                                地區：{rule.region.join('、')} ｜ 支付：
+                                {rule.paymentMethods.join('、')}
                               </div>
-                            ))}
-                          </div>
-                        ))}
+                              {rule.monthlyCap !== null && (
+                                <div className="mt-0.5 text-slate-500 dark:text-slate-400">
+                                  每月上限：{rule.monthlyCap}
+                                </div>
+                              )}
+                              {rule.notes.map((n) => (
+                                <div
+                                  key={n}
+                                  className="mt-0.5 text-slate-500 dark:text-slate-400"
+                                >
+                                  • {n}
+                                </div>
+                              ))}
+                            </div>
+                          ))}
                       </div>
 
-                      <div className="flex items-center justify-between pt-1 text-slate-500">
+                      <div className="flex items-center justify-between pt-1 text-slate-500 dark:text-slate-400">
                         <span>
                           排除項目：{card.excludedCategories.join('、')}
                         </span>
@@ -108,7 +113,7 @@ export const CardsView: React.FC<CardsViewProps> = ({ cards }) => {
                           href={card.sourceUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex shrink-0 items-center gap-1 font-medium text-slate-700 hover:underline"
+                          className="inline-flex shrink-0 items-center gap-1 font-medium text-slate-700 hover:underline dark:text-sky-400"
                         >
                           官網權益
                           <ExternalLink className="h-3 w-3" />
