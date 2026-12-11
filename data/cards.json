@@ -161,16 +161,51 @@
         "notes": ["基本 1% + 海外實體加碼 1.8% 無上限；搭配銀行登錄活動可享最高 5%"]
       },
       {
-        "name": "指定餐飲／網購／旅遊生活圈（VISA 專屬登錄最高 5%）",
+        "name": "指定餐飲／網購／居家／旅遊生活圈（VISA 專屬登錄最高 5%）",
         "region": ["台灣", "海外"],
-        "categories": ["餐飲", "外送", "咖啡", "網購", "訂房", "旅遊"],
-        "merchants": ["Uber Eats", "星巴克", "蝦皮購物", "酷澎 Coupang", "Trip.com", "Airbnb"],
+        "categories": ["餐飲", "外送", "咖啡", "網購", "量販", "超市", "居家", "影音串流", "訂房", "旅遊"],
+        "merchants": [
+          "Uber Eats",
+          "星巴克",
+          "蝦皮購物",
+          "酷澎 Coupang",
+          "Netflix",
+          "萬家福",
+          "樂家康",
+          "IKEA",
+          "Trip.com",
+          "Airbnb"
+        ],
         "paymentMethods": ["LINE Pay", "實體卡", "線上刷卡"],
         "rate": 5.0,
-        "monthlyCap": 300,
+        "monthlyCap": 100,
         "minSpend": null,
         "requiresRegistration": true,
-        "notes": ["需於中信活動登錄平台完成 VISA 專屬點數生活圈登錄，依當月名額與上限為準"]
+        "notes": ["限 VISA 卡於中信活動登錄平台完成登錄，每季每戶上限 100 點（每月限量 8,000 名）"]
+      },
+      {
+        "name": "LINE Pay 指定合作通路直給加碼（最高 10%，依各店公告）",
+        "region": ["台灣"],
+        "categories": ["超市", "藥妝", "運動", "電動車充電", "加油", "寵物", "生活消費", "居家", "交通"],
+        "merchants": [
+          "LOPIA",
+          "寶雅",
+          "迪卡儂",
+          "全國特急電",
+          "NPC全國加油站",
+          "寵物公園",
+          "小北百貨",
+          "大樹藥局",
+          "格上租車"
+        ],
+        "paymentMethods": ["LINE Pay"],
+        "rate": 6.0,
+        "monthlyCap": 200,
+        "minSpend": null,
+        "requiresRegistration": false,
+        "notes": [
+          "各通路實際回饋率依檔期為準：全國特急電 10%（滿100）、寵物公園 8%、格上租車 8%（VISA）、LOPIA/迪卡儂/大樹藥局（週三六 VISA）6%、NPC加油 5%、小北百貨（週四滿399）5%、寶雅 3%"
+        ]
       },
       {
         "name": "國內一般消費",
@@ -224,16 +259,48 @@
         "notes": ["基本 1% + 海外實體加碼 1.8% 無上限；搭配銀行登錄活動可享最高 5%"]
       },
       {
-        "name": "指定日系連鎖餐飲／航空（JCB 專屬登錄最高 10%）",
+        "name": "指定日系餐飲／UNIQLO／GU／唐吉訶德／宜得利／虎航（JCB 專屬登錄 10%）",
         "region": ["台灣"],
-        "categories": ["餐飲", "日系餐飲", "航空"],
-        "merchants": ["壽司郎", "藏壽司", "摩斯漢堡", "客美多咖啡", "台灣虎航"],
-        "paymentMethods": ["LINE Pay", "實體卡", "線上刷卡"],
+        "categories": ["餐飲", "日系餐飲", "服飾", "藥妝", "居家", "航空"],
+        "merchants": [
+          "壽司郎",
+          "藏壽司",
+          "摩斯漢堡",
+          "客美多咖啡",
+          "UNIQLO",
+          "GU",
+          "唐吉訶德",
+          "宜得利家居",
+          "台灣虎航"
+        ],
+        "paymentMethods": ["LINE Pay"],
         "rate": 10.0,
-        "monthlyCap": 300,
+        "monthlyCap": 200,
         "minSpend": null,
         "requiresRegistration": true,
-        "notes": ["需於中信活動登錄平台完成 JCB 專屬點數生活圈登錄，依當月名額與上限為準"]
+        "notes": ["限 JCB 卡綁定 LINE Pay 消費，並須於每月 6 日 13:00 至中信登錄專區完成登錄（每月限量 5,000 名，每季每戶上限 200 點）"]
+      },
+      {
+        "name": "LINE Pay 指定合作通路直給加碼（依各店公告）",
+        "region": ["台灣"],
+        "categories": ["超市", "藥妝", "運動", "電動車充電", "加油", "寵物", "生活消費"],
+        "merchants": [
+          "LOPIA",
+          "寶雅",
+          "迪卡儂",
+          "全國特急電",
+          "NPC全國加油站",
+          "寵物公園",
+          "小北百貨"
+        ],
+        "paymentMethods": ["LINE Pay"],
+        "rate": 6.0,
+        "monthlyCap": 200,
+        "minSpend": null,
+        "requiresRegistration": false,
+        "notes": [
+          "各通路實際回饋率依檔期為準：全國特急電 10%（滿100）、寵物公園 8%、LOPIA/迪卡儂 6%、NPC加油 5%、小北百貨（週四滿399）5%、寶雅 3%"
+        ]
       },
       {
         "name": "國內一般消費",

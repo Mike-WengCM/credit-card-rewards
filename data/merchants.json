@@ -230,6 +230,27 @@
     "supportedPayments": ["實體卡", "Google Pay", "Samsung Pay"]
   },
   {
+    "name": "唐吉訶德",
+    "aliases": ["DON DON DONKI", "Donki", "驚安殿堂", "台灣唐吉訶德"],
+    "categories": ["藥妝", "生活百貨"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "Pi 拍錢包", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "UNIQLO",
+    "aliases": ["優衣庫", "uniqlo"],
+    "categories": ["服飾", "購物"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "Google Pay", "Samsung Pay", "實體卡", "線上刷卡"]
+  },
+  {
+    "name": "GU",
+    "aliases": ["gu", "極優"],
+    "categories": ["服飾", "購物"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "Google Pay", "Samsung Pay", "實體卡", "線上刷卡"]
+  },
+  {
     "name": "Bic Camera（日本）",
     "aliases": ["BicCamera", "必酷", "日本電器"],
     "categories": ["海外實體", "電器", "購物"],
