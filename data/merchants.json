@@ -38,6 +38,22 @@
     "notes": ["不支援 LINE Pay、街口、Pi 拍錢包、悠遊付、icash Pay；且大多數信用卡將全聯列為排除回饋項目"]
   },
   {
+    "name": "萬家福",
+    "aliases": ["家樂福", "Carrefour", "carrefour", "PROSPERiTY"],
+    "categories": ["量販", "統一集團"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["icash Pay", "LINE Pay", "街口支付", "Pi 拍錢包", "Google Pay", "Samsung Pay", "實體卡"],
+    "notes": ["原家樂福量販店於 2026/7/1 更名為萬家福，屬統一企業集團指定通路"]
+  },
+  {
+    "name": "樂家康",
+    "aliases": ["家樂福超市", "頂好", "Uni-PROSPERiTY"],
+    "categories": ["超市", "統一集團"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["icash Pay", "LINE Pay", "街口支付", "Pi 拍錢包", "Google Pay", "Samsung Pay", "實體卡"],
+    "notes": ["原家樂福超市更名為樂家康，屬統一企業集團指定通路"]
+  },
+  {
     "name": "康是美",
     "aliases": ["COSMED", "cosmed"],
     "categories": ["藥妝", "統一集團"],
