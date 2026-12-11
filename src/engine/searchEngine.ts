@@ -45,6 +45,53 @@ export interface RecommendationItem {
   notes: string[];
 }
 
+export function buildSearchableMerchants(
+  merchants: Merchant[],
+  cards: CreditCard[],
+  campaigns: Campaign[]
+): Merchant[] {
+  const map = new Map<string, Merchant>();
+  for (const m of merchants) {
+    map.set(m.name, m);
+  }
+
+  const addIfMissing = (
+    name: string,
+    categories: string[],
+    region: string
+  ) => {
+    const existing = map.get(name);
+    if (existing) return;
+    map.set(name, {
+      name,
+      aliases: [],
+      categories:
+        categories.length > 0 ? categories : ['一般消費'],
+      defaultRegion: region || '台灣',
+    });
+  };
+
+  for (const card of cards) {
+    for (const rule of card.rules) {
+      if (rule.newUserOnly) continue;
+      const defaultRegion = rule.region[0] ?? '台灣';
+      for (const mName of rule.merchants) {
+        addIfMissing(mName, rule.categories, defaultRegion);
+      }
+    }
+  }
+
+  for (const camp of campaigns) {
+    if (camp.newUserOnly) continue;
+    const defaultRegion = camp.region[0] ?? '台灣';
+    for (const mName of camp.merchants) {
+      addIfMissing(mName, camp.categories, defaultRegion);
+    }
+  }
+
+  return Array.from(map.values());
+}
+
 export function matchMerchants(query: string, merchants: Merchant[]): Merchant[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];

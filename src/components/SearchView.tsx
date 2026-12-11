@@ -19,6 +19,7 @@ import {
   RewardPreference,
 } from '../types';
 import {
+  buildSearchableMerchants,
   matchMerchants,
   recommendOptions,
   RecommendationItem,
@@ -71,19 +72,24 @@ export const SearchView: React.FC<SearchViewProps> = ({
     loadRewardPreference()
   );
 
+  const searchableMerchants = useMemo(
+    () => buildSearchableMerchants(merchants, cards, campaigns),
+    [merchants, cards, campaigns]
+  );
+
   const topHabitMerchants = useMemo(() => {
-    const merchantMap = new Map(merchants.map((m) => [m.name, m]));
+    const merchantMap = new Map(searchableMerchants.map((m) => [m.name, m]));
     return Object.entries(merchantHabits)
       .sort((a, b) => b[1].count - a[1].count)
       .map(([name]) => merchantMap.get(name))
       .filter((m): m is Merchant => Boolean(m))
       .slice(0, 5);
-  }, [merchantHabits, merchants]);
+  }, [merchantHabits, searchableMerchants]);
 
   const suggestions = useMemo(() => {
     if (selectedMerchant || !query.trim()) return [];
-    return matchMerchants(query, merchants).slice(0, 6);
-  }, [query, merchants, selectedMerchant]);
+    return matchMerchants(query, searchableMerchants).slice(0, 8);
+  }, [query, searchableMerchants, selectedMerchant]);
 
   const parsedAmount = useMemo(() => {
     const n = Number(amountText);

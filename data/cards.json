@@ -213,18 +213,57 @@
     "prerequisites": ["需綁定 Pi 拍錢包或電子帳單享次年免年費"],
     "rules": [
       {
-        "name": "Pi 拍錢包掃碼／指定電商電信通路（最高 3%）",
+        "name": "Pi 拍錢包掃碼指定通路（超商／餐飲／生活百貨 3%）",
         "region": ["台灣"],
-        "categories": ["超商", "藥妝", "網購", "電信", "生活消費"],
-        "merchants": ["7-ELEVEN", "全家便利商店", "萊爾富", "OK超商", "PChome 24h", "康是美", "中華電信"],
-        "paymentMethods": ["Pi 拍錢包", "線上刷卡"],
+        "categories": ["超商", "餐飲", "咖啡", "藥妝", "生活消費"],
+        "merchants": [
+          "7-ELEVEN",
+          "全家便利商店",
+          "萊爾富",
+          "OK超商",
+          "美廉社",
+          "小北百貨",
+          "心樸市集",
+          "棉花田",
+          "新東陽",
+          "康是美",
+          "鬍鬚張",
+          "85度C",
+          "漢堡王",
+          "屋馬燒肉",
+          "勝博殿",
+          "大戶屋",
+          "bb.q CHICKEN",
+          "金色三麥",
+          "赤鬼炙燒牛排",
+          "築間幸福鍋物",
+          "欣葉台菜",
+          "九乘九文具專家",
+          "寵物公園",
+          "讀墨電子書"
+        ],
+        "paymentMethods": ["Pi 拍錢包"],
         "rate": 3.0,
         "monthlyCap": 300,
         "minSpend": null,
         "requiresRegistration": false,
         "notes": [
-          "含基本 1% 無上限 + 指定通路加碼 2%（每月上限 300 點，等於月刷 15,000 元內享 3%）",
-          "四大超商與指定生活通路需透過 Pi 拍錢包掃碼支付才計入加碼"
+          "含基本 1% 無上限 + 指定通路加碼 2%（與網家/電信加碼合併計算，每月上限 300 點，月刷 15,000 元內享 3%）",
+          "需透過 Pi 拍錢包 App 掃碼交易才計入加碼"
+        ]
+      },
+      {
+        "name": "指定電信／網家集團通路（3%）",
+        "region": ["台灣"],
+        "categories": ["網購", "電信"],
+        "merchants": ["PChome 24h", "露天市集", "中華電信", "神腦國際", "KKBOX"],
+        "paymentMethods": ["線上刷卡", "Pi 拍錢包", "Google Pay", "Samsung Pay", "實體卡"],
+        "rate": 3.0,
+        "monthlyCap": 300,
+        "minSpend": null,
+        "requiresRegistration": false,
+        "notes": [
+          "含基本 1% + 加碼 2%（與 Pi 掃碼指定通路合併每月上限 300 點）；中華電信/神腦不含繳納電信費，分期不適用"
         ]
       },
       {
@@ -609,7 +648,22 @@
         "name": "指定綠色消費通路（電動車充電／共享交通／生機選品 6%）",
         "region": ["台灣"],
         "categories": ["綠色消費", "電動車充電", "共享交通", "生機選品"],
-        "merchants": ["Tesla", "EVOASIS", "EVALUE", "GoShare", "WeMo", "iRent", "聖德科斯", "里仁", "棉花田", "綠藤生機"],
+        "merchants": [
+          "Tesla",
+          "EVOASIS",
+          "EVALUE",
+          "U-POWER",
+          "iCharging",
+          "全國特急電",
+          "GoShare",
+          "WeMo",
+          "iRent",
+          "聖德科斯",
+          "里仁",
+          "棉花田",
+          "綠藤生機",
+          "主婦聯盟"
+        ],
         "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay", "LINE Pay"],
         "rate": 6.0,
         "monthlyCap": 150,

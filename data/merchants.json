@@ -101,6 +101,13 @@
     "supportedPayments": ["LINE Pay", "Google Pay", "Samsung Pay", "實體卡"]
   },
   {
+    "name": "鬍鬚張",
+    "aliases": ["鬍鬚張魯肉飯", "Formosa Chang"],
+    "categories": ["餐飲"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["Pi 拍錢包", "LINE Pay", "街口支付", "悠遊付", "實體卡"]
+  },
+  {
     "name": "Uber Eats",
     "aliases": ["ubereats", "UE", "外送"],
     "categories": ["外送", "餐飲"],
