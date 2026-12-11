@@ -54,6 +54,19 @@ def fetch_page_text(url: str, max_chars: int = 12000) -> tuple[int, str]:
     return status, cleaned[:max_chars]
 
 
+def canonicalize(obj):
+    """Normalize JSON structures so pure formatting or null-key diffs are ignored."""
+    if isinstance(obj, dict):
+        return {
+            k: canonicalize(v)
+            for k, v in sorted(obj.items())
+            if v is not None
+        }
+    if isinstance(obj, list):
+        return [canonicalize(item) for item in obj]
+    return obj
+
+
 def check_expiring_cards(cards: list[dict], today: dt.date) -> list[str]:
     """Return warnings for cards whose validUntil is expired or within 30 days."""
     warnings: list[str] = []
@@ -176,10 +189,7 @@ def main() -> int:
     except ImportError:
         pass
 
-    CARDS_PATH.write_text(
-        json.dumps(new_cards, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    has_changes = canonicalize(new_cards) != canonicalize(cards)
 
     report_content = "\n".join(
         [
@@ -195,8 +205,18 @@ def main() -> int:
             *fetch_logs,
         ]
     )
-    REPORT_PATH.write_text(report_content + "\n", encoding="utf-8")
-    print(report_content)
+
+    if has_changes:
+        CARDS_PATH.write_text(
+            json.dumps(new_cards, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        REPORT_PATH.write_text(report_content + "\n", encoding="utf-8")
+        print(report_content)
+        print("\n✅ 偵測到實質變更，已更新 data/cards.json 與 UPDATE_REPORT.md。")
+    else:
+        print(report_content)
+        print("\nℹ️ 本次比對無實質權益變動，維持原 data/cards.json 不變（不產生空白 PR）。")
     return 0
 
 
