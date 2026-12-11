@@ -1,0 +1,127 @@
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { CreditCard } from '../types';
+
+interface CardsViewProps {
+  cards: CreditCard[];
+}
+
+export const CardsView: React.FC<CardsViewProps> = ({ cards }) => {
+  const [expandedId, setExpandedId] = useState<string | null>(cards[0]?.id ?? null);
+
+  const banks = Array.from(new Set(cards.map((c) => c.bank)));
+
+  return (
+    <div className="space-y-5 pb-6">
+      {banks.map((bank) => {
+        const bankCards = cards.filter((c) => c.bank === bank);
+        return (
+          <section key={bank} className="space-y-2.5">
+            <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-500">
+              {bank}（{bankCards.length} 張）
+            </h2>
+
+            {bankCards.map((card) => {
+              const isOpen = expandedId === card.id;
+              return (
+                <div
+                  key={card.id}
+                  className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(isOpen ? null : card.id)}
+                    className="flex w-full items-center justify-between p-4 text-left"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-sm font-bold text-slate-900">
+                          {card.name}
+                        </span>
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
+                          {card.network} · {card.tier}
+                        </span>
+                        {card.discontinued && (
+                          <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[11px] font-medium text-rose-700">
+                            已停發
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-1 text-xs text-slate-500">
+                        回饋幣別：{card.rewardCurrency} ｜ 效期至 {card.validUntil}
+                      </div>
+                    </div>
+
+                    {isOpen ? (
+                      <ChevronUp className="h-4 w-4 shrink-0 text-slate-400" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
+                    )}
+                  </button>
+
+                  {isOpen && (
+                    <div className="space-y-3 border-t border-slate-100 bg-slate-50/60 p-4 text-xs">
+                      {card.prerequisites && card.prerequisites.length > 0 && (
+                        <div className="rounded-xl bg-amber-50 p-2.5 text-amber-800">
+                          <strong>門檻／注意事項：</strong>
+                          {card.prerequisites.join('；')}
+                        </div>
+                      )}
+
+                      <div className="space-y-2">
+                        {card.rules.map((rule) => (
+                          <div
+                            key={rule.name}
+                            className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="font-semibold text-slate-900">
+                                {rule.name}
+                              </span>
+                              <span className="shrink-0 font-bold text-emerald-600">
+                                {rule.rate}%
+                              </span>
+                            </div>
+                            <div className="mt-1 text-slate-500">
+                              地區：{rule.region.join('、')} ｜ 支付：
+                              {rule.paymentMethods.join('、')}
+                            </div>
+                            {rule.monthlyCap !== null && (
+                              <div className="mt-0.5 text-slate-500">
+                                每月上限：{rule.monthlyCap}
+                              </div>
+                            )}
+                            {rule.notes.map((n) => (
+                              <div key={n} className="mt-0.5 text-slate-500">
+                                • {n}
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center justify-between pt-1 text-slate-500">
+                        <span>
+                          排除項目：{card.excludedCategories.join('、')}
+                        </span>
+                        <a
+                          href={card.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex shrink-0 items-center gap-1 font-medium text-slate-700 hover:underline"
+                        >
+                          官網權益
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </section>
+        );
+      })}
+    </div>
+  );
+};

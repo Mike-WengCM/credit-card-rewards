@@ -1,0 +1,433 @@
+import React, { useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  CreditCard as CardIcon,
+  Search,
+  Sparkles,
+  Tag,
+  X,
+} from 'lucide-react';
+import {
+  Campaign,
+  CampaignUserStatus,
+  CreditCard,
+  Merchant,
+} from '../types';
+import {
+  matchMerchants,
+  recommendOptions,
+  RecommendationItem,
+} from '../engine/searchEngine';
+
+interface SearchViewProps {
+  cards: CreditCard[];
+  merchants: Merchant[];
+  campaigns: Campaign[];
+  campaignStates: Record<string, CampaignUserStatus>;
+}
+
+const REGIONS = ['台灣', '日本', '韓國', '海外'];
+const QUICK_CATEGORIES = [
+  '一般消費',
+  '超商',
+  '餐飲',
+  '網購',
+  '藥妝',
+  '咖啡',
+  '交通',
+  '旅遊',
+  '電動車充電',
+];
+
+export const SearchView: React.FC<SearchViewProps> = ({
+  cards,
+  merchants,
+  campaigns,
+  campaignStates,
+}) => {
+  const [query, setQuery] = useState('');
+  const [selectedMerchant, setSelectedMerchant] = useState<Merchant | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>('一般消費');
+  const [region, setRegion] = useState<string>('台灣');
+  const [amountText, setAmountText] = useState<string>('');
+  const [includeUnregistered, setIncludeUnregistered] = useState<boolean>(true);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  const suggestions = useMemo(() => {
+    if (selectedMerchant || !query.trim()) return [];
+    return matchMerchants(query, merchants).slice(0, 6);
+  }, [query, merchants, selectedMerchant]);
+
+  const parsedAmount = useMemo(() => {
+    const n = Number(amountText);
+    return amountText.trim() !== '' && !Number.isNaN(n) && n > 0 ? n : null;
+  }, [amountText]);
+
+  const recommendations = useMemo(() => {
+    const categories = selectedMerchant
+      ? selectedMerchant.categories
+      : [selectedCategory];
+    return recommendOptions(cards, campaigns, campaignStates, {
+      merchant: selectedMerchant,
+      categories,
+      region,
+      amount: parsedAmount,
+      includeUnregistered,
+    });
+  }, [
+    cards,
+    campaigns,
+    campaignStates,
+    selectedMerchant,
+    selectedCategory,
+    region,
+    parsedAmount,
+    includeUnregistered,
+  ]);
+
+  const handleSelectMerchant = (m: Merchant) => {
+    setSelectedMerchant(m);
+    setQuery(m.name);
+    setRegion(m.defaultRegion);
+  };
+
+  const handleClearMerchant = () => {
+    setSelectedMerchant(null);
+    setQuery('');
+  };
+
+  const topPick = recommendations[0] ?? null;
+  const runnerUps = recommendations.slice(1, 10);
+
+  return (
+    <div className="space-y-4 pb-6">
+      {/* Search & Filter Panel */}
+      <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-3 h-5 w-5 text-slate-400" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              if (selectedMerchant) setSelectedMerchant(null);
+            }}
+            placeholder="輸入店家名稱（如 7-11、星巴克、momo、唐吉訶德）"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={handleClearMerchant}
+              aria-label="清除搜尋"
+              className="absolute right-2.5 top-2.5 rounded-full p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+
+          {/* Autocomplete Dropdown */}
+          {suggestions.length > 0 && (
+            <div className="absolute left-0 right-0 top-12 z-20 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+              {suggestions.map((m) => (
+                <button
+                  key={m.name}
+                  type="button"
+                  onClick={() => handleSelectMerchant(m)}
+                  className="flex w-full items-center justify-between border-b border-slate-100 px-3.5 py-2.5 text-left text-sm last:border-b-0 hover:bg-slate-50"
+                >
+                  <div>
+                    <span className="font-medium text-slate-900">{m.name}</span>
+                    <span className="ml-2 text-xs text-slate-400">
+                      {m.categories.join(' · ')}
+                    </span>
+                  </div>
+                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                    {m.defaultRegion}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Selected Merchant Badge */}
+        {selectedMerchant && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2.5 py-1 font-medium text-white">
+              <Tag className="h-3 w-3" />
+              {selectedMerchant.name}
+            </span>
+            {selectedMerchant.categories.map((cat) => (
+              <span
+                key={cat}
+                className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600"
+              >
+                {cat}
+              </span>
+            ))}
+            {selectedMerchant.notes?.map((note) => (
+              <p key={note} className="mt-1 w-full text-xs text-amber-700">
+                ※ {note}
+              </p>
+            ))}
+          </div>
+        )}
+
+        {/* Quick Category Chips when no merchant selected */}
+        {!selectedMerchant && (
+          <div className="mt-3">
+            <div className="mb-1.5 text-xs font-medium text-slate-500">
+              未指定店家・快選消費分類
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                    selectedCategory === cat
+                      ? 'bg-slate-900 text-white'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Region + Amount + Toggle */}
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-500">
+              消費地區
+            </label>
+            <div className="flex rounded-xl bg-slate-100 p-1">
+              {REGIONS.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRegion(r)}
+                  className={`flex-1 rounded-lg py-1 text-xs font-medium transition ${
+                    region === r
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-500">
+              消費金額（選填）
+            </label>
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3 top-2 text-xs text-slate-400">
+                NT$
+              </span>
+              <input
+                type="number"
+                min={0}
+                inputMode="numeric"
+                value={amountText}
+                onChange={(e) => setAmountText(e.target.value)}
+                placeholder="試算上限"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-10 pr-3 text-sm text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <label className="mt-3 flex cursor-pointer items-center justify-between border-t border-slate-100 pt-2.5 text-xs text-slate-600">
+          <span>包含「尚未登錄／未領券」的潛在加碼活動</span>
+          <input
+            type="checkbox"
+            checked={includeUnregistered}
+            onChange={(e) => setIncludeUnregistered(e.target.checked)}
+            className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+          />
+        </label>
+      </section>
+
+      {/* #1 Top Pick */}
+      {topPick ? (
+        <section className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 text-white shadow-md">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+              <Sparkles className="h-3.5 w-3.5" />
+              結帳首選推薦
+            </span>
+            <span className="text-xs text-slate-300">{topPick.rewardCurrency}</span>
+          </div>
+
+          <div className="mt-3 flex items-end justify-between gap-2">
+            <div>
+              <div className="text-lg font-bold leading-snug">
+                {topPick.fundingLabel}
+              </div>
+              <div className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-xs font-medium text-slate-100">
+                <CardIcon className="h-3.5 w-3.5" />
+                支付方式：{topPick.paymentMethod}
+              </div>
+            </div>
+
+            <div className="text-right">
+              <div className="text-3xl font-extrabold tracking-tight text-emerald-400">
+                {topPick.effectiveRate}%
+              </div>
+              {topPick.totalRewardAmount !== null && (
+                <div className="text-xs text-emerald-200">
+                  預估回饋 {topPick.totalRewardAmount}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Breakdown */}
+          <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
+            {topPick.card && (
+              <span className="rounded-md bg-white/10 px-2 py-0.5 text-slate-200">
+                原卡 {topPick.baseRate}%
+              </span>
+            )}
+            {topPick.appliedCampaigns.map((ac) => (
+              <span
+                key={ac.campaign.id}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 ${
+                  ac.needsActivation
+                    ? 'bg-amber-400/20 text-amber-200'
+                    : 'bg-emerald-400/20 text-emerald-200'
+                }`}
+              >
+                {ac.needsActivation ? (
+                  <AlertCircle className="h-3 w-3" />
+                ) : (
+                  <CheckCircle2 className="h-3 w-3" />
+                )}
+                {ac.campaign.title.slice(0, 18)}
+                {ac.campaign.title.length > 18 ? '…' : ''} (+{ac.addedRate}%)
+              </span>
+            ))}
+          </div>
+
+          {topPick.hasPendingActivation && (
+            <div className="mt-2.5 rounded-xl bg-amber-500/20 px-3 py-2 text-xs text-amber-200">
+              提醒：此組合含「尚未登錄／未領券」活動，請至「活動登錄」分頁確認並完成登錄。
+            </div>
+          )}
+
+          {topPick.notes.length > 0 && (
+            <ul className="mt-3 space-y-1 border-t border-white/10 pt-2.5 text-xs text-slate-300">
+              {topPick.notes.map((n) => (
+                <li key={n}>• {n}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : (
+        <div className="rounded-2xl bg-white p-6 text-center text-sm text-slate-500 ring-1 ring-slate-200">
+          找不到符合條件的推薦組合，請調整地區或分類試試。
+        </div>
+      )}
+
+      {/* Runner-up List */}
+      {runnerUps.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            其他替代方案（共 {runnerUps.length} 項）
+          </h2>
+          {runnerUps.map((item, idx) => (
+            <RunnerUpCard
+              key={item.id}
+              rank={idx + 2}
+              item={item}
+              expanded={expandedId === item.id}
+              onToggle={() =>
+                setExpandedId(expandedId === item.id ? null : item.id)
+              }
+            />
+          ))}
+        </section>
+      )}
+    </div>
+  );
+};
+
+const RunnerUpCard: React.FC<{
+  rank: number;
+  item: RecommendationItem;
+  expanded: boolean;
+  onToggle: () => void;
+}> = ({ rank, item, expanded, onToggle }) => {
+  return (
+    <div className="rounded-xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200/80">
+      <button
+        type="button"
+        onClick={onToggle}
+        className="flex w-full items-center justify-between text-left"
+      >
+        <div className="min-w-0 flex-1 pr-3">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
+              {rank}
+            </span>
+            <span className="truncate text-sm font-semibold text-slate-900">
+              {item.fundingLabel}
+            </span>
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 pl-7 text-xs text-slate-500">
+            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">
+              {item.paymentMethod}
+            </span>
+            <span>{item.rewardCurrency}</span>
+            {item.hasPendingActivation && (
+              <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">
+                需登錄/領券
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="text-right">
+            <div className="text-lg font-bold text-slate-900">
+              {item.effectiveRate}%
+            </div>
+            {item.totalRewardAmount !== null && (
+              <div className="text-[11px] text-slate-500">
+                約 {item.totalRewardAmount}
+              </div>
+            )}
+          </div>
+          {expanded ? (
+            <ChevronUp className="h-4 w-4 text-slate-400" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-slate-400" />
+          )}
+        </div>
+      </button>
+
+      {expanded && (
+        <div className="mt-2.5 border-t border-slate-100 pt-2.5 pl-7 text-xs text-slate-600 space-y-1">
+          {item.appliedCampaigns.map((ac) => (
+            <div key={ac.campaign.id} className="text-emerald-700">
+              + 活動：{ac.campaign.title}（+{ac.addedRate}%）
+            </div>
+          ))}
+          {item.notes.map((n) => (
+            <div key={n}>• {n}</div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};

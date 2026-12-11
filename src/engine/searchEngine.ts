@@ -1,0 +1,395 @@
+import {
+  Campaign,
+  CampaignUserStatus,
+  CardRule,
+  CreditCard,
+  Merchant,
+  PaymentMethod,
+} from '../types';
+
+export interface SearchQueryInput {
+  merchant?: Merchant | null;
+  categories: string[];
+  region: string;
+  amount: number | null;
+  includeUnregistered: boolean;
+  today?: string; // YYYY-MM-DD
+}
+
+export interface AppliedCampaignDetail {
+  campaign: Campaign;
+  status: CampaignUserStatus;
+  addedRate: number;
+  addedRewardAmount: number | null;
+  needsActivation: boolean;
+}
+
+export interface RecommendationItem {
+  id: string;
+  card: CreditCard | null; // null when standalone bank-account mobile payment
+  paymentMethod: PaymentMethod;
+  fundingLabel: string;
+  baseRule: CardRule | null;
+  baseRate: number;
+  baseRewardAmount: number | null;
+  appliedCampaigns: AppliedCampaignDetail[];
+  totalRate: number;
+  effectiveRate: number;
+  totalRewardAmount: number | null;
+  rewardCurrency: string;
+  hasPendingActivation: boolean;
+  requiresRegistration: boolean;
+  notes: string[];
+}
+
+export function matchMerchants(query: string, merchants: Merchant[]): Merchant[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+
+  const scored = merchants
+    .map((m) => {
+      const nameLower = m.name.toLowerCase();
+      const aliasLowers = m.aliases.map((a) => a.toLowerCase());
+      let score = 0;
+
+      if (nameLower === q || aliasLowers.includes(q)) {
+        score = 100;
+      } else if (nameLower.startsWith(q) || aliasLowers.some((a) => a.startsWith(q))) {
+        score = 80;
+      } else if (nameLower.includes(q) || aliasLowers.some((a) => a.includes(q))) {
+        score = 60;
+      } else if (m.categories.some((c) => c.toLowerCase().includes(q))) {
+        score = 30;
+      }
+
+      return { merchant: m, score };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  return scored.map((s) => s.merchant);
+}
+
+function isWithinDateRange(today: string, start: string, end: string): boolean {
+  return today >= start && today <= end;
+}
+
+function matchesScope(
+  ruleRegions: string[],
+  ruleCategories: string[],
+  ruleMerchants: string[],
+  targetRegion: string,
+  targetCategories: string[],
+  targetMerchantName?: string
+): number {
+  if (!ruleRegions.includes(targetRegion)) return 0;
+
+  // Explicit merchant match is strongest
+  if (targetMerchantName && ruleMerchants.includes(targetMerchantName)) {
+    return 3;
+  }
+
+  // Category match
+  const hasCategoryMatch =
+    ruleCategories.some((c) => targetCategories.includes(c)) &&
+    !(ruleCategories.length === 1 && ruleCategories[0] === '一般消費');
+  if (hasCategoryMatch) {
+    return 2;
+  }
+
+  // Fallback general consumption
+  if (ruleCategories.includes('一般消費') && ruleMerchants.length === 0) {
+    return 1;
+  }
+
+  return 0;
+}
+
+function calcCappedReward(
+  rate: number | null,
+  fixedReward: number | null | undefined,
+  cap: number | null,
+  minSpend: number | null | undefined,
+  amount: number | null
+): { effectiveRate: number; rewardAmount: number | null } {
+  const nominalRate = rate ?? 0;
+  if (amount === null || amount <= 0) {
+    return { effectiveRate: nominalRate, rewardAmount: null };
+  }
+
+  if (minSpend && amount < minSpend) {
+    return { effectiveRate: 0, rewardAmount: 0 };
+  }
+
+  let rawReward = fixedReward ?? (amount * nominalRate) / 100;
+  if (cap !== null && rawReward > cap) {
+    rawReward = cap;
+  }
+
+  const rounded = Math.round(rawReward * 10) / 10;
+  const effectiveRate = Math.round(((rounded / amount) * 100) * 100) / 100;
+  return { effectiveRate, rewardAmount: rounded };
+}
+
+export function recommendOptions(
+  cards: CreditCard[],
+  campaigns: Campaign[],
+  campaignStates: Record<string, CampaignUserStatus>,
+  input: SearchQueryInput
+): RecommendationItem[] {
+  const today = input.today ?? new Date().toISOString().slice(0, 10);
+  const targetMerchantName = input.merchant?.name;
+  const targetCategories =
+    input.categories.length > 0 ? input.categories : ['一般消費'];
+  const supportedPayments = input.merchant?.supportedPayments;
+
+  const activeCampaigns = campaigns.filter((c) => {
+    if (!isWithinDateRange(today, c.spendPeriod.start, c.spendPeriod.end)) {
+      return false;
+    }
+    const status = campaignStates[c.id] ?? 'pending';
+    if (status === 'skipped') return false;
+    if (c.registration.required && status !== 'registered' && !input.includeUnregistered) {
+      return false;
+    }
+    return true;
+  });
+
+  const results: RecommendationItem[] = [];
+
+  // 1. Evaluate all (Card × PaymentMethod) combinations
+  for (const card of cards) {
+    const isExcluded = card.excludedCategories.some((ex) =>
+      targetCategories.includes(ex)
+    );
+
+    // Collect all candidate payment methods for this card
+    const paymentSet = new Set<PaymentMethod>();
+    for (const rule of card.rules) {
+      for (const pm of rule.paymentMethods) {
+        paymentSet.add(pm);
+      }
+    }
+
+    for (const pm of paymentSet) {
+      // Skip auto-topup methods unless searching for transit/convenience auto-topup
+      if (
+        (pm === '一卡通自動加值' ||
+          pm === 'icash2.0 自動加值' ||
+          pm === '悠遊卡自動加值') &&
+        !targetCategories.includes('大眾運輸') &&
+        !targetCategories.includes('交通') &&
+        !targetCategories.includes('超商')
+      ) {
+        continue;
+      }
+
+      // Skip if merchant explicitly restricts supported payments
+      if (
+        supportedPayments &&
+        !pm.includes('自動加值') &&
+        !supportedPayments.includes(pm)
+      ) {
+        continue;
+      }
+
+      // Find best matching rule for (card, pm)
+      let bestRule: CardRule | null = null;
+      let bestScore = 0;
+
+      for (const rule of card.rules) {
+        if (!rule.paymentMethods.includes(pm)) continue;
+        const scopeScore = matchesScope(
+          rule.region,
+          rule.categories,
+          rule.merchants,
+          input.region,
+          targetCategories,
+          targetMerchantName
+        );
+        if (scopeScore === 0) continue;
+
+        // If card excludes this category, only allow rules that explicitly target the merchant or specific payment method
+        if (isExcluded && scopeScore < 3 && rule.merchants.length === 0) {
+          continue;
+        }
+
+        const weighted = scopeScore * 100 + rule.rate;
+        if (weighted > bestScore) {
+          bestScore = weighted;
+          bestRule = rule;
+        }
+      }
+
+      if (!bestRule) continue;
+
+      const baseCalc = calcCappedReward(
+        bestRule.rate,
+        null,
+        bestRule.monthlyCap,
+        bestRule.minSpend,
+        input.amount
+      );
+
+      // Find matching stackable campaigns
+      const appliedCampaigns: AppliedCampaignDetail[] = [];
+      let totalCampaignRate = 0;
+      let totalCampaignReward = input.amount !== null ? 0 : null;
+
+      for (const camp of activeCampaigns) {
+        if (camp.fundingRequirement === 'bank_account_only') continue;
+        if (!camp.paymentMethods.includes(pm)) continue;
+        if (
+          camp.applicableCardIds.length > 0 &&
+          !camp.applicableCardIds.includes(card.id)
+        ) {
+          continue;
+        }
+
+        const campScope = matchesScope(
+          camp.region,
+          camp.categories,
+          camp.merchants,
+          input.region,
+          targetCategories,
+          targetMerchantName
+        );
+        if (campScope === 0) continue;
+
+        // If non-stackable and lower than base, skip
+        if (!camp.stackable && (camp.rate ?? 0) <= bestRule.rate) {
+          continue;
+        }
+
+        const status = campaignStates[camp.id] ?? 'pending';
+        const needsActivation = camp.registration.required && status !== 'registered';
+        const campCalc = calcCappedReward(
+          camp.rate,
+          camp.fixedReward,
+          camp.rewardCap,
+          camp.minSpend,
+          input.amount
+        );
+
+        appliedCampaigns.push({
+          campaign: camp,
+          status,
+          addedRate: campCalc.effectiveRate,
+          addedRewardAmount: campCalc.rewardAmount,
+          needsActivation,
+        });
+
+        totalCampaignRate += campCalc.effectiveRate;
+        if (totalCampaignReward !== null && campCalc.rewardAmount !== null) {
+          totalCampaignReward += campCalc.rewardAmount;
+        }
+      }
+
+      const effectiveRate =
+        Math.round((baseCalc.effectiveRate + totalCampaignRate) * 100) / 100;
+      const totalRate =
+        Math.round(
+          (bestRule.rate +
+            appliedCampaigns.reduce((acc, c) => acc + (c.campaign.rate ?? 0), 0)) *
+            100
+        ) / 100;
+
+      const totalRewardAmount =
+        baseCalc.rewardAmount !== null && totalCampaignReward !== null
+          ? Math.round((baseCalc.rewardAmount + totalCampaignReward) * 10) / 10
+          : null;
+
+      const notes = [...bestRule.notes];
+      for (const ac of appliedCampaigns) {
+        notes.push(...ac.campaign.notes);
+      }
+
+      results.push({
+        id: `${card.id}__${pm}`,
+        card,
+        paymentMethod: pm,
+        fundingLabel: `${card.bank} ${card.name}`,
+        baseRule: bestRule,
+        baseRate: bestRule.rate,
+        baseRewardAmount: baseCalc.rewardAmount,
+        appliedCampaigns,
+        totalRate,
+        effectiveRate,
+        totalRewardAmount,
+        rewardCurrency: card.rewardCurrency,
+        hasPendingActivation: appliedCampaigns.some((c) => c.needsActivation),
+        requiresRegistration:
+          bestRule.requiresRegistration ||
+          appliedCampaigns.some((c) => c.campaign.registration.required),
+        notes: Array.from(new Set(notes)),
+      });
+    }
+  }
+
+  // 2. Evaluate standalone bank-account-only mobile payment campaigns
+  for (const camp of activeCampaigns) {
+    if (camp.fundingRequirement !== 'bank_account_only') continue;
+    const campScope = matchesScope(
+      camp.region,
+      camp.categories,
+      camp.merchants,
+      input.region,
+      targetCategories,
+      targetMerchantName
+    );
+    if (campScope === 0) continue;
+
+    for (const pm of camp.paymentMethods) {
+      if (supportedPayments && !supportedPayments.includes(pm)) continue;
+
+      const status = campaignStates[camp.id] ?? 'pending';
+      const needsActivation = camp.registration.required && status !== 'registered';
+      const campCalc = calcCappedReward(
+        camp.rate,
+        camp.fixedReward,
+        camp.rewardCap,
+        camp.minSpend,
+        input.amount
+      );
+
+      results.push({
+        id: `standalone__${camp.id}__${pm}`,
+        card: null,
+        paymentMethod: pm,
+        fundingLabel: `${pm}（錢包／銀行帳戶扣款）`,
+        baseRule: null,
+        baseRate: 0,
+        baseRewardAmount: null,
+        appliedCampaigns: [
+          {
+            campaign: camp,
+            status,
+            addedRate: campCalc.effectiveRate,
+            addedRewardAmount: campCalc.rewardAmount,
+            needsActivation,
+          },
+        ],
+        totalRate: camp.rate ?? 0,
+        effectiveRate: campCalc.effectiveRate,
+        totalRewardAmount: campCalc.rewardAmount,
+        rewardCurrency: camp.rewardCurrency,
+        hasPendingActivation: needsActivation,
+        requiresRegistration: camp.registration.required,
+        notes: camp.notes,
+      });
+    }
+  }
+
+  // 3. Sort descending by effectiveRate, then registered first, then fewer caveats
+  results.sort((a, b) => {
+    if (b.effectiveRate !== a.effectiveRate) {
+      return b.effectiveRate - a.effectiveRate;
+    }
+    if (a.hasPendingActivation !== b.hasPendingActivation) {
+      return a.hasPendingActivation ? 1 : -1;
+    }
+    return (a.requiresRegistration ? 1 : 0) - (b.requiresRegistration ? 1 : 0);
+  });
+
+  return results;
+}

@@ -1,0 +1,94 @@
+export type PaymentMethod =
+  | '實體卡'
+  | '線上刷卡'
+  | 'LINE Pay'
+  | 'Pi 拍錢包'
+  | '街口支付'
+  | 'icash Pay'
+  | '悠遊付'
+  | 'Google Pay'
+  | 'Samsung Pay'
+  | '一卡通自動加值'
+  | 'icash2.0 自動加值'
+  | '悠遊卡自動加值';
+
+export interface CardRule {
+  name: string;
+  region: string[];
+  categories: string[];
+  merchants: string[];
+  paymentMethods: PaymentMethod[];
+  rate: number;
+  monthlyCap: number | null;
+  minSpend?: number | null;
+  requiresRegistration: boolean;
+  notes: string[];
+}
+
+export interface CreditCard {
+  id: string;
+  bank: string;
+  name: string;
+  tier: string;
+  network: 'VISA' | 'Mastercard' | 'JCB';
+  rewardCurrency: string;
+  validUntil: string;
+  sourceUrl: string;
+  discontinued?: boolean;
+  excludedCategories: string[];
+  prerequisites?: string[];
+  rules: CardRule[];
+}
+
+export interface Merchant {
+  name: string;
+  aliases: string[];
+  categories: string[];
+  defaultRegion: string;
+  supportedPayments?: PaymentMethod[];
+  notes?: string[];
+}
+
+export interface Campaign {
+  id: string;
+  sourceType: 'card' | 'payment' | 'combo';
+  title: string;
+  bank: string | null;
+  applicableCardIds: string[];
+  paymentMethods: PaymentMethod[];
+  fundingRequirement: 'credit_card' | 'bank_account_only' | 'any';
+  activationType: 'none' | 'register' | 'coupon';
+  stackable: boolean;
+  spendPeriod: {
+    start: string;
+    end: string;
+  };
+  registration: {
+    required: boolean;
+    openAt: string | null;
+    closeAt: string | null;
+    recurrenceRule?: string | null;
+    quota: string | null;
+    url: string | null;
+    appPathHint: string | null;
+  };
+  region: string[];
+  categories: string[];
+  merchants: string[];
+  minSpend: number | null;
+  rate: number | null;
+  fixedReward?: number | null;
+  rewardCap: number | null;
+  rewardCurrency: string;
+  notes: string[];
+  isCustom?: boolean;
+}
+
+export type CampaignUserStatus = 'pending' | 'registered' | 'skipped';
+
+export interface UserBackupData {
+  version: 1;
+  exportedAt: string;
+  campaignStates: Record<string, CampaignUserStatus>;
+  customCampaigns: Campaign[];
+}
