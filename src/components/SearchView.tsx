@@ -100,8 +100,17 @@ export const SearchView: React.FC<SearchViewProps> = ({
     setQuery('');
   };
 
-  const topPick = recommendations[0] ?? null;
-  const allRunnerUps = recommendations.slice(1);
+  const creditCardRecommendations = useMemo(
+    () => recommendations.filter((item) => item.card !== null),
+    [recommendations]
+  );
+  const accountPaymentRecommendations = useMemo(
+    () => recommendations.filter((item) => item.card === null),
+    [recommendations]
+  );
+
+  const topPick = creditCardRecommendations[0] ?? null;
+  const allRunnerUps = creditCardRecommendations.slice(1);
   // Highlighted alternatives: higher than 1% (or top 3 if everything is <= 1%)
   const highlightedAlternatives = allRunnerUps.filter(
     (item, idx) => item.effectiveRate > 1.0 || idx < 2
@@ -360,12 +369,32 @@ export const SearchView: React.FC<SearchViewProps> = ({
       {highlightedAlternatives.length > 0 && (
         <section className="space-y-2">
           <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            其他加碼／替代方案（{highlightedAlternatives.length} 項）
+            其他信用卡加碼／替代方案（{highlightedAlternatives.length} 項）
           </h2>
           {highlightedAlternatives.map((item, idx) => (
             <RunnerUpCard
               key={item.id}
               rank={idx + 2}
+              item={item}
+              expanded={expandedId === item.id}
+              onToggle={() =>
+                setExpandedId(expandedId === item.id ? null : item.id)
+              }
+            />
+          ))}
+        </section>
+      )}
+
+      {/* Standalone Wallet / Bank-Account Mobile Payment Promos */}
+      {accountPaymentRecommendations.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            行動支付錢包／銀行帳戶扣款加碼（免刷信用卡 · {accountPaymentRecommendations.length} 項）
+          </h2>
+          {accountPaymentRecommendations.map((item, idx) => (
+            <RunnerUpCard
+              key={item.id}
+              rank={idx + 1}
               item={item}
               expanded={expandedId === item.id}
               onToggle={() =>
