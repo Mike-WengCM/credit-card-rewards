@@ -168,4 +168,56 @@ describe('searchEngine regression suite', () => {
     });
     expect(evRes.find((r) => r.card?.id === 'ctbc-linepay-visa')?.effectiveRate).toBe(10);
   });
+
+  it('ranks no-minSpend ahead of minSpend when effectiveRate is tied', () => {
+    const customCards: CreditCard[] = [
+      {
+        ...cards[0],
+        id: 'test-with-min',
+        name: '有低消卡',
+        rules: [
+          {
+            name: '一般消費',
+            region: ['台灣'],
+            categories: ['一般消費'],
+            merchants: [],
+            paymentMethods: ['實體卡'],
+            rate: 3,
+            monthlyCap: null,
+            minSpend: 500,
+            requiresRegistration: false,
+            notes: [],
+          },
+        ],
+      },
+      {
+        ...cards[0],
+        id: 'test-no-min',
+        name: '無低消卡',
+        rules: [
+          {
+            name: '一般消費',
+            region: ['台灣'],
+            categories: ['一般消費'],
+            merchants: [],
+            paymentMethods: ['實體卡'],
+            rate: 3,
+            monthlyCap: null,
+            minSpend: null,
+            requiresRegistration: false,
+            notes: [],
+          },
+        ],
+      },
+    ];
+    const res = recommendOptions(customCards, [], {}, {
+      categories: ['一般消費'],
+      region: '台灣',
+      amount: 1000,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    expect(res[0].card?.id).toBe('test-no-min');
+    expect(res[1].card?.id).toBe('test-with-min');
+  });
 });

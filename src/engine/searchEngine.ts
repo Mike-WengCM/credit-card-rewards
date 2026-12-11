@@ -43,6 +43,8 @@ export interface RecommendationItem {
   rewardCurrency: string;
   hasPendingActivation: boolean;
   requiresRegistration: boolean;
+  hasMinSpend: boolean;
+  maxMinSpend: number;
   spendCapHints: string[];
   whitelistMerchants: string[];
   notes: string[];
@@ -516,6 +518,11 @@ export function recommendOptions(
           )
         : [];
 
+      const maxMinSpend = Math.max(
+        bestRule.minSpend ?? 0,
+        ...appliedCampaigns.map((ac) => ac.campaign.minSpend ?? 0)
+      );
+
       rawResults.push({
         id: `${card.id}__${pm}`,
         card,
@@ -533,6 +540,8 @@ export function recommendOptions(
         requiresRegistration:
           bestRule.requiresRegistration ||
           appliedCampaigns.some((c) => c.campaign.registration.required),
+        hasMinSpend: maxMinSpend > 0,
+        maxMinSpend,
         spendCapHints: buildSpendCapHints(bestRule, appliedCampaigns),
         whitelistMerchants,
         notes: Array.from(new Set(notes)),
@@ -595,6 +604,8 @@ export function recommendOptions(
         rewardCurrency: camp.rewardCurrency,
         hasPendingActivation: needsActivation,
         requiresRegistration: camp.registration.required,
+        hasMinSpend: (camp.minSpend ?? 0) > 0,
+        maxMinSpend: camp.minSpend ?? 0,
         spendCapHints: buildSpendCapHints(null, applied),
         whitelistMerchants: !targetMerchantName ? camp.merchants : [],
         notes: camp.notes,
@@ -631,11 +642,17 @@ export function recommendOptions(
     if (a.hasPendingActivation !== b.hasPendingActivation) {
       return a.hasPendingActivation ? 1 : -1;
     }
+    if (a.hasMinSpend !== b.hasMinSpend) {
+      return a.hasMinSpend ? 1 : -1;
+    }
     const prefDiff =
       matchesRewardPref(b.rewardCurrency, pref) -
       matchesRewardPref(a.rewardCurrency, pref);
     if (prefDiff !== 0) return prefDiff;
-    return (a.requiresRegistration ? 1 : 0) - (b.requiresRegistration ? 1 : 0);
+    if (a.requiresRegistration !== b.requiresRegistration) {
+      return (a.requiresRegistration ? 1 : 0) - (b.requiresRegistration ? 1 : 0);
+    }
+    return a.maxMinSpend - b.maxMinSpend;
   });
 
   const bestCardRate = new Map<string, number>();
