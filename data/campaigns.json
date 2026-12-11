@@ -17,7 +17,7 @@
       "closeAt": null,
       "recurrenceRule": "每月重新計算踩點品牌數",
       "quota": null,
-      "url": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/uniopen.html",
+      "url": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_uniopen.html",
       "urlType": "info",
       "appPathHint": null
     },
@@ -74,8 +74,8 @@
       "closeAt": "2026-12-31T23:59:59+08:00",
       "recurrenceRule": "當期活動須至中信 App／LINE 官帳登錄",
       "quota": "限量登錄，依中信官網公告為準",
-      "url": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_offers/cc_register.html",
-      "infoUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/linepay.html",
+      "url": "https://www.ctbcbank.com/twrbo/zh_tw/onlinecounter_index/cc_service/cc_service_register/cc_service_register_activity.html#/",
+      "infoUrl": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/index.html",
       "urlType": "register",
       "appPathHint": "中信 Home Bank App > 信用卡 > 優惠活動登錄"
     },
@@ -107,8 +107,8 @@
       "closeAt": "2026-12-31T23:59:59+08:00",
       "recurrenceRule": "每月／每檔期依中信活動登錄專區公告",
       "quota": "限量登錄",
-      "url": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_offers/cc_register.html",
-      "infoUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/linepay.html",
+      "url": "https://www.ctbcbank.com/twrbo/zh_tw/onlinecounter_index/cc_service/cc_service_register/cc_service_register_activity.html#/",
+      "infoUrl": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/index.html",
       "urlType": "register",
       "appPathHint": "中信 Home Bank App > 信用卡 > 優惠活動登錄"
     },
@@ -140,8 +140,8 @@
       "closeAt": "2026-12-31T23:59:59+08:00",
       "recurrenceRule": "每月／每檔期依中信活動登錄專區公告",
       "quota": "限量登錄",
-      "url": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_offers/cc_register.html",
-      "infoUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/linepay.html",
+      "url": "https://www.ctbcbank.com/twrbo/zh_tw/onlinecounter_index/cc_service/cc_service_register/cc_service_register_activity.html#/",
+      "infoUrl": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/index.html",
       "urlType": "register",
       "appPathHint": "中信 Home Bank App > 信用卡 > 優惠活動登錄"
     },
@@ -247,7 +247,7 @@
       "closeAt": null,
       "recurrenceRule": "每月偶數日（2、4、6、8...日）適用",
       "quota": "依聯邦官網當月預算為準",
-      "url": "https://card.ubot.com.tw/",
+      "url": "https://card.ubot.com.tw/CardDetail/cardDetail201",
       "urlType": "info",
       "appPathHint": null
     },
@@ -297,7 +297,7 @@
       "recurrenceRule": "每月依聯邦官網公告開放登錄",
       "quota": "每月限量登錄",
       "url": "https://card.ubot.com.tw/eCard/activity_login/register_activity.aspx",
-      "infoUrl": "https://card.ubot.com.tw/",
+      "infoUrl": "https://card.ubot.com.tw/CardDetail/cardDetail202",
       "urlType": "register",
       "appPathHint": "聯邦銀行 eCard 登錄專區"
     },
@@ -339,7 +339,7 @@
       "closeAt": null,
       "recurrenceRule": "每月計算",
       "quota": "每月限量名額",
-      "url": "https://card.ubot.com.tw/",
+      "url": "https://card.ubot.com.tw/CardDetail/cardDetail203",
       "urlType": "info",
       "appPathHint": null
     },

@@ -7,7 +7,7 @@
     "network": "Mastercard",
     "rewardCurrency": "OPENPOINT",
     "validUntil": "2026-12-31",
-    "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/uniopen.html",
+    "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_uniopen.html",
     "excludedCategories": ["繳稅", "公用事業代繳", "全聯", "超商非指定支付", "特約商店分期"],
     "prerequisites": ["部分位於百貨／美食街／車站內之統一集團店櫃可能因帳單明細無法辨識而不回饋"],
     "rules": [
@@ -128,7 +128,7 @@
     "network": "VISA",
     "rewardCurrency": "LINE POINTS",
     "validUntil": "2026-12-31",
-    "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/linepay.html",
+    "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_LINEPay.html",
     "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
     "prerequisites": ["需綁定台灣 LINE Pay 帳號或申請電子帳單享免年費", "分期交易、跨機構共用平台掃碼及百貨店中店可能不適用加碼"],
     "rules": [
@@ -191,7 +191,7 @@
     "network": "JCB",
     "rewardCurrency": "LINE POINTS",
     "validUntil": "2026-12-31",
-    "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/linepay.html",
+    "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_LINEPay.html",
     "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
     "prerequisites": ["需綁定台灣 LINE Pay 帳號或申請電子帳單享免年費", "分期交易、跨機構共用平台掃碼及百貨店中店可能不適用加碼"],
     "rules": [
@@ -254,7 +254,7 @@
     "network": "Mastercard",
     "rewardCurrency": "中信點（可換 P 幣 / Hami Point）",
     "validUntil": "2026-12-31",
-    "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/allme.html",
+    "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_AllMe.html",
     "excludedCategories": ["繳稅", "公用事業代繳", "全聯"],
     "prerequisites": ["需綁定 Pi 拍錢包或電子帳單享次年免年費"],
     "rules": [
@@ -483,7 +483,7 @@
     "network": "VISA",
     "rewardCurrency": "LINE POINTS",
     "validUntil": "2026-12-31",
-    "sourceUrl": "https://card.ubot.com.tw/",
+    "sourceUrl": "https://card.ubot.com.tw/CardDetail/cardDetail201",
     "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
     "prerequisites": ["需申辦電子化帳單、設定聯邦帳戶自動扣繳（含 NewNewBank）並綁定 LINE Pay"],
     "rules": [
@@ -536,7 +536,7 @@
     "network": "JCB",
     "rewardCurrency": "現金回饋",
     "validUntil": "2026-12-31",
-    "sourceUrl": "https://card.ubot.com.tw/",
+    "sourceUrl": "https://card.ubot.com.tw/CardDetail/cardDetail202",
     "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
     "prerequisites": ["需申辦電子化帳單"],
     "rules": [
@@ -589,7 +589,7 @@
     "network": "Mastercard",
     "rewardCurrency": "現金回饋",
     "validUntil": "2026-12-31",
-    "sourceUrl": "https://card.ubot.com.tw/",
+    "sourceUrl": "https://card.ubot.com.tw/CardDetail/cardDetail203",
     "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
     "prerequisites": ["需申辦電子化帳單", "國內保險 1.2% 與分期 0 利率互斥；歐洲實體交易請留意當期公告"],
     "rules": [
@@ -700,7 +700,7 @@
     "network": "VISA",
     "rewardCurrency": "現金回饋",
     "validUntil": "2027-07-31",
-    "sourceUrl": "https://card.ubot.com.tw/",
+    "sourceUrl": "https://card.ubot.com.tw/CardDetail/cardDetail601",
     "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
     "prerequisites": ["需透過 LINE Bank App 申辦"],
     "rules": [
@@ -762,7 +762,7 @@
     "network": "VISA",
     "rewardCurrency": "現金回饋",
     "validUntil": "2026-12-31",
-    "sourceUrl": "https://card.ubot.com.tw/",
+    "sourceUrl": "https://card.ubot.com.tw/CardDetail/cardDetail204",
     "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
     "prerequisites": ["需申辦電子化帳單", "百貨店／店中店及第三方串接不計入綠色消費 6%"],
     "rules": [
