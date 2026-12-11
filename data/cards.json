@@ -618,6 +618,7 @@
         "capRate": 1.5,
         "monthlyCap": 300,
         "minSpend": null,
+        "monthlyMinSpend": 5000,
         "requiresRegistration": false,
         "notes": [
           "含基本 0.5% 無上限 + 加碼 1.5%（每月加碼上限 300 元，約月刷 20,000 元封頂）",
@@ -634,6 +635,7 @@
         "capRate": 1.5,
         "monthlyCap": 300,
         "minSpend": null,
+        "monthlyMinSpend": 5000,
         "requiresRegistration": false,
         "notes": [
           "含基本 0.5% + 行動支付加碼 1.5%（與數位/海外加碼合計每月上限 300 元）",
@@ -650,6 +652,7 @@
         "capRate": 1.5,
         "monthlyCap": 300,
         "minSpend": null,
+        "monthlyMinSpend": 5000,
         "requiresRegistration": false,
         "notes": [
           "含基本 0.5% + 海外加碼 1.5%（與數位通路加碼合計每月上限 300 元）",

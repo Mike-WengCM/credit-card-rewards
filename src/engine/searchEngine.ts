@@ -45,6 +45,7 @@ export interface RecommendationItem {
   requiresRegistration: boolean;
   hasMinSpend: boolean;
   maxMinSpend: number;
+  monthlyMinSpend: number;
   spendCapHints: string[];
   whitelistMerchants: string[];
   notes: string[];
@@ -542,6 +543,7 @@ export function recommendOptions(
           appliedCampaigns.some((c) => c.campaign.registration.required),
         hasMinSpend: maxMinSpend > 0,
         maxMinSpend,
+        monthlyMinSpend: bestRule.monthlyMinSpend ?? 0,
         spendCapHints: buildSpendCapHints(bestRule, appliedCampaigns),
         whitelistMerchants,
         notes: Array.from(new Set(notes)),
@@ -606,6 +608,7 @@ export function recommendOptions(
         requiresRegistration: camp.registration.required,
         hasMinSpend: (camp.minSpend ?? 0) > 0,
         maxMinSpend: camp.minSpend ?? 0,
+        monthlyMinSpend: 0,
         spendCapHints: buildSpendCapHints(null, applied),
         whitelistMerchants: !targetMerchantName ? camp.merchants : [],
         notes: camp.notes,
@@ -642,6 +645,11 @@ export function recommendOptions(
     if (a.hasPendingActivation !== b.hasPendingActivation) {
       return a.hasPendingActivation ? 1 : -1;
     }
+    const aHasMonthly = a.monthlyMinSpend > 0;
+    const bHasMonthly = b.monthlyMinSpend > 0;
+    if (aHasMonthly !== bHasMonthly) {
+      return aHasMonthly ? 1 : -1;
+    }
     if (a.hasMinSpend !== b.hasMinSpend) {
       return a.hasMinSpend ? 1 : -1;
     }
@@ -651,6 +659,9 @@ export function recommendOptions(
     if (prefDiff !== 0) return prefDiff;
     if (a.requiresRegistration !== b.requiresRegistration) {
       return (a.requiresRegistration ? 1 : 0) - (b.requiresRegistration ? 1 : 0);
+    }
+    if (a.monthlyMinSpend !== b.monthlyMinSpend) {
+      return a.monthlyMinSpend - b.monthlyMinSpend;
     }
     return a.maxMinSpend - b.maxMinSpend;
   });

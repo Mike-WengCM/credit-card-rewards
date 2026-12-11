@@ -30,6 +30,7 @@ export interface CardRule {
   capRate?: number | null;
   monthlyCap: number | null;
   minSpend?: number | null;
+  monthlyMinSpend?: number | null;
   requiresRegistration: boolean;
   newUserOnly?: boolean;
   activeSchedule?: ActiveSchedule | null;

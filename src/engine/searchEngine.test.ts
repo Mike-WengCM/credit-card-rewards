@@ -220,4 +220,19 @@ describe('searchEngine regression suite', () => {
     expect(res[0].card?.id).toBe('test-no-min');
     expect(res[1].card?.id).toBe('test-with-min');
   });
+
+  it('ranks 聯邦賴點卡 (minSpend 100) ahead of 富邦數位生活卡 (monthlyMinSpend 5000) when both are 2%', () => {
+    const res = recommendOptions(cards, [], {}, {
+      categories: ['一般消費'],
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: false,
+      today: '2026-12-11',
+    });
+    const laidianIdx = res.findIndex((r) => r.card?.id === 'ubot-laidian');
+    const digitalIdx = res.findIndex((r) => r.card?.id === 'fubon-digital');
+    expect(laidianIdx).toBeGreaterThanOrEqual(0);
+    expect(digitalIdx).toBeGreaterThanOrEqual(0);
+    expect(laidianIdx).toBeLessThan(digitalIdx);
+  });
 });
