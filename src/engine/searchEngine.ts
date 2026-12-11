@@ -1,4 +1,5 @@
 import {
+  BrandGroup,
   Campaign,
   CampaignUserStatus,
   CardRule,
@@ -49,7 +50,8 @@ export interface RecommendationItem {
 export function buildSearchableMerchants(
   merchants: Merchant[],
   cards: CreditCard[],
-  campaigns: Campaign[]
+  campaigns: Campaign[],
+  brandGroups: BrandGroup[] = []
 ): Merchant[] {
   const map = new Map<string, Merchant>();
   for (const m of merchants) {
@@ -59,16 +61,23 @@ export function buildSearchableMerchants(
   const addIfMissing = (
     name: string,
     categories: string[],
-    region: string
+    region: string,
+    parentGroup?: string
   ) => {
     const existing = map.get(name);
-    if (existing) return;
+    if (existing) {
+      if (parentGroup && !existing.parentGroup) {
+        existing.parentGroup = parentGroup;
+      }
+      return;
+    }
     map.set(name, {
       name,
       aliases: [],
       categories:
         categories.length > 0 ? categories : ['一般消費'],
       defaultRegion: region || '台灣',
+      parentGroup,
     });
   };
 
@@ -87,6 +96,17 @@ export function buildSearchableMerchants(
     const defaultRegion = camp.region[0] ?? '台灣';
     for (const mName of camp.merchants) {
       addIfMissing(mName, camp.categories, defaultRegion);
+    }
+  }
+
+  for (const group of brandGroups) {
+    for (const brandName of group.brands) {
+      addIfMissing(
+        brandName,
+        group.categories,
+        group.defaultRegion,
+        group.groupName
+      );
     }
   }
 
@@ -132,7 +152,8 @@ function matchesScope(
   targetRegion: string,
   targetCategories: string[],
   targetMerchantName?: string,
-  excludedMerchants: string[] = []
+  excludedMerchants: string[] = [],
+  targetParentGroup?: string
 ): number {
   if (!ruleRegions.includes(targetRegion)) return 0;
 
@@ -145,11 +166,15 @@ function matchesScope(
     !(ruleCategories.length === 1 && ruleCategories[0] === '一般消費');
 
   // When a rule/campaign defines an explicit merchant whitelist:
-  // - With a specific merchant query, it must ONLY match those merchants.
+  // - With a specific merchant query, match either the merchant name or its parent brand group.
   // - With a category-only query (no merchant), allow category match so users can see the option with a whitelist hint.
   if (ruleMerchants.length > 0) {
     if (targetMerchantName) {
-      return ruleMerchants.includes(targetMerchantName) ? 3 : 0;
+      const directMatch = ruleMerchants.includes(targetMerchantName);
+      const groupMatch = Boolean(
+        targetParentGroup && ruleMerchants.includes(targetParentGroup)
+      );
+      return directMatch || groupMatch ? 3 : 0;
     }
     return hasCategoryMatch ? 2 : 0;
   }
@@ -226,6 +251,7 @@ export function recommendOptions(
 ): RecommendationItem[] {
   const today = input.today ?? new Date().toISOString().slice(0, 10);
   const targetMerchantName = input.merchant?.name;
+  const targetParentGroup = input.merchant?.parentGroup;
   const targetCategories =
     input.categories.length > 0 ? input.categories : ['一般消費'];
   const supportedPayments = input.merchant?.supportedPayments;
@@ -299,7 +325,8 @@ export function recommendOptions(
           input.region,
           targetCategories,
           targetMerchantName,
-          rule.excludedMerchants ?? []
+          rule.excludedMerchants ?? [],
+          targetParentGroup
         );
         if (scopeScore === 0) continue;
 
@@ -344,7 +371,9 @@ export function recommendOptions(
           camp.merchants,
           input.region,
           targetCategories,
-          targetMerchantName
+          targetMerchantName,
+          [],
+          targetParentGroup
         );
         if (campScope === 0) continue;
 
@@ -441,7 +470,9 @@ export function recommendOptions(
       camp.merchants,
       input.region,
       targetCategories,
-      targetMerchantName
+      targetMerchantName,
+      [],
+      targetParentGroup
     );
     if (campScope === 0) continue;
 

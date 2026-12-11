@@ -49,6 +49,14 @@ export interface Merchant {
   defaultRegion: string;
   supportedPayments?: PaymentMethod[];
   notes?: string[];
+  parentGroup?: string;
+}
+
+export interface BrandGroup {
+  groupName: string;
+  categories: string[];
+  defaultRegion: string;
+  brands: string[];
 }
 
 export interface Campaign {

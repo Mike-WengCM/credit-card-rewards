@@ -171,8 +171,17 @@ export const CampaignHubView: React.FC<CampaignHubViewProps> = ({
         ) : (
           list.map((c) => {
             const status = campaignStates[c.id] ?? 'pending';
+            const rawUrl = c.registration.url ?? '';
+            const isListUrl =
+              /advertMessage|offers|events|newevent|campaign\/d\//i.test(
+                rawUrl
+              );
             const linkLabel =
-              c.registration.urlType === 'register' ? '前往登錄' : '活動網站';
+              c.registration.urlType === 'register'
+                ? '前往登錄'
+                : isListUrl
+                ? '活動列表'
+                : '活動網站';
 
             return (
               <div

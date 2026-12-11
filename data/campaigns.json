@@ -247,7 +247,7 @@
       "closeAt": null,
       "recurrenceRule": "每月偶數日（2、4、6、8...日）適用",
       "quota": "依聯邦官網當月預算為準",
-      "url": "https://activity.ubot.com.tw",
+      "url": "https://card.ubot.com.tw/",
       "urlType": "info",
       "appPathHint": null
     },
@@ -255,6 +255,8 @@
     "categories": ["餐飲", "咖啡", "藥妝", "生活百貨"],
     "merchants": [
       "王品集團",
+      "三商集團",
+      "輕井澤集團",
       "海底撈",
       "麥當勞",
       "星巴克",
@@ -295,7 +297,7 @@
       "recurrenceRule": "每月依聯邦官網公告開放登錄",
       "quota": "每月限量登錄",
       "url": "https://card.ubot.com.tw/eCard/activity_login/register_activity.aspx",
-      "infoUrl": "https://activity.ubot.com.tw",
+      "infoUrl": "https://card.ubot.com.tw/",
       "urlType": "register",
       "appPathHint": "聯邦銀行 eCard 登錄專區"
     },
@@ -337,7 +339,7 @@
       "closeAt": null,
       "recurrenceRule": "每月計算",
       "quota": "每月限量名額",
-      "url": "https://activity.ubot.com.tw",
+      "url": "https://card.ubot.com.tw/",
       "urlType": "info",
       "appPathHint": null
     },
@@ -369,7 +371,8 @@
       "closeAt": "2026-12-15T18:00:00+08:00",
       "recurrenceRule": "每月 1、11、21 日 09:00 開放登錄（各限量 12,500 卡）",
       "quota": "每月總限量 37,500 卡，每卡全年度限登錄成功 3 次",
-      "url": "https://www.specialoffers.jcb/zh-tw/",
+      "url": "https://ezweb.easycard.com.tw/Event01/JCBMainServlet",
+      "infoUrl": "https://www.specialoffers.jcb/zh-tw/campaign/d/east-asia/taiwan/",
       "urlType": "register",
       "appPathHint": "JCB 官網 > 台灣優惠 > 悠遊自動加值 10% 登錄專區"
     },
@@ -401,7 +404,7 @@
       "closeAt": "2026-12-31T23:59:59+08:00",
       "recurrenceRule": "每月 1 日於愛金卡官網開放當月登錄",
       "quota": "每月限量名額，額滿為止",
-      "url": "https://www.icashpay.com.tw/",
+      "url": "https://www.icashpay.com.tw/advertMessage/index",
       "urlType": "info",
       "appPathHint": "愛金卡官網／icash Pay App > 活動訊息 > uniopen 自動加值登錄"
     },
@@ -433,7 +436,7 @@
       "closeAt": null,
       "recurrenceRule": "每週五、六、日依 icash Pay 當月公告適用",
       "quota": "每月總預算額滿為止",
-      "url": "https://www.icashpay.com.tw/",
+      "url": "https://www.icashpay.com.tw/advertMessage/index",
       "urlType": "info",
       "appPathHint": "icash Pay App > 最新活動"
     },
@@ -465,7 +468,7 @@
       "closeAt": null,
       "recurrenceRule": "每週五",
       "quota": "依悠遊付當月活動總額為準",
-      "url": "https://www.easycard.com.tw/",
+      "url": "https://www.easycard.com.tw/offers?page=1",
       "urlType": "info",
       "appPathHint": "悠遊付 EasyWallet App > 筆筆享回饋"
     },
@@ -497,7 +500,7 @@
       "closeAt": null,
       "recurrenceRule": "每月計算會員等級",
       "quota": "依悠遊付當月總預算額滿為止",
-      "url": "https://www.easycard.com.tw/",
+      "url": "https://www.easycard.com.tw/offers?page=1",
       "urlType": "info",
       "appPathHint": "悠遊付 EasyWallet App > 我的 > 會員等級"
     },
@@ -529,7 +532,7 @@
       "closeAt": "2026-12-05T23:59:59+08:00",
       "recurrenceRule": "每月 1 日～5 日於 App 登記，5 日當天消費",
       "quota": "限量登記，先搶先贏",
-      "url": "https://www.jkopay.com/",
+      "url": "https://mkt.jkopay.com/zh-TW/campaign/newevent",
       "urlType": "info",
       "appPathHint": "街口支付 App > 首頁活動 Banner > 每月 5 號會員日"
     },
@@ -561,7 +564,7 @@
       "closeAt": null,
       "recurrenceRule": "每月依 Pi 拍錢包活動專區公告",
       "quota": "限量名額，額滿為止",
-      "url": "https://web.piapp.com.tw/",
+      "url": "https://web.piapp.com.tw/events/",
       "urlType": "info",
       "appPathHint": "Pi 拍錢包 App > 活動訊息"
     },
@@ -593,7 +596,7 @@
       "closeAt": null,
       "recurrenceRule": "每週定期於 LINE Pay 優惠券專區開放領取",
       "quota": "限量領券，領完為止",
-      "url": "https://www.linepay.com/tw/",
+      "url": "https://pay.line.me/portal/tw/main",
       "urlType": "info",
       "appPathHint": "LINE App > 錢包 > LINE Pay > 優惠券"
     },

@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  BrandGroup,
   Campaign,
   CampaignUserStatus,
   CreditCard,
@@ -18,6 +19,7 @@ import {
   MerchantHabit,
   RewardPreference,
 } from '../types';
+import brandGroupsData from '../../data/brandGroups.json';
 import {
   buildSearchableMerchants,
   matchMerchants,
@@ -73,7 +75,13 @@ export const SearchView: React.FC<SearchViewProps> = ({
   );
 
   const searchableMerchants = useMemo(
-    () => buildSearchableMerchants(merchants, cards, campaigns),
+    () =>
+      buildSearchableMerchants(
+        merchants,
+        cards,
+        campaigns,
+        brandGroupsData as BrandGroup[]
+      ),
     [merchants, cards, campaigns]
   );
 
@@ -197,6 +205,11 @@ export const SearchView: React.FC<SearchViewProps> = ({
                     <span className="font-medium text-slate-900 dark:text-white">
                       {m.name}
                     </span>
+                    {m.parentGroup && (
+                      <span className="ml-1.5 rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                        {m.parentGroup}
+                      </span>
+                    )}
                     <span className="ml-2 text-xs text-slate-400">
                       {m.categories.join(' · ')}
                     </span>
@@ -217,6 +230,11 @@ export const SearchView: React.FC<SearchViewProps> = ({
               <Tag className="h-3 w-3" />
               {selectedMerchant.name}
             </span>
+            {selectedMerchant.parentGroup && (
+              <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                {selectedMerchant.parentGroup}
+              </span>
+            )}
             {selectedMerchant.categories.map((cat) => (
               <span
                 key={cat}
