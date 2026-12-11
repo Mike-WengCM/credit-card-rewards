@@ -72,6 +72,7 @@ export interface Campaign {
     recurrenceRule?: string | null;
     quota: string | null;
     url: string | null;
+    infoUrl?: string | null;
     urlType?: 'register' | 'info' | null;
     appPathHint: string | null;
   };

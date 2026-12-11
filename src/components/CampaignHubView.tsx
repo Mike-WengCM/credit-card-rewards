@@ -172,7 +172,7 @@ export const CampaignHubView: React.FC<CampaignHubViewProps> = ({
           list.map((c) => {
             const status = campaignStates[c.id] ?? 'pending';
             const linkLabel =
-              c.registration.urlType === 'register' ? '前往登錄' : '活動說明';
+              c.registration.urlType === 'register' ? '前往登錄' : '活動網站';
 
             return (
               <div
@@ -281,6 +281,18 @@ export const CampaignHubView: React.FC<CampaignHubViewProps> = ({
                       <RotateCcw className="h-3.5 w-3.5" />
                       重設
                     </button>
+                  )}
+
+                  {c.registration.infoUrl && (
+                    <a
+                      href={c.registration.infoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      活動網站
+                    </a>
                   )}
 
                   {c.registration.url && (

@@ -78,6 +78,7 @@
           "recurrenceRule": { "type": ["string", "null"] },
           "quota": { "type": ["string", "null"] },
           "url": { "type": ["string", "null"] },
+          "infoUrl": { "type": ["string", "null"] },
           "urlType": { "type": ["string", "null"], "enum": ["register", "info", null] },
           "appPathHint": { "type": ["string", "null"] }
         }

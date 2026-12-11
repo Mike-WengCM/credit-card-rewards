@@ -53,6 +53,7 @@
       "recurrenceRule": "當期活動須至中信 App／LINE 官帳登錄",
       "quota": "限量登錄，依中信官網公告為準",
       "url": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_offers/cc_register.html",
+      "infoUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/linepay.html",
       "urlType": "register",
       "appPathHint": "中信 Home Bank App > 信用卡 > 優惠活動登錄"
     },
@@ -85,6 +86,7 @@
       "recurrenceRule": "每月／每檔期依中信活動登錄專區公告",
       "quota": "限量登錄",
       "url": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_offers/cc_register.html",
+      "infoUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/linepay.html",
       "urlType": "register",
       "appPathHint": "中信 Home Bank App > 信用卡 > 優惠活動登錄"
     },
@@ -117,6 +119,7 @@
       "recurrenceRule": "每月／每檔期依中信活動登錄專區公告",
       "quota": "限量登錄",
       "url": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_offers/cc_register.html",
+      "infoUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/linepay.html",
       "urlType": "register",
       "appPathHint": "中信 Home Bank App > 信用卡 > 優惠活動登錄"
     },
@@ -248,6 +251,7 @@
       "recurrenceRule": "每月依聯邦官網公告開放登錄",
       "quota": "每月限量登錄",
       "url": "https://card.ubot.com.tw/eCard/activity_login/register_activity.aspx",
+      "infoUrl": "https://activity.ubot.com.tw",
       "urlType": "register",
       "appPathHint": "聯邦銀行 eCard 登錄專區"
     },
@@ -292,38 +296,6 @@
     "rewardCap": 250,
     "rewardCurrency": "現金回饋",
     "notes": ["需於五大旅遊場景（航空/旅遊平台/訂房/交通/旅行社）當月累積滿 NT$5,000 且跨 3 個以上場景"]
-  },
-  {
-    "id": "ubot-monthly-mobilepay-2026",
-    "sourceType": "card",
-    "title": "聯邦信用卡指定行動支付月度滿額登錄加碼",
-    "bank": "聯邦銀行",
-    "applicableCardIds": ["ubot-laidian", "ubot-jihe", "ubot-m", "ubot-linebank", "ubot-green"],
-    "paymentMethods": ["LINE Pay", "街口支付", "Pi 拍錢包", "悠遊付", "Google Pay", "Samsung Pay"],
-    "fundingRequirement": "credit_card",
-    "activationType": "register",
-    "stackable": true,
-    "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
-    "registration": {
-      "required": true,
-      "openAt": null,
-      "closeAt": null,
-      "recurrenceRule": "每月指定日 15:00 於聯邦 eCard 系統開放登錄",
-      "quota": "每月限量登錄，額滿為止",
-      "url": "https://card.ubot.com.tw/eCard/activity_login/register_activity.aspx",
-      "urlType": "register",
-      "appPathHint": "聯邦官網 > 信用卡 > 活動登錄"
-    },
-    "region": ["台灣"],
-    "categories": ["一般消費", "餐飲", "網購"],
-    "merchants": [],
-    "minSpend": 1000,
-    "rate": 2.0,
-    "fixedReward": null,
-    "rewardCap": 200,
-    "rewardCurrency": "現金回饋",
-    "notes": ["聯邦卡每月常駐行動支付或週六加碼檔期，實際門檻與開放日期依當月聯邦活動總覽為準"]
   },
   {
     "id": "jcb-easycard-autotopup-10pct-2026",
