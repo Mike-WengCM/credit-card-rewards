@@ -8,8 +8,8 @@
     "rewardCurrency": "OPENPOINT",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/uniopen.html",
-    "excludedCategories": ["繳稅", "公用事業代繳", "全聯", "超商非指定支付"],
-    "prerequisites": [],
+    "excludedCategories": ["繳稅", "公用事業代繳", "全聯", "超商非指定支付", "特約商店分期"],
+    "prerequisites": ["部分位於百貨／美食街／車站內之統一集團店櫃可能因帳單明細無法辨識而不回饋"],
     "rules": [
       {
         "name": "統一企業集團指定通路（含基本 1% + 集團加碼 2%）",
@@ -85,8 +85,8 @@
     "rewardCurrency": "LINE POINTS",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/linepay.html",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
-    "prerequisites": ["需綁定 LINE Pay 或申請電子帳單享免年費"],
+    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
+    "prerequisites": ["需綁定台灣 LINE Pay 帳號或申請電子帳單享免年費", "分期交易、跨機構共用平台掃碼及百貨店中店可能不適用加碼"],
     "rules": [
       {
         "name": "海外實體商店消費（基本 2.8%）",
@@ -147,8 +147,8 @@
     "rewardCurrency": "LINE POINTS",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/linepay.html",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
-    "prerequisites": ["需綁定 LINE Pay 或申請電子帳單享免年費"],
+    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
+    "prerequisites": ["需綁定台灣 LINE Pay 帳號或申請電子帳單享免年費", "分期交易、跨機構共用平台掃碼及百貨店中店可能不適用加碼"],
     "rules": [
       {
         "name": "海外實體商店消費（基本 2.8%）",
@@ -262,8 +262,11 @@
     "rewardCurrency": "LINE POINTS",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://www.fubon.com/banking/personal/credit_card/all_card/omiyage/omiyage.htm",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
-    "prerequisites": ["需設定富邦帳戶自動扣繳或申請電子帳單，否則國內/日韓基本回饋降為 0.5%"],
+    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期", "YouTube/Spotify/Google等指定平台"],
+    "prerequisites": [
+      "需設定富邦帳戶自動扣繳或申請電子帳單，否則國內/日韓基本回饋降為 0.5%",
+      "歐洲經濟區實體商店與特約商店分期不列入一般消費回饋"
+    ],
     "rules": [
       {
         "name": "日韓旅遊基本回饋（無上限 3%）",
@@ -299,7 +302,7 @@
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["日韓泰以外海外地區享 1% 無上限"]
+        "notes": ["日韓泰以外海外地區享 1% 無上限（注意：歐洲經濟區實體商店排除回饋，歐盟網購不影響）"]
       },
       {
         "name": "保費回饋",
@@ -366,8 +369,8 @@
     "rewardCurrency": "LINE POINTS",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://card.ubot.com.tw/",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
-    "prerequisites": ["需申辦電子化帳單並綁定 LINE Pay"],
+    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
+    "prerequisites": ["需申辦電子化帳單、設定聯邦帳戶自動扣繳（含 NewNewBank）並綁定 LINE Pay"],
     "rules": [
       {
         "name": "國外一般消費（無上限 3%）",
@@ -379,7 +382,7 @@
         "monthlyCap": null,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["國外一般消費 3% LINE POINTS 無上限"]
+        "notes": ["國外一般消費 3% LINE POINTS 無上限（含歐洲實體商店，可作為歐洲旅遊首選）"]
       },
       {
         "name": "國內綁定 LINE Pay 單筆滿 100 享 2%",
@@ -472,8 +475,8 @@
     "rewardCurrency": "現金回饋",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://card.ubot.com.tw/",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
-    "prerequisites": ["需申辦電子化帳單"],
+    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
+    "prerequisites": ["需申辦電子化帳單", "國內保險 1.2% 與分期 0 利率互斥；歐洲實體交易請留意當期公告"],
     "rules": [
       {
         "name": "五大指定交通／旅遊／訂房／航空／旅行社（6%）",
@@ -599,8 +602,8 @@
     "rewardCurrency": "現金回饋",
     "validUntil": "2026-12-31",
     "sourceUrl": "https://card.ubot.com.tw/",
-    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳"],
-    "prerequisites": ["需申辦電子化帳單"],
+    "excludedCategories": ["超商", "全聯", "繳稅", "公用事業代繳", "特約商店分期"],
+    "prerequisites": ["需申辦電子化帳單", "百貨店／店中店及第三方串接不計入綠色消費 6%"],
     "rules": [
       {
         "name": "指定綠色消費通路（電動車充電／共享交通／生機選品 6%）",
@@ -609,22 +612,22 @@
         "merchants": ["Tesla", "EVOASIS", "EVALUE", "GoShare", "WeMo", "iRent", "聖德科斯", "里仁", "棉花田", "綠藤生機"],
         "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay", "LINE Pay"],
         "rate": 6.0,
-        "monthlyCap": 300,
+        "monthlyCap": 150,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["含基本 1% + 綠色通路加碼 5%（加碼部分每月上限 300 元，月刷 6,000 元內享 6%）"]
+        "notes": ["含基本 1% + 綠色通路加碼 5%（每月上限 NT$150，約月刷 2,500 元封頂；部分時期/方案依官網最新上限為準）"]
       },
       {
-        "name": "一卡通自動加值（2% 無上限）",
+        "name": "一卡通自動加值（每筆贈 NT$10 iPASS MONEY）",
         "region": ["台灣"],
         "categories": ["交通", "大眾運輸"],
         "merchants": [],
         "paymentMethods": ["一卡通自動加值"],
         "rate": 2.0,
-        "monthlyCap": null,
+        "monthlyCap": 50,
         "minSpend": null,
         "requiresRegistration": false,
-        "notes": ["一卡通自動加值享 2% 現金回饋無上限"]
+        "notes": ["一卡通自動加值每筆贈 NT$10 iPASS MONEY（等同 2%，每月上限 NT$50，需電子帳單且有總名額限制）"]
       },
       {
         "name": "國外一般消費",
