@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MerchantsData",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["name", "aliases", "categories", "defaultRegion"],
+    "properties": {
+      "name": { "type": "string" },
+      "aliases": { "type": "array", "items": { "type": "string" } },
+      "categories": { "type": "array", "items": { "type": "string" } },
+      "defaultRegion": { "type": "string" },
+      "supportedPayments": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "實體卡",
+            "線上刷卡",
+            "LINE Pay",
+            "Pi 拍錢包",
+            "街口支付",
+            "icash Pay",
+            "悠遊付",
+            "Google Pay",
+            "Samsung Pay"
+          ]
+        }
+      },
+      "notes": { "type": "array", "items": { "type": "string" } }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CreditCardsData",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "bank",
+      "name",
+      "tier",
+      "network",
+      "rewardCurrency",
+      "validUntil",
+      "sourceUrl",
+      "excludedCategories",
+      "rules"
+    ],
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+      "bank": { "type": "string" },
+      "name": { "type": "string" },
+      "tier": { "type": "string" },
+      "network": { "type": "string", "enum": ["VISA", "Mastercard", "JCB"] },
+      "rewardCurrency": { "type": "string" },
+      "validUntil": { "type": "string", "format": "date" },
+      "sourceUrl": { "type": "string", "format": "uri" },
+      "discontinued": { "type": "boolean" },
+      "excludedCategories": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "prerequisites": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "rules": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "region",
+            "categories",
+            "merchants",
+            "paymentMethods",
+            "rate",
+            "monthlyCap",
+            "requiresRegistration",
+            "notes"
+          ],
+          "properties": {
+            "name": { "type": "string" },
+            "region": { "type": "array", "items": { "type": "string" } },
+            "categories": { "type": "array", "items": { "type": "string" } },
+            "merchants": { "type": "array", "items": { "type": "string" } },
+            "paymentMethods": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "實體卡",
+                  "線上刷卡",
+                  "LINE Pay",
+                  "Pi 拍錢包",
+                  "街口支付",
+                  "icash Pay",
+                  "悠遊付",
+                  "Google Pay",
+                  "Samsung Pay",
+                  "一卡通自動加值",
+                  "icash2.0 自動加值",
+                  "悠遊卡自動加值"
+                ]
+              }
+            },
+            "rate": { "type": "number", "minimum": 0 },
+            "monthlyCap": { "type": ["number", "null"], "minimum": 0 },
+            "minSpend": { "type": ["number", "null"], "minimum": 0 },
+            "requiresRegistration": { "type": "boolean" },
+            "notes": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    }
+  }
+}

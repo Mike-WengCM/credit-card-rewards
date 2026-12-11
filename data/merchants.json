@@ -1,0 +1,216 @@
+[
+  {
+    "name": "7-ELEVEN",
+    "aliases": ["7-11", "小七", "統一超商", "711", "seven"],
+    "categories": ["超商", "統一集團"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["icash Pay", "LINE Pay", "街口支付", "Pi 拍錢包", "悠遊付", "Google Pay", "Samsung Pay", "實體卡"],
+    "notes": ["一般信用卡實體刷卡/感應多不回饋（含部分排除），建議改用 icash Pay 綁 uniopen 卡或 Pi 拍錢包綁 ALL ME 卡"]
+  },
+  {
+    "name": "全家便利商店",
+    "aliases": ["全家", "FamilyMart", "FM"],
+    "categories": ["超商"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "Pi 拍錢包", "悠遊付", "Google Pay", "Samsung Pay", "實體卡"],
+    "notes": ["不支援 icash Pay；建議用 Pi 拍錢包綁 ALL ME 卡"]
+  },
+  {
+    "name": "萊爾富",
+    "aliases": ["Hi-Life", "hilife"],
+    "categories": ["超商"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "Pi 拍錢包", "悠遊付", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "OK超商",
+    "aliases": ["OKmart", "OK"],
+    "categories": ["超商"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "Pi 拍錢包", "悠遊付", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "全聯福利中心",
+    "aliases": ["全聯", "PX Mart", "pxmart"],
+    "categories": ["全聯", "超市"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["實體卡", "Google Pay", "Samsung Pay"],
+    "notes": ["不支援 LINE Pay、街口、Pi 拍錢包、悠遊付、icash Pay；且大多數信用卡將全聯列為排除回饋項目"]
+  },
+  {
+    "name": "康是美",
+    "aliases": ["COSMED", "cosmed"],
+    "categories": ["藥妝", "統一集團"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["icash Pay", "LINE Pay", "街口支付", "Pi 拍錢包", "悠遊付", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "屈臣氏",
+    "aliases": ["Watsons", "watsons", "小屈"],
+    "categories": ["藥妝"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "Pi 拍錢包", "悠遊付", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "寶雅",
+    "aliases": ["POYA", "poya"],
+    "categories": ["藥妝", "生活百貨"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "Pi 拍錢包", "悠遊付", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "星巴克",
+    "aliases": ["Starbucks", "starbucks"],
+    "categories": ["咖啡", "餐飲", "統一集團"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["icash Pay", "LINE Pay", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "麥當勞",
+    "aliases": ["McDonald's", "McDonalds", "麥當當"],
+    "categories": ["餐飲", "速食"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "悠遊付", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "摩斯漢堡",
+    "aliases": ["MOS", "MOS Burger", "摩斯"],
+    "categories": ["餐飲", "速食", "日系餐飲"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "悠遊付", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "壽司郎",
+    "aliases": ["Sushiro", "スシロー"],
+    "categories": ["餐飲", "日系餐飲"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "藏壽司",
+    "aliases": ["Kura Sushi", "くら寿司"],
+    "categories": ["餐飲", "日系餐飲"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "客美多咖啡",
+    "aliases": ["KOMEDA", "Komeda's Coffee", "客美多"],
+    "categories": ["咖啡", "餐飲", "日系餐飲"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "Uber Eats",
+    "aliases": ["ubereats", "UE", "外送"],
+    "categories": ["外送", "餐飲"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "線上刷卡"]
+  },
+  {
+    "name": "PChome 24h",
+    "aliases": ["PChome", "pchome24h", "PC家"],
+    "categories": ["網購"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["Pi 拍錢包", "LINE Pay", "街口支付", "悠遊付", "線上刷卡"]
+  },
+  {
+    "name": "momo購物網",
+    "aliases": ["momo", "MOMO", "富邦momo"],
+    "categories": ["網購"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "悠遊付", "Google Pay", "線上刷卡"]
+  },
+  {
+    "name": "蝦皮購物",
+    "aliases": ["Shopee", "蝦皮"],
+    "categories": ["網購"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["街口支付", "線上刷卡"],
+    "notes": ["蝦皮不支援 LINE Pay、Pi 拍錢包"]
+  },
+  {
+    "name": "博客來",
+    "aliases": ["books", "books.com.tw"],
+    "categories": ["網購", "統一集團"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["icash Pay", "LINE Pay", "街口支付", "Pi 拍錢包", "線上刷卡"]
+  },
+  {
+    "name": "統一時代百貨",
+    "aliases": ["統一時代", "阪急"],
+    "categories": ["百貨", "統一集團"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["icash Pay", "LINE Pay", "街口支付", "Pi 拍錢包", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "夢時代",
+    "aliases": ["Dream Mall", "高雄夢時代"],
+    "categories": ["百貨", "統一集團"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["icash Pay", "LINE Pay", "街口支付", "Pi 拍錢包", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "台灣高鐵",
+    "aliases": ["高鐵", "THSR", "T Express"],
+    "categories": ["交通", "大眾運輸", "旅遊"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "Google Pay", "線上刷卡", "實體卡"]
+  },
+  {
+    "name": "Klook",
+    "aliases": ["客路"],
+    "categories": ["旅遊", "網購", "訂房"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "Google Pay", "線上刷卡"]
+  },
+  {
+    "name": "KKday",
+    "aliases": ["kkday"],
+    "categories": ["旅遊", "網購", "訂房"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "Google Pay", "線上刷卡"]
+  },
+  {
+    "name": "Agoda",
+    "aliases": ["agoda"],
+    "categories": ["訂房", "旅遊", "網購"],
+    "defaultRegion": "海外",
+    "supportedPayments": ["LINE Pay", "Google Pay", "線上刷卡"]
+  },
+  {
+    "name": "Booking.com",
+    "aliases": ["booking", "Booking"],
+    "categories": ["訂房", "旅遊", "網購"],
+    "defaultRegion": "海外",
+    "supportedPayments": ["Google Pay", "線上刷卡"]
+  },
+  {
+    "name": "聖德科斯",
+    "aliases": ["Santa Cruz"],
+    "categories": ["生機選品", "綠色消費", "統一集團"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["icash Pay", "LINE Pay", "街口支付", "Google Pay", "Samsung Pay", "實體卡"]
+  },
+  {
+    "name": "EVOASIS",
+    "aliases": ["evoasis", "源點科技"],
+    "categories": ["電動車充電", "綠色消費"],
+    "defaultRegion": "台灣",
+    "supportedPayments": ["LINE Pay", "街口支付", "線上刷卡"]
+  },
+  {
+    "name": "唐吉訶德（日本）",
+    "aliases": ["Don Quijote", "Donki", "驚安殿堂", "日本唐吉訶德"],
+    "categories": ["海外實體", "藥妝", "購物"],
+    "defaultRegion": "日本",
+    "supportedPayments": ["實體卡", "Google Pay", "Samsung Pay"]
+  },
+  {
+    "name": "Bic Camera（日本）",
+    "aliases": ["BicCamera", "必酷", "日本電器"],
+    "categories": ["海外實體", "電器", "購物"],
+    "defaultRegion": "日本",
+    "supportedPayments": ["實體卡", "Google Pay", "Samsung Pay"]
+  }
+]

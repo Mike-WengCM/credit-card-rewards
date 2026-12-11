@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CampaignsData",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "sourceType",
+      "title",
+      "bank",
+      "applicableCardIds",
+      "paymentMethods",
+      "fundingRequirement",
+      "activationType",
+      "stackable",
+      "spendPeriod",
+      "registration",
+      "region",
+      "categories",
+      "merchants",
+      "minSpend",
+      "rate",
+      "rewardCap",
+      "rewardCurrency",
+      "notes"
+    ],
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+      "sourceType": { "type": "string", "enum": ["card", "payment", "combo"] },
+      "title": { "type": "string" },
+      "bank": { "type": ["string", "null"] },
+      "applicableCardIds": { "type": "array", "items": { "type": "string" } },
+      "paymentMethods": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "實體卡",
+            "線上刷卡",
+            "LINE Pay",
+            "Pi 拍錢包",
+            "街口支付",
+            "icash Pay",
+            "悠遊付",
+            "Google Pay",
+            "Samsung Pay",
+            "icash2.0 自動加值",
+            "悠遊卡自動加值"
+          ]
+        }
+      },
+      "fundingRequirement": {
+        "type": "string",
+        "enum": ["credit_card", "bank_account_only", "any"]
+      },
+      "activationType": {
+        "type": "string",
+        "enum": ["none", "register", "coupon"]
+      },
+      "stackable": { "type": "boolean" },
+      "spendPeriod": {
+        "type": "object",
+        "required": ["start", "end"],
+        "properties": {
+          "start": { "type": "string", "format": "date" },
+          "end": { "type": "string", "format": "date" }
+        }
+      },
+      "registration": {
+        "type": "object",
+        "required": ["required", "openAt", "closeAt", "quota", "url", "appPathHint"],
+        "properties": {
+          "required": { "type": "boolean" },
+          "openAt": { "type": ["string", "null"] },
+          "closeAt": { "type": ["string", "null"] },
+          "recurrenceRule": { "type": ["string", "null"] },
+          "quota": { "type": ["string", "null"] },
+          "url": { "type": ["string", "null"] },
+          "appPathHint": { "type": ["string", "null"] }
+        }
+      },
+      "region": { "type": "array", "items": { "type": "string" } },
+      "categories": { "type": "array", "items": { "type": "string" } },
+      "merchants": { "type": "array", "items": { "type": "string" } },
+      "minSpend": { "type": ["number", "null"], "minimum": 0 },
+      "rate": { "type": ["number", "null"], "minimum": 0 },
+      "fixedReward": { "type": ["number", "null"], "minimum": 0 },
+      "rewardCap": { "type": ["number", "null"], "minimum": 0 },
+      "rewardCurrency": { "type": "string" },
+      "notes": { "type": "array", "items": { "type": "string" } }
+    }
+  }
+}
