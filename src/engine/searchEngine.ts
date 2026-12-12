@@ -4,6 +4,7 @@ import {
   Campaign,
   CampaignUserStatus,
   CardRule,
+  ChannelType,
   CreditCard,
   Merchant,
   PaymentMethod,
@@ -19,6 +20,7 @@ export interface SearchQueryInput {
   rewardPreference?: RewardPreference;
   today?: string; // YYYY-MM-DD
   ignoreSchedule?: boolean;
+  channel?: ChannelType;
 }
 
 export interface AppliedCampaignDetail {
@@ -60,20 +62,31 @@ export function buildSearchableMerchants(
   brandGroups: BrandGroup[] = []
 ): Merchant[] {
   const map = new Map<string, Merchant>();
+  const authoritativeNames = new Set<string>();
   for (const m of merchants) {
     map.set(m.name, m);
+    authoritativeNames.add(m.name);
   }
 
   const addIfMissing = (
     name: string,
     categories: string[],
     region: string,
-    parentGroup?: string
+    parentGroup?: string,
+    channel?: ChannelType
   ) => {
     const existing = map.get(name);
     if (existing) {
       if (parentGroup && !existing.parentGroup) {
         existing.parentGroup = parentGroup;
+      }
+      if (
+        !authoritativeNames.has(name) &&
+        existing.channel &&
+        existing.channel !== 'any' &&
+        (channel ?? 'any') !== existing.channel
+      ) {
+        existing.channel = 'any';
       }
       return;
     }
@@ -83,6 +96,7 @@ export function buildSearchableMerchants(
       categories:
         categories.length > 0 ? categories : ['一般消費'],
       defaultRegion: region || '台灣',
+      channel,
       parentGroup,
     });
   };
@@ -92,7 +106,13 @@ export function buildSearchableMerchants(
       if (rule.newUserOnly) continue;
       const defaultRegion = rule.region[0] ?? '台灣';
       for (const mName of rule.merchants) {
-        addIfMissing(mName, rule.categories, defaultRegion);
+        addIfMissing(
+          mName,
+          rule.categories,
+          defaultRegion,
+          undefined,
+          rule.channel
+        );
       }
     }
   }
@@ -101,7 +121,13 @@ export function buildSearchableMerchants(
     if (camp.newUserOnly) continue;
     const defaultRegion = camp.region[0] ?? '台灣';
     for (const mName of camp.merchants) {
-      addIfMissing(mName, camp.categories, defaultRegion);
+      addIfMissing(
+        mName,
+        camp.categories,
+        defaultRegion,
+        undefined,
+        camp.channel
+      );
     }
   }
 
@@ -145,6 +171,23 @@ export function matchMerchants(query: string, merchants: Merchant[]): Merchant[]
     .sort((a, b) => b.score - a.score);
 
   return scored.map((s) => s.merchant);
+}
+
+const ONLINE_ONLY_CATEGORIES = new Set([
+  '網購',
+  '影音串流',
+  '遊戲',
+  '訂房',
+  '外送',
+]);
+
+function matchesChannel(
+  ruleChannel: ChannelType | undefined,
+  targetChannel: ChannelType
+): boolean {
+  const r = ruleChannel ?? 'any';
+  if (targetChannel === 'any' || r === 'any') return true;
+  return r === targetChannel;
 }
 
 function isWithinDateRange(today: string, start: string, end: string): boolean {
@@ -314,6 +357,14 @@ export function recommendOptions(
   const targetCategories =
     input.categories.length > 0 ? input.categories : ['一般消費'];
   const supportedPayments = input.merchant?.supportedPayments;
+  const resolvedChannel: ChannelType =
+    input.channel && input.channel !== 'any'
+      ? input.channel
+      : input.merchant?.channel && input.merchant.channel !== 'any'
+      ? input.merchant.channel
+      : targetCategories.some((c) => ONLINE_ONLY_CATEGORIES.has(c))
+      ? 'online'
+      : 'any';
 
   const activeCampaigns = campaigns.filter((c) => {
     if (c.newUserOnly) return false;
@@ -374,6 +425,13 @@ export function recommendOptions(
         continue;
       }
 
+      if (resolvedChannel === 'online' && pm === '實體卡') {
+        continue;
+      }
+      if (resolvedChannel === 'physical' && pm === '線上刷卡') {
+        continue;
+      }
+
       let bestRule: CardRule | null = null;
       let bestScore = 0;
 
@@ -386,6 +444,7 @@ export function recommendOptions(
         ) {
           continue;
         }
+        if (!matchesChannel(rule.channel, resolvedChannel)) continue;
         if (!rule.paymentMethods.includes(pm)) continue;
         if (input.amount !== null && rule.minSpend && input.amount < rule.minSpend) {
           continue;
@@ -431,6 +490,7 @@ export function recommendOptions(
 
       for (const camp of activeCampaigns) {
         if (camp.fundingRequirement === 'bank_account_only') continue;
+        if (!matchesChannel(camp.channel, resolvedChannel)) continue;
         if (!camp.paymentMethods.includes(pm)) continue;
         if (
           camp.applicableCardIds.length > 0 &&
@@ -574,6 +634,7 @@ export function recommendOptions(
   // 2. Evaluate standalone bank-account-only mobile payment campaigns
   for (const camp of activeCampaigns) {
     if (camp.fundingRequirement !== 'bank_account_only') continue;
+    if (!matchesChannel(camp.channel, resolvedChannel)) continue;
     const campScope = matchesScope(
       camp.region,
       camp.categories,

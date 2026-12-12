@@ -274,4 +274,50 @@ describe('searchEngine regression suite', () => {
     expect(lpJcb?.effectiveRate).toBe(5);
     expect(lpJcb?.inactiveScheduleLabels).toContain('限每週四');
   });
+
+  it('excludes physical-only overseas rewards for 淘寶, Agoda, and overseas online category', () => {
+    const taobao = findMerchant('淘寶');
+    const taobaoRes = recommendOptions(cards, campaigns, {}, {
+      merchant: taobao,
+      categories: taobao.categories,
+      region: '海外',
+      amount: 1000,
+      includeUnregistered: true,
+      today: '2026-12-12',
+    });
+    expect(taobaoRes[0]?.card?.id).toBe('ubot-linebank');
+    expect(taobaoRes[0]?.effectiveRate).toBe(5.5);
+    expect(taobaoRes.find((r) => r.card?.id === 'ctbc-uniopen')?.effectiveRate).toBe(2);
+
+    const agoda = findMerchant('Agoda');
+    const agodaRes = recommendOptions(cards, campaigns, {}, {
+      merchant: agoda,
+      categories: agoda.categories,
+      region: '海外',
+      amount: 1000,
+      includeUnregistered: true,
+      today: '2026-12-12',
+    });
+    expect(agodaRes.find((r) => r.card?.id === 'ctbc-uniopen')?.effectiveRate).toBe(2);
+
+    const onlineCatRes = recommendOptions(cards, campaigns, {}, {
+      categories: ['網購'],
+      region: '海外',
+      amount: 1000,
+      includeUnregistered: true,
+      today: '2026-12-12',
+    });
+    expect(onlineCatRes.find((r) => r.card?.id === 'ctbc-uniopen')?.effectiveRate).toBe(2);
+
+    const donkiJp = findMerchant('唐吉訶德（日本）');
+    const donkiRes = recommendOptions(cards, campaigns, {}, {
+      merchant: donkiJp,
+      categories: donkiJp.categories,
+      region: '日本',
+      amount: 1000,
+      includeUnregistered: true,
+      today: '2026-12-12',
+    });
+    expect(donkiRes.find((r) => r.card?.id === 'ctbc-uniopen')?.effectiveRate).toBe(11);
+  });
 });

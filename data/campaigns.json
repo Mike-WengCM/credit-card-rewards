@@ -4,13 +4,25 @@
     "sourceType": "card",
     "title": "中信 uniopen 卡統一集團跨品牌踩點任務（最高再加碼 4%）",
     "bank": "中國信託",
-    "applicableCardIds": ["ctbc-uniopen"],
-    "paymentMethods": ["實體卡", "線上刷卡", "icash Pay", "Google Pay", "Samsung Pay", "LINE Pay"],
+    "applicableCardIds": [
+      "ctbc-uniopen"
+    ],
+    "paymentMethods": [
+      "實體卡",
+      "線上刷卡",
+      "icash Pay",
+      "Google Pay",
+      "Samsung Pay",
+      "LINE Pay"
+    ],
     "fundingRequirement": "credit_card",
     "activationType": "none",
     "stackable": true,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": false,
       "openAt": null,
@@ -21,8 +33,16 @@
       "urlType": "info",
       "appPathHint": null
     },
-    "region": ["台灣"],
-    "categories": ["統一集團", "超商", "藥妝", "咖啡", "百貨"],
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "統一集團",
+      "超商",
+      "藥妝",
+      "咖啡",
+      "百貨"
+    ],
     "merchants": [
       "7-ELEVEN",
       "萬家福",
@@ -69,13 +89,23 @@
     "sourceType": "card",
     "title": "中信 LINE Pay 卡海外實體消費加碼 2.2%（合計最高 5%）",
     "bank": "中國信託",
-    "applicableCardIds": ["ctbc-linepay-visa", "ctbc-linepay-jcb"],
-    "paymentMethods": ["實體卡", "Google Pay", "Samsung Pay"],
+    "applicableCardIds": [
+      "ctbc-linepay-visa",
+      "ctbc-linepay-jcb"
+    ],
+    "paymentMethods": [
+      "實體卡",
+      "Google Pay",
+      "Samsung Pay"
+    ],
     "fundingRequirement": "credit_card",
     "activationType": "register",
     "stackable": true,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": true,
       "openAt": null,
@@ -87,28 +117,47 @@
       "urlType": "register",
       "appPathHint": "中信 Home Bank App > 信用卡 > 優惠活動登錄"
     },
-    "region": ["日本", "韓國", "海外"],
-    "categories": ["一般消費", "海外實體"],
+    "region": [
+      "日本",
+      "韓國",
+      "海外"
+    ],
+    "categories": [
+      "一般消費",
+      "海外實體"
+    ],
     "merchants": [],
     "minSpend": null,
     "rate": 2.2,
     "fixedReward": null,
     "rewardCap": 500,
     "rewardCurrency": "LINE POINTS",
-    "notes": ["可與原卡海外實體 2.8% 疊加，合計最高 5%；每歸戶設有加碼上限"]
+    "notes": [
+      "可與原卡海外實體 2.8% 疊加，合計最高 5%；每歸戶設有加碼上限"
+    ],
+    "channel": "physical"
   },
   {
     "id": "ctbc-linepay-visa-dining-2026",
     "sourceType": "combo",
     "title": "中信 LINE Pay VISA 卡點數生活圈登錄加碼（5%）",
     "bank": "中國信託",
-    "applicableCardIds": ["ctbc-linepay-visa"],
-    "paymentMethods": ["LINE Pay", "實體卡", "線上刷卡"],
+    "applicableCardIds": [
+      "ctbc-linepay-visa"
+    ],
+    "paymentMethods": [
+      "LINE Pay",
+      "實體卡",
+      "線上刷卡"
+    ],
     "fundingRequirement": "credit_card",
     "activationType": "register",
     "stackable": false,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-07-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-07-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": true,
       "openAt": null,
@@ -120,8 +169,22 @@
       "urlType": "register",
       "appPathHint": "中信 Home Bank App > 信用卡 > 優惠活動登錄"
     },
-    "region": ["台灣", "海外"],
-    "categories": ["餐飲", "外送", "咖啡", "網購", "量販", "超市", "居家", "影音串流", "訂房", "旅遊"],
+    "region": [
+      "台灣",
+      "海外"
+    ],
+    "categories": [
+      "餐飲",
+      "外送",
+      "咖啡",
+      "網購",
+      "量販",
+      "超市",
+      "居家",
+      "影音串流",
+      "訂房",
+      "旅遊"
+    ],
     "merchants": [
       "Uber Eats",
       "星巴克",
@@ -140,20 +203,29 @@
     "fixedReward": null,
     "rewardCap": 100,
     "rewardCurrency": "LINE POINTS",
-    "notes": ["含原卡 1% 回饋，限 VISA 卡登錄參加（每季每戶最高回饋 100 點）"]
+    "notes": [
+      "含原卡 1% 回饋，限 VISA 卡登錄參加（每季每戶最高回饋 100 點）"
+    ]
   },
   {
     "id": "ctbc-linepay-jcb-jpfood-2026",
     "sourceType": "combo",
     "title": "中信 LINE Pay JCB 卡點數生活圈登錄加碼（10%）",
     "bank": "中國信託",
-    "applicableCardIds": ["ctbc-linepay-jcb"],
-    "paymentMethods": ["LINE Pay"],
+    "applicableCardIds": [
+      "ctbc-linepay-jcb"
+    ],
+    "paymentMethods": [
+      "LINE Pay"
+    ],
     "fundingRequirement": "credit_card",
     "activationType": "register",
     "stackable": false,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-07-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-07-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": true,
       "openAt": null,
@@ -165,8 +237,17 @@
       "urlType": "register",
       "appPathHint": "中信 Home Bank App > 信用卡 > 優惠活動登錄"
     },
-    "region": ["台灣"],
-    "categories": ["餐飲", "日系餐飲", "服飾", "藥妝", "居家", "航空"],
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "餐飲",
+      "日系餐飲",
+      "服飾",
+      "藥妝",
+      "居家",
+      "航空"
+    ],
     "merchants": [
       "壽司郎",
       "藏壽司",
@@ -184,20 +265,31 @@
     "fixedReward": null,
     "rewardCap": 200,
     "rewardCurrency": "LINE POINTS",
-    "notes": ["含原卡 1% 回饋，限 JCB 卡綁定 LINE Pay 支付並完成登錄參加（每季每戶最高 200 點）"]
+    "notes": [
+      "含原卡 1% 回饋，限 JCB 卡綁定 LINE Pay 支付並完成登錄參加（每季每戶最高 200 點）"
+    ]
   },
   {
     "id": "fubon-j-jp-kr-th-2026q4",
     "sourceType": "card",
     "title": "富邦 J 卡日韓泰實體消費加碼 3%（含原 3% 合計最高 6%）",
     "bank": "台北富邦",
-    "applicableCardIds": ["fubon-j"],
-    "paymentMethods": ["實體卡", "Google Pay", "Samsung Pay"],
+    "applicableCardIds": [
+      "fubon-j"
+    ],
+    "paymentMethods": [
+      "實體卡",
+      "Google Pay",
+      "Samsung Pay"
+    ],
     "fundingRequirement": "credit_card",
     "activationType": "register",
     "stackable": true,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-10-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-10-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": true,
       "openAt": null,
@@ -208,28 +300,46 @@
       "urlType": "info",
       "appPathHint": "Fubon+ 行動銀行 App > 優惠 > 活動登錄"
     },
-    "region": ["日本", "韓國"],
-    "categories": ["一般消費", "海外實體"],
+    "region": [
+      "日本",
+      "韓國"
+    ],
+    "categories": [
+      "一般消費",
+      "海外實體"
+    ],
     "merchants": [],
     "minSpend": 1000,
     "rate": 3.0,
     "fixedReward": null,
     "rewardCap": 1000,
     "rewardCurrency": "LINE POINTS",
-    "notes": ["單筆實體消費需滿 NT$1,000（含）以上；加碼上限每季每戶 1,000 元"]
+    "notes": [
+      "單筆實體消費需滿 NT$1,000（含）以上；加碼上限每季每戶 1,000 元"
+    ],
+    "channel": "physical"
   },
   {
     "id": "fubon-j-jp-drugstore-2026",
     "sourceType": "card",
     "title": "富邦 J 卡日本指定藥妝／家電實體加碼（合計最高 8%）",
     "bank": "台北富邦",
-    "applicableCardIds": ["fubon-j"],
-    "paymentMethods": ["實體卡", "Google Pay", "Samsung Pay"],
+    "applicableCardIds": [
+      "fubon-j"
+    ],
+    "paymentMethods": [
+      "實體卡",
+      "Google Pay",
+      "Samsung Pay"
+    ],
     "fundingRequirement": "credit_card",
     "activationType": "register",
     "stackable": true,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-10-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-10-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": true,
       "openAt": null,
@@ -240,8 +350,14 @@
       "urlType": "info",
       "appPathHint": "Fubon+ 行動銀行 App > 優惠 > 活動登錄"
     },
-    "region": ["日本"],
-    "categories": ["藥妝", "電器", "海外實體"],
+    "region": [
+      "日本"
+    ],
+    "categories": [
+      "藥妝",
+      "電器",
+      "海外實體"
+    ],
     "merchants": [
       "唐吉訶德（日本）",
       "Bic Camera（日本）",
@@ -258,20 +374,30 @@
     "fixedReward": null,
     "rewardCap": 500,
     "rewardCurrency": "LINE POINTS",
-    "notes": ["於日本指定藥妝與大型電器通路再額外加碼（可與日韓泰 6% 疊加）"]
+    "notes": [
+      "於日本指定藥妝與大型電器通路再額外加碼（可與日韓泰 6% 疊加）"
+    ],
+    "channel": "physical"
   },
   {
     "id": "ubot-laidian-evenday-2026",
     "sourceType": "combo",
     "title": "聯邦賴點卡偶數日 LINE Pay 指定通路加碼 5%（合計 7%）",
     "bank": "聯邦銀行",
-    "applicableCardIds": ["ubot-laidian"],
-    "paymentMethods": ["LINE Pay"],
+    "applicableCardIds": [
+      "ubot-laidian"
+    ],
+    "paymentMethods": [
+      "LINE Pay"
+    ],
     "fundingRequirement": "credit_card",
     "activationType": "none",
     "stackable": true,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": false,
       "openAt": null,
@@ -282,8 +408,15 @@
       "urlType": "info",
       "appPathHint": null
     },
-    "region": ["台灣"],
-    "categories": ["餐飲", "咖啡", "藥妝", "生活百貨"],
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "餐飲",
+      "咖啡",
+      "藥妝",
+      "生活百貨"
+    ],
     "merchants": [
       "王品集團",
       "三商集團",
@@ -304,7 +437,10 @@
     "fixedReward": null,
     "rewardCap": 200,
     "rewardCurrency": "LINE POINTS",
-    "activeSchedule": { "evenDaysOnly": true, "label": "限每月偶數日" },
+    "activeSchedule": {
+      "evenDaysOnly": true,
+      "label": "限每月偶數日"
+    },
     "notes": [
       "限每月偶數日使用 LINE Pay 綁定賴點卡單筆滿 NT$100",
       "可與原卡 LINE Pay 2% 疊加（合計 7%）"
@@ -315,13 +451,22 @@
     "sourceType": "card",
     "title": "聯邦吉鶴卡日本指定熱門商店登錄加碼（最高再加 3%）",
     "bank": "聯邦銀行",
-    "applicableCardIds": ["ubot-jihe"],
-    "paymentMethods": ["實體卡", "Google Pay", "Samsung Pay"],
+    "applicableCardIds": [
+      "ubot-jihe"
+    ],
+    "paymentMethods": [
+      "實體卡",
+      "Google Pay",
+      "Samsung Pay"
+    ],
     "fundingRequirement": "credit_card",
     "activationType": "register",
     "stackable": true,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": true,
       "openAt": null,
@@ -333,8 +478,14 @@
       "urlType": "register",
       "appPathHint": "聯邦銀行 eCard 登錄專區"
     },
-    "region": ["日本"],
-    "categories": ["藥妝", "電器", "海外實體"],
+    "region": [
+      "日本"
+    ],
+    "categories": [
+      "藥妝",
+      "電器",
+      "海外實體"
+    ],
     "merchants": [
       "唐吉訶德（日本）",
       "Bic Camera（日本）",
@@ -351,20 +502,35 @@
     "fixedReward": null,
     "rewardCap": 600,
     "rewardCurrency": "現金回饋",
-    "notes": ["可與吉鶴卡日本日幣 2.5% 無上限疊加，依當期官網指定商店名單為準"]
+    "notes": [
+      "可與吉鶴卡日本日幣 2.5% 無上限疊加，依當期官網指定商店名單為準"
+    ],
+    "channel": "physical"
   },
   {
     "id": "ubot-m-travel-mission-2026",
     "sourceType": "card",
     "title": "聯邦 M 卡月任務：滿 5,000 且跨 3 旅遊場景贈 NT$250",
     "bank": "聯邦銀行",
-    "applicableCardIds": ["ubot-m"],
-    "paymentMethods": ["實體卡", "線上刷卡", "Google Pay", "Samsung Pay", "LINE Pay", "街口支付"],
+    "applicableCardIds": [
+      "ubot-m"
+    ],
+    "paymentMethods": [
+      "實體卡",
+      "線上刷卡",
+      "Google Pay",
+      "Samsung Pay",
+      "LINE Pay",
+      "街口支付"
+    ],
     "fundingRequirement": "credit_card",
     "activationType": "none",
     "stackable": true,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": false,
       "openAt": null,
@@ -375,28 +541,50 @@
       "urlType": "info",
       "appPathHint": null
     },
-    "region": ["台灣", "日本", "韓國", "海外"],
-    "categories": ["交通", "旅遊", "航空", "訂房", "旅行社"],
+    "region": [
+      "台灣",
+      "日本",
+      "韓國",
+      "海外"
+    ],
+    "categories": [
+      "交通",
+      "旅遊",
+      "航空",
+      "訂房",
+      "旅行社"
+    ],
     "merchants": [],
     "minSpend": 5000,
     "rate": null,
     "fixedReward": 250,
     "rewardCap": 250,
     "rewardCurrency": "現金回饋",
-    "notes": ["需於五大旅遊場景（航空/旅遊平台/訂房/交通/旅行社）當月累積滿 NT$5,000 且跨 3 個以上場景"]
+    "notes": [
+      "需於五大旅遊場景（航空/旅遊平台/訂房/交通/旅行社）當月累積滿 NT$5,000 且跨 3 個以上場景"
+    ]
   },
   {
     "id": "jcb-easycard-autotopup-10pct-2026",
     "sourceType": "card",
     "title": "JCB 晶緻／極緻悠遊聯名卡自動加值 10% 現金回饋",
     "bank": null,
-    "applicableCardIds": ["ctbc-linepay-jcb", "fubon-j", "ubot-jihe"],
-    "paymentMethods": ["悠遊卡自動加值"],
+    "applicableCardIds": [
+      "ctbc-linepay-jcb",
+      "fubon-j",
+      "ubot-jihe"
+    ],
+    "paymentMethods": [
+      "悠遊卡自動加值"
+    ],
     "fundingRequirement": "credit_card",
     "activationType": "register",
     "stackable": false,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": true,
       "openAt": "2026-12-11T09:00:00+08:00",
@@ -408,28 +596,43 @@
       "urlType": "register",
       "appPathHint": "JCB 官網 > 台灣優惠 > 悠遊自動加值 10% 登錄專區"
     },
-    "region": ["台灣"],
-    "categories": ["交通", "超商", "大眾運輸"],
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "交通",
+      "超商",
+      "大眾運輸"
+    ],
     "merchants": [],
     "minSpend": 500,
     "rate": 10.0,
     "fixedReward": null,
     "rewardCap": 50,
     "rewardCurrency": "現金回饋",
-    "notes": ["登錄成功當月自動加值 500 元享 50 元回饋；請先確認該卡是否具悠遊卡功能"]
+    "notes": [
+      "登錄成功當月自動加值 500 元享 50 元回饋；請先確認該卡是否具悠遊卡功能"
+    ]
   },
   {
     "id": "icashpay-uniopen-autotopup-10pct-2026",
     "sourceType": "combo",
     "title": "uniopen 聯名卡 icash2.0 自動加值 10% OPENPOINT",
     "bank": "中國信託",
-    "applicableCardIds": ["ctbc-uniopen"],
-    "paymentMethods": ["icash2.0 自動加值"],
+    "applicableCardIds": [
+      "ctbc-uniopen"
+    ],
+    "paymentMethods": [
+      "icash2.0 自動加值"
+    ],
     "fundingRequirement": "credit_card",
     "activationType": "register",
     "stackable": false,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": true,
       "openAt": "2026-12-01T00:00:00+08:00",
@@ -440,15 +643,26 @@
       "urlType": "info",
       "appPathHint": "愛金卡官網／icash Pay App > 活動訊息 > uniopen 自動加值登錄"
     },
-    "region": ["台灣"],
-    "categories": ["交通", "超商", "統一集團"],
-    "merchants": ["7-ELEVEN", "康是美"],
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "交通",
+      "超商",
+      "統一集團"
+    ],
+    "merchants": [
+      "7-ELEVEN",
+      "康是美"
+    ],
     "minSpend": 500,
     "rate": 10.0,
     "fixedReward": null,
     "rewardCap": 50,
     "rewardCurrency": "OPENPOINT",
-    "notes": ["每戶每月回饋上限 50 點 OPENPOINT"]
+    "notes": [
+      "每戶每月回饋上限 50 點 OPENPOINT"
+    ]
   },
   {
     "id": "icashpay-711-weekend-2026",
@@ -456,12 +670,17 @@
     "title": "icash Pay 統一集團／7-11 指定通路週末滿額加碼 5%",
     "bank": null,
     "applicableCardIds": [],
-    "paymentMethods": ["icash Pay"],
+    "paymentMethods": [
+      "icash Pay"
+    ],
     "fundingRequirement": "any",
     "activationType": "none",
     "stackable": true,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": false,
       "openAt": null,
@@ -472,16 +691,36 @@
       "urlType": "info",
       "appPathHint": "icash Pay App > 最新活動"
     },
-    "region": ["台灣"],
-    "categories": ["超商", "藥妝", "統一集團"],
-    "merchants": ["7-ELEVEN", "康是美", "星巴克", "聖德科斯"],
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "超商",
+      "藥妝",
+      "統一集團"
+    ],
+    "merchants": [
+      "7-ELEVEN",
+      "康是美",
+      "星巴克",
+      "聖德科斯"
+    ],
     "minSpend": 150,
     "rate": 5.0,
     "fixedReward": null,
     "rewardCap": 100,
     "rewardCurrency": "OPENPOINT",
-    "activeSchedule": { "weekdays": [5, 6, 0], "label": "限每週五、六、日" },
-    "notes": ["若綁定 uniopen 聯名卡消費，可與原卡回饋疊加（依當月活動公告門檻為準）"]
+    "activeSchedule": {
+      "weekdays": [
+        5,
+        6,
+        0
+      ],
+      "label": "限每週五、六、日"
+    },
+    "notes": [
+      "若綁定 uniopen 聯名卡消費，可與原卡回饋疊加（依當月活動公告門檻為準）"
+    ]
   },
   {
     "id": "easywallet-friday-member-2026",
@@ -489,12 +728,17 @@
     "title": "悠遊付週五會員日指定通路最高 5% 回饋",
     "bank": null,
     "applicableCardIds": [],
-    "paymentMethods": ["悠遊付"],
+    "paymentMethods": [
+      "悠遊付"
+    ],
     "fundingRequirement": "bank_account_only",
     "activationType": "none",
     "stackable": false,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": false,
       "openAt": null,
@@ -505,16 +749,33 @@
       "urlType": "info",
       "appPathHint": "悠遊付 EasyWallet App > 筆筆享回饋"
     },
-    "region": ["台灣"],
-    "categories": ["超商", "網購", "餐飲"],
-    "merchants": ["7-ELEVEN", "全家便利商店", "momo購物網"],
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "超商",
+      "網購",
+      "餐飲"
+    ],
+    "merchants": [
+      "7-ELEVEN",
+      "全家便利商店",
+      "momo購物網"
+    ],
     "minSpend": null,
     "rate": 5.0,
     "fixedReward": null,
     "rewardCap": 100,
     "rewardCurrency": "悠遊付回饋金",
-    "activeSchedule": { "weekdays": [5], "label": "限每週五" },
-    "notes": ["限使用悠遊付錢包或綁定銀行帳戶扣款，綁定信用卡不適用；不與信用卡回饋疊加"]
+    "activeSchedule": {
+      "weekdays": [
+        5
+      ],
+      "label": "限每週五"
+    },
+    "notes": [
+      "限使用悠遊付錢包或綁定銀行帳戶扣款，綁定信用卡不適用；不與信用卡回饋疊加"
+    ]
   },
   {
     "id": "easywallet-monthly-tier-2026",
@@ -522,12 +783,17 @@
     "title": "悠遊付「月級挑戰」筆筆最高 3% 現金回饋",
     "bank": null,
     "applicableCardIds": [],
-    "paymentMethods": ["悠遊付"],
+    "paymentMethods": [
+      "悠遊付"
+    ],
     "fundingRequirement": "bank_account_only",
     "activationType": "none",
     "stackable": false,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": false,
       "openAt": null,
@@ -538,15 +804,25 @@
       "urlType": "info",
       "appPathHint": "悠遊付 EasyWallet App > 我的 > 會員等級"
     },
-    "region": ["台灣"],
-    "categories": ["超商", "餐飲", "網購", "藥妝", "交通"],
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "超商",
+      "餐飲",
+      "網購",
+      "藥妝",
+      "交通"
+    ],
     "merchants": [],
     "minSpend": null,
     "rate": 3.0,
     "fixedReward": null,
     "rewardCap": 150,
     "rewardCurrency": "悠遊付回饋金",
-    "notes": ["限悠遊付錢包或銀行帳戶扣款；綁定信用卡扣款不計入"]
+    "notes": [
+      "限悠遊付錢包或銀行帳戶扣款；綁定信用卡扣款不計入"
+    ]
   },
   {
     "id": "jkopay-day5-member-2026",
@@ -554,12 +830,17 @@
     "title": "街口支付每月 5 號會員日指定時段滿額加碼",
     "bank": null,
     "applicableCardIds": [],
-    "paymentMethods": ["街口支付"],
+    "paymentMethods": [
+      "街口支付"
+    ],
     "fundingRequirement": "bank_account_only",
     "activationType": "register",
     "stackable": false,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": true,
       "openAt": "2026-12-01T00:00:00+08:00",
@@ -570,16 +851,34 @@
       "urlType": "info",
       "appPathHint": "街口支付 App > 首頁活動 Banner > 每月 5 號會員日"
     },
-    "region": ["台灣"],
-    "categories": ["超商", "餐飲", "網購"],
-    "merchants": ["7-ELEVEN", "全家便利商店", "蝦皮購物", "momo購物網"],
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "超商",
+      "餐飲",
+      "網購"
+    ],
+    "merchants": [
+      "7-ELEVEN",
+      "全家便利商店",
+      "蝦皮購物",
+      "momo購物網"
+    ],
     "minSpend": 500,
     "rate": 10.0,
     "fixedReward": null,
     "rewardCap": 150,
     "rewardCurrency": "街口幣",
-    "activeSchedule": { "monthDays": [5], "label": "限每月 5 號" },
-    "notes": ["多限街口帳戶或指定銀行帳戶扣款，依當月街口 App 公告為準"]
+    "activeSchedule": {
+      "monthDays": [
+        5
+      ],
+      "label": "限每月 5 號"
+    },
+    "notes": [
+      "多限街口帳戶或指定銀行帳戶扣款，依當月街口 App 公告為準"
+    ]
   },
   {
     "id": "piapp-pchome-familymart-2026",
@@ -587,12 +886,17 @@
     "title": "Pi 拍錢包指定電商／超商單筆滿額加碼 2% P 幣",
     "bank": null,
     "applicableCardIds": [],
-    "paymentMethods": ["Pi 拍錢包"],
+    "paymentMethods": [
+      "Pi 拍錢包"
+    ],
     "fundingRequirement": "any",
     "activationType": "none",
     "stackable": true,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": false,
       "openAt": null,
@@ -603,15 +907,25 @@
       "urlType": "info",
       "appPathHint": "Pi 拍錢包 App > 活動訊息"
     },
-    "region": ["台灣"],
-    "categories": ["網購", "超商"],
-    "merchants": ["PChome 24h", "全家便利商店"],
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "網購",
+      "超商"
+    ],
+    "merchants": [
+      "PChome 24h",
+      "全家便利商店"
+    ],
     "minSpend": 200,
     "rate": 2.0,
     "fixedReward": null,
     "rewardCap": 100,
     "rewardCurrency": "P 幣",
-    "notes": ["可與綁定中信 ALL ME 卡（3%）疊加，合計最高 5%"]
+    "notes": [
+      "可與綁定中信 ALL ME 卡（3%）疊加，合計最高 5%"
+    ]
   },
   {
     "id": "linepay-weekly-coupon-2026",
@@ -619,12 +933,17 @@
     "title": "LINE Pay 週週領券・指定餐飲／購物優惠券",
     "bank": null,
     "applicableCardIds": [],
-    "paymentMethods": ["LINE Pay"],
+    "paymentMethods": [
+      "LINE Pay"
+    ],
     "fundingRequirement": "any",
     "activationType": "coupon",
     "stackable": true,
     "newUserOnly": false,
-    "spendPeriod": { "start": "2026-01-01", "end": "2026-12-31" },
+    "spendPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
     "registration": {
       "required": true,
       "openAt": null,
@@ -635,14 +954,27 @@
       "urlType": "info",
       "appPathHint": "LINE App > 錢包 > LINE Pay > 優惠券"
     },
-    "region": ["台灣"],
-    "categories": ["餐飲", "咖啡", "藥妝"],
-    "merchants": ["星巴克", "麥當勞", "屈臣氏", "寶雅"],
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "餐飲",
+      "咖啡",
+      "藥妝"
+    ],
+    "merchants": [
+      "星巴克",
+      "麥當勞",
+      "屈臣氏",
+      "寶雅"
+    ],
     "minSpend": 200,
     "rate": 5.0,
     "fixedReward": null,
     "rewardCap": 50,
     "rewardCurrency": "LINE POINTS / 折價券",
-    "notes": ["領券後結帳時可自動折抵或疊加原卡回饋（實際折抵面額依當週 App 券面為準）"]
+    "notes": [
+      "領券後結帳時可自動折抵或疊加原卡回饋（實際折抵面額依當週 App 券面為準）"
+    ]
   }
 ]

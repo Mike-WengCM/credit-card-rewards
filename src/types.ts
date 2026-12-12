@@ -12,6 +12,8 @@ export type PaymentMethod =
   | 'icash2.0 自動加值'
   | '悠遊卡自動加值';
 
+export type ChannelType = 'any' | 'physical' | 'online';
+
 export interface ActiveSchedule {
   evenDaysOnly?: boolean;
   weekdays?: number[]; // 0=Sun .. 6=Sat
@@ -25,6 +27,7 @@ export interface CardRule {
   categories: string[];
   merchants: string[];
   excludedMerchants?: string[];
+  channel?: ChannelType;
   paymentMethods: PaymentMethod[];
   rate: number;
   capRate?: number | null;
@@ -57,6 +60,7 @@ export interface Merchant {
   aliases: string[];
   categories: string[];
   defaultRegion: string;
+  channel?: ChannelType;
   supportedPayments?: PaymentMethod[];
   notes?: string[];
   parentGroup?: string;
@@ -98,6 +102,7 @@ export interface Campaign {
   region: string[];
   categories: string[];
   merchants: string[];
+  channel?: ChannelType;
   minSpend: number | null;
   rate: number | null;
   capRate?: number | null;

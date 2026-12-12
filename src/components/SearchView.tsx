@@ -15,6 +15,7 @@ import {
   BrandGroup,
   Campaign,
   CampaignUserStatus,
+  ChannelType,
   CreditCard,
   Merchant,
   MerchantHabit,
@@ -43,6 +44,11 @@ interface SearchViewProps {
 }
 
 const REGIONS = ['台灣', '日本', '韓國', '海外'];
+const CHANNELS: { value: ChannelType; label: string }[] = [
+  { value: 'any', label: '不限' },
+  { value: 'physical', label: '實體' },
+  { value: 'online', label: '線上' },
+];
 const QUICK_CATEGORIES = [
   '一般消費',
   '超商',
@@ -65,6 +71,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
   const [selectedMerchant, setSelectedMerchant] = useState<Merchant | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('一般消費');
   const [region, setRegion] = useState<string>('台灣');
+  const [channel, setChannel] = useState<ChannelType>('any');
   const [amountText, setAmountText] = useState<string>('');
   const [includeUnregistered, setIncludeUnregistered] = useState<boolean>(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -114,6 +121,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
       merchant: selectedMerchant,
       categories,
       region,
+      channel,
       amount: parsedAmount,
       includeUnregistered,
       rewardPreference,
@@ -125,6 +133,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
     selectedMerchant,
     selectedCategory,
     region,
+    channel,
     parsedAmount,
     includeUnregistered,
     rewardPreference,
@@ -138,6 +147,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
       merchant: selectedMerchant,
       categories,
       region,
+      channel,
       amount: parsedAmount,
       includeUnregistered,
       rewardPreference,
@@ -149,6 +159,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
     selectedMerchant,
     selectedCategory,
     region,
+    channel,
     parsedAmount,
     includeUnregistered,
     rewardPreference,
@@ -158,6 +169,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
     setSelectedMerchant(m);
     setQuery(m.name);
     setRegion(m.defaultRegion);
+    setChannel(m.channel ?? 'any');
     setMerchantHabits(recordMerchantHit(m.name));
   };
 
@@ -169,6 +181,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
   const handleClearMerchant = () => {
     setSelectedMerchant(null);
     setQuery('');
+    setChannel('any');
   };
 
   const creditCardRecommendations = useMemo(
@@ -365,6 +378,28 @@ export const SearchView: React.FC<SearchViewProps> = ({
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-10 pr-3 text-sm text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-sky-500"
               />
             </div>
+          </div>
+        </div>
+
+        <div className="mt-2.5 flex items-center gap-2">
+          <span className="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">
+            消費通路
+          </span>
+          <div className="flex flex-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+            {CHANNELS.map((c) => (
+              <button
+                key={c.value}
+                type="button"
+                onClick={() => setChannel(c.value)}
+                className={`flex-1 rounded-lg py-1 text-xs font-medium transition ${
+                  channel === c.value
+                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                }`}
+              >
+                {c.label}
+              </button>
+            ))}
           </div>
         </div>
 

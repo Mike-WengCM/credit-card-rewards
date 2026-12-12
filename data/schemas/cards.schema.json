@@ -56,6 +56,7 @@
             "categories": { "type": "array", "items": { "type": "string" } },
             "merchants": { "type": "array", "items": { "type": "string" } },
             "excludedMerchants": { "type": "array", "items": { "type": "string" } },
+            "channel": { "type": "string", "enum": ["any", "physical", "online"] },
             "paymentMethods": {
               "type": "array",
               "items": {

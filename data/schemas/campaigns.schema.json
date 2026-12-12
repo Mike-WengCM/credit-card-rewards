@@ -86,6 +86,7 @@
       "region": { "type": "array", "items": { "type": "string" } },
       "categories": { "type": "array", "items": { "type": "string" } },
       "merchants": { "type": "array", "items": { "type": "string" } },
+      "channel": { "type": "string", "enum": ["any", "physical", "online"] },
       "minSpend": { "type": ["number", "null"], "minimum": 0 },
       "rate": { "type": ["number", "null"], "minimum": 0 },
       "capRate": { "type": ["number", "null"], "minimum": 0 },
