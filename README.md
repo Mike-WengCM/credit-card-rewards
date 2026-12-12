@@ -1,20 +1,20 @@
 # 個人信用卡回饋查詢 PWA（Credit Card Rewards）
 
-專為個人使用（Android 手機為主）、支援離線查詢的信用卡與行動支付回饋查詢 PWA，目標在結帳前 **3 秒內**找出回饋最高的刷卡／行動支付組合，並整合銀行活動登錄、Google 日曆提醒與半年更新管線。
+專為個人使用（Android 手機為主）、支援離線查詢的信用卡與行動支付回饋查詢 PWA，目標在結帳前 **3 秒內**找出回饋最高的刷卡／行動支付組合，並整合銀行活動登錄、Google 日曆與 `.ics` 提醒及半年更新管線。
 
 - **線上版（GitHub Pages）**：https://mike-wengcm.github.io/credit-card-rewards/
 
 ---
 
-## 目前開發進度（Phase 1 ～ Phase 4 完成 + 引擎與資料持續優化）
+## 目前開發進度（Phase 1 ～ Phase 4 完成 + 引擎、介面與自動化持續優化）
 
 | 階段 | 內容 | 狀態 |
 | --- | --- | --- |
-| **Phase 1：資料結構與驗證** | `cards.json`、`merchants.json`、`campaigns.json`、`brandGroups.json`、JSON Schema 與 `validate_data.py`（支援 `--check-links` 連結檢查，排除新戶限定、補齊排除條款與上限條件） | ✅ 完成 |
-| **Phase 2：前端查詢引擎與介面** | React + TypeScript + Tailwind CSS（深色／淺色模式、精準店家與集團子品牌匹配、常用標籤、信用卡／錢包分離顯示、活動中心與備份匯出匯入） | ✅ 完成 |
-| **Phase 3：PWA 與 GitHub Pages** | `vite-plugin-pwa` 離線快取與新版更新提示、Android PWA 圖示與 Manifest、`deploy.yml` 自動執行 Vitest 測試與部署至 GitHub Pages | ✅ 完成 |
-| **Phase 4：半年半自動更新管線** | `update_cards.py`（Gemini AI 官網比對 + 語意／白名單／排除清單 diff 檢查）與 `update-cards.yml`（每年 1/2、7/2 排程自動發 PR） | ✅ 完成 |
-| **近期精準化與體驗優化** | 集團子品牌搜尋、白名單與 `excludedMerchants` 排除清單、`capRate` 精準封頂換算、`activeSchedule` 依台灣時間自動判斷、月累積／單筆低消同率排序、Vitest 回歸測試 | ✅ 完成 |
+| **Phase 1：資料結構與驗證** | `cards.json`、`merchants.json`、`campaigns.json`、`brandGroups.json`、四份 JSON Schema 與 `validate_data.py`（強制 Schema 檢查、支援 `--check-links` 並發連結檢查） | ✅ 完成 |
+| **Phase 2：前端查詢引擎與介面** | React + TypeScript + Tailwind CSS（零閃爍深色／淺色模式、店家／集團／正規化匹配、鍵盤下拉導覽、分頁狀態保留、Toast 通知、活動中心與完整備份匯出匯入） | ✅ 完成 |
+| **Phase 3：PWA 與 GitHub Pages** | `vite-plugin-pwa`（`prompt` 模式離線快取與新版更新提示）、Android PWA 圖示與 Manifest、`deploy.yml` 自動執行資料驗證、Vitest 測試與部署 | ✅ 完成 |
+| **Phase 4：半年半自動更新管線** | `update_cards.py`（預設 TLS 驗證、並發抓取與重試、依銀行分批 Gemini AI 比對 + 不可變欄位保護）與 `update-cards.yml`（每年 1/2、7/2 排程自動發 PR） | ✅ 完成 |
+| **近期精準化與架構優化** | 統一 `Asia/Taipei` 日期工具、大額上限最佳規則切換、非疊加活動擇優不重複累加、元件模組化拆分、`.ics` 行事曆匯出、外部連結安全防護與 Vitest 工具／引擎測試 | ✅ 完成 |
 
 ---
 
@@ -23,29 +23,39 @@
 ```text
 .
 ├── .github/workflows/
-│   ├── deploy.yml                   # GitHub Pages 自動測試（Vitest）、建置與部署流程（Node 22）
+│   ├── deploy.yml                   # GitHub Pages 自動資料驗證、Vitest 測試、建置與部署流程（Node 22）
 │   └── update-cards.yml             # 半年排程／手動觸發信用卡資料更新 PR 流程
 ├── ARCHITECTURE.md                  # 系統架構、查詢引擎與更新管線設計文件
 ├── data/
 │   ├── cards.json                   # 11 張信用卡常駐回饋規則
-│   ├── merchants.json               # 36 家常用店家別名、分類與支付限制
+│   ├── merchants.json               # 37 家常用店家別名、分類與支付限制
 │   ├── brandGroups.json             # 4 個餐飲集團子品牌對應（王品／三商／輕井澤／欣葉集團）
 │   ├── campaigns.json               # 17 項銀行登錄與行動支付活動（非新戶）
 │   └── schemas/                     # JSON Schema 定義檔（供前端與 AI 更新驗證）
 │       ├── cards.schema.json
 │       ├── merchants.schema.json
-│       └── campaigns.schema.json
+│       ├── campaigns.schema.json
+│       └── brandGroups.schema.json
 ├── public/                          # PWA 圖示（icon.svg、pwa-192x192.png、pwa-512x512.png）
 ├── scripts/
 │   ├── requirements.txt             # Python 更新與驗證腳本相依套件
-│   ├── update_cards.py              # 官網抓取、到期檢查與 Gemini AI 比對更新腳本
-│   └── validate_data.py             # 資料格式、關聯一致性與連結檢查腳本（--check-links）
+│   ├── update_cards.py              # 官網並發抓取、到期檢查與分銀行 Gemini AI 比對更新腳本
+│   └── validate_data.py             # 資料格式、Schema、關聯一致性與連結檢查腳本（--check-links）
 └── src/
     ├── engine/
-    │   ├── searchEngine.ts          # 店家／集團匹配、白名單／排除清單、活動疊加與推薦排序引擎
-    │   └── searchEngine.test.ts     # Vitest 引擎回歸測試（白名單、排除、封頂、時程、排序）
-    ├── components/                  # SearchView、CampaignHubView、CardsView
-    └── utils/                       # localStorage 儲存、備份匯出匯入、Google 日曆連結
+    │   ├── searchEngine.ts          # 店家／集團匹配、白名單／排除清單、上限切換、活動疊加與排序引擎
+    │   └── searchEngine.test.ts     # Vitest 引擎回歸測試（白名單、排除、封頂、時程、非疊加、排序）
+    ├── components/
+    │   ├── SearchView.tsx           # 3 秒查詢主頁（鍵盤自動完成、常用店家、分類／地區／通路篩選）
+    │   ├── search/                  # TopPickCard、RunnerUpCard
+    │   ├── CampaignHubView.tsx      # 活動登錄中心（動態銀行篩選、需登錄／已過期過濾、備份匯出匯入）
+    │   ├── campaigns/               # CampaignCard、QuickAddCampaignModal
+    │   └── CardsView.tsx            # 卡片總覽與規則白名單展開檢視
+    └── utils/
+        ├── date.ts                  # 統一 Asia/Taipei 日期計算
+        ├── ics.ts                   # Google 日曆連結與 RFC 5545 .ics 檔案匯出（含 15 分鐘提醒）
+        ├── storage.ts               # localStorage 安全讀寫、網址協定驗證與完整備份匯出匯入
+        └── utils.test.ts            # Vitest 日期、行事曆與備份儲存測試
 ```
 
 ---
@@ -58,14 +68,14 @@
   - **聯邦銀行**：賴點卡、吉鶴卡、M 卡、LINE Bank 聯名卡、綠卡
 - **行動支付（7 種，Android 為主）**：LINE Pay、Pi 拍錢包、街口支付、icash Pay、悠遊付、Google Pay、Samsung Pay（含實體卡、線上刷卡與自動加值）。
 - **查詢引擎與顯示功能**：
-  - **精準白名單與排除清單**：依店家別名、集團子品牌（王品／三商／輕井澤／欣葉集團，共 41 個品牌）與 `excludedMerchants` 過濾（例如排除台灣高鐵、屈臣氏不誤套用），僅查分類時亦會顯示指定白名單提示與可展開名單。
-  - **時間／星期自動判斷**：支援 `activeSchedule`（偶數日、指定星期、每月指定日），依台灣時間（`Asia/Taipei`）自動判斷當日是否適用活動。
-  - **精準封頂與排序邏輯**：支援 `capRate` 區分無上限基本回饋與加碼上限，並計算對應封頂消費金額；同回饋率時依「無月累積低消（`monthlyMinSpend`）＞無單筆低消（`minSpend`）＞偏好幣別」排序。
-  - **乾淨分離版面**：**信用卡回饋**與**純錢包／銀行帳戶扣款優惠**分離顯示；一般 1% 保底卡自動收合避免洗版；支援**常用店家紀錄**與**深色／淺色模式**。
+  - **精準白名單與排除清單**：支援店家別名、空白／連字號正規化（如 `7 11` 命中 `7-ELEVEN`）、集團子品牌與集團名稱搜尋（王品／三商／輕井澤／欣葉集團）與 `excludedMerchants` 過濾；僅查分類時亦會顯示指定白名單提示與可展開名單。
+  - **時間／星期自動判斷**：支援 `activeSchedule`（偶數日、指定星期、每月指定日），統一依台灣時間（`Asia/Taipei`）自動判斷當日是否適用活動，並提供特定日預覽。
+  - **精準封頂、上限切換與排序邏輯**：支援 `capRate` 區分無上限基本回饋與加碼上限；輸入金額時依實際試算回饋自動切換最佳規則，多個不可疊加活動 (`stackable: false`) 僅取單一最優；同回饋率時依「無月累積低消（`monthlyMinSpend`）＞無單筆低消（`minSpend`）＞偏好幣別」排序。
+  - **流暢無障礙介面**：**信用卡回饋**與**純錢包／銀行帳戶扣款優惠**分離顯示；支援鍵盤上下選單與外部點擊關閉、切換分頁保留查詢條件、一般 1% 保底卡自動收合、**常用店家紀錄**與零閃爍**深色／淺色模式**。
 - **卡片總覽與活動登錄**：
   - **卡片總覽**：顯示各卡各通路回饋、可展開之指定店家白名單、月回饋上限與對應刷卡金額上限。
-  - **活動登錄中心**：依「待登錄／已登錄／略過」分類與銀行／行動支付篩選，底部待登錄徽章自動過濾已過期活動；提供已驗證之官方活動頁與登錄頁連結、一鍵加入 **Google 日曆**提醒、10 秒快閃新增與 **JSON 備份匯出／匯入**。
-- **PWA 自動更新提示**：偵測到新版本部署時於畫面顯示「發現新版本」橫幅，支援一鍵套用更新並顯示建置日期。
+  - **活動登錄中心**：支援動態銀行篩選、「僅顯示需登錄／領券活動」與「顯示已過期」切換；提供官方活動頁與登錄頁連結、一鍵加入 **Google 日曆**與 **`.ics` 提醒檔下載**、10 秒快閃新增（含刪除二次確認）與 **JSON 完整備份匯出／匯入**（含活動狀態、自建活動、常用店家與偏好幣別）。
+- **PWA 更新提示**：採用 `registerType: 'prompt'`，偵測到新版本部署時於畫面顯示「發現新版本」橫幅，支援一鍵套用更新並顯示建置日期。
 
 ---
 
@@ -75,7 +85,7 @@
 
 1. 開啟線上網址：https://mike-wengcm.github.io/credit-card-rewards/
 2. 在 Android Chrome 點選選單「**加到主畫面**」或「**安裝應用程式**」，即可作為離線 PWA 使用。
-3. 每次推送新資料或程式碼到 `main` 分支，GitHub Actions 會自動執行測試、建置並更新線上版。
+3. 每次推送新資料或程式碼到 `main` 分支，GitHub Actions 會自動執行資料驗證、Vitest 測試、建置並更新線上版。
 
 ### 2. 地端資料驗證與 AI 比對更新（Python）
 
@@ -112,12 +122,12 @@ git push
 
 ```bash
 npm install
-npm test         # 執行 Vitest 查詢引擎回歸測試
+npm test         # 執行 Vitest 查詢引擎與工具模組測試
 npm run dev      # 啟動本機開發伺服器
 npm run build    # TypeScript 型別檢查與建置正式版 PWA
 ```
 
-> 若本機未安裝 Node.js，可僅編輯 `data/*.json` 並用 Python 驗證後 `git push`，交由 GitHub Actions 自動執行 `npm test`、建置與部署。
+> 若本機未安裝 Node.js，可僅編輯 `data/*.json` 並用 Python 驗證後 `git push`，交由 GitHub Actions 自動執行資料驗證、`npm test`、建置與部署。
 
 ### 4. GitHub Actions 自動排程（Phase 4）
 

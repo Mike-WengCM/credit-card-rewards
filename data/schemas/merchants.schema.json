@@ -11,6 +11,7 @@
       "categories": { "type": "array", "items": { "type": "string" } },
       "defaultRegion": { "type": "string" },
       "channel": { "type": "string", "enum": ["any", "physical", "online"] },
+      "parentGroup": { "type": "string" },
       "supportedPayments": {
         "type": "array",
         "items": {

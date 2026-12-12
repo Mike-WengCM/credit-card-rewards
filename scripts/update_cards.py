@@ -8,13 +8,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import datetime as dt
 import json
 import os
 import re
-import ssl
 import sys
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,22 +21,43 @@ CARDS_PATH = ROOT / "data" / "cards.json"
 SCHEMA_PATH = ROOT / "data" / "schemas" / "cards.schema.json"
 REPORT_PATH = ROOT / "UPDATE_REPORT.md"
 
-
-def fetch_page_text(url: str, max_chars: int = 12000) -> tuple[int, str]:
-    """Fetch URL and extract readable text."""
-    ctx = ssl._create_unverified_context()
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": (
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
-            )
-        },
+DEFAULT_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
     )
-    with urllib.request.urlopen(req, timeout=20, context=ctx) as resp:
-        status = getattr(resp, "status", 200)
-        raw = resp.read().decode("utf-8", errors="replace")
+}
+IMMUTABLE_CARD_FIELDS = ("id", "bank", "name", "tier", "network", "sourceUrl")
+
+
+def _build_session(retries: int = 2):
+    import requests  # type: ignore
+    from requests.adapters import HTTPAdapter  # type: ignore
+    from urllib3.util.retry import Retry  # type: ignore
+
+    session = requests.Session()
+    retry = Retry(
+        total=retries,
+        backoff_factor=0.8,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=("GET",),
+    )
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
+    session.headers.update(DEFAULT_HEADERS)
+    return session
+
+
+def fetch_page_text(
+    url: str, max_chars: int = 30000, verify_ssl: bool = True
+) -> tuple[int, str]:
+    """Fetch URL and extract readable text using verified TLS and retries."""
+    session = _build_session()
+    resp = session.get(url, timeout=25, verify=verify_ssl)
+    resp.encoding = resp.apparent_encoding or "utf-8"
+    status = resp.status_code
+    raw = resp.text
 
     try:
         from bs4 import BeautifulSoup  # type: ignore
@@ -51,7 +71,9 @@ def fetch_page_text(url: str, max_chars: int = 12000) -> tuple[int, str]:
 
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     cleaned = "\n".join(lines)
-    return status, cleaned[:max_chars]
+    if len(cleaned) > max_chars:
+        cleaned = cleaned[:max_chars].rsplit("\n", 1)[0]
+    return status, cleaned
 
 
 def canonicalize(obj):
@@ -74,18 +96,38 @@ def check_expiring_cards(cards: list[dict], today: dt.date) -> list[str]:
         try:
             exp = dt.date.fromisoformat(card["validUntil"])
         except ValueError:
-            warnings.append(f"- `{card['id']}` ({card['name']}): `validUntil` 格式異常 (`{card['validUntil']}`)")
+            warnings.append(
+                f"- `{card['id']}` ({card['name']}): `validUntil` 格式異常 (`{card['validUntil']}`)"
+            )
             continue
         days_left = (exp - today).days
         if days_left < 0:
-            warnings.append(f"- ⚠️ `{card['id']}` ({card['bank']} {card['name']}): 已於 `{card['validUntil']}` 到期")
+            warnings.append(
+                f"- ⚠️ `{card['id']}` ({card['bank']} {card['name']}): 已於 `{card['validUntil']}` 到期"
+            )
         elif days_left <= 30:
-            warnings.append(f"- ⏳ `{card['id']}` ({card['bank']} {card['name']}): 將於 `{card['validUntil']}` 到期（剩 {days_left} 天）")
+            warnings.append(
+                f"- ⏳ `{card['id']}` ({card['bank']} {card['name']}): 將於 `{card['validUntil']}` 到期（剩 {days_left} 天）"
+            )
     return warnings
 
 
-def call_gemini_compare(cards: list[dict], page_texts: dict[str, str], schema: dict) -> dict:
-    """Use Gemini API to compare existing cards.json against fetched official pages."""
+def _strip_code_fence(text: str) -> str:
+    stripped = text.strip()
+    if stripped.startswith("```"):
+        stripped = re.sub(r"^```(?:json)?\s*", "", stripped)
+        stripped = re.sub(r"\s*```$", "", stripped)
+    return stripped
+
+
+def call_gemini_compare_batch(
+    bank: str,
+    bank_cards: list[dict],
+    page_texts: dict[str, str],
+    schema: dict,
+    today_str: str,
+) -> tuple[str, list[dict]]:
+    """Compare one bank's cards against their fetched official pages via Gemini API."""
     from google import genai  # type: ignore
     from google.genai import types  # type: ignore
 
@@ -94,29 +136,33 @@ def call_gemini_compare(cards: list[dict], page_texts: dict[str, str], schema: d
         raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
 
     client = genai.Client(api_key=api_key)
-    today_str = dt.date.today().isoformat()
+    bank_pages = {
+        c["sourceUrl"]: page_texts.get(c["sourceUrl"], "")
+        for c in bank_cards
+    }
 
     prompt = f"""你是台灣信用卡權益查核助理。今天日期為 {today_str}。
-請比對「現有 cards.json」與「最新抓取的銀行官網文字」，檢查各張卡片的回饋率、每月上限、低消門檻、排除項目、白名單店家與效期（validUntil）是否有異動。
+目前負責查核銀行：【{bank}】（共 {len(bank_cards)} 張卡）。
+請比對「現有卡片 JSON」與「最新抓取的銀行官網文字」，檢查各張卡片的回饋率、每月上限、低消門檻、排除項目、白名單店家與效期（validUntil）是否有異動。
 
 重要規則：
 1. **嚴格排除任何「新戶」專屬優惠或首刷禮**，只保留既有卡友適用的常駐權益。
 2. **嚴格排除 Apple Pay / iOS 限定規則**（使用者為 Android 手機，僅支援實體卡、線上刷卡、LINE Pay、Pi 拍錢包、街口支付、icash Pay、悠遊付、Google Pay、Samsung Pay）。
-3. **特別核對白名單店家（`merchants` 與 `excludedMerchants`）的增減**：例如聯邦幸福 M 卡五大場景、聯邦 LINE Bank 卡網購／影音／遊戲、聯邦綠卡綠色通路、中信 uniopen 統一集團通路、中信 ALL ME 卡指定通路，若官網新增或移出店家（如高鐵是否列入交通白名單），請同步更新 `merchants` 並在 changelog 明確列出增減項目；同時勿將「有指定白名單的網購／通路」與「不限店家的海外／行動支付」混寫在同一條規則中。
-4. 保留原本每張卡的 `id`、`bank`、`name`、`tier`、`network`、`sourceUrl`，不可刪除卡片。
+3. **特別核對白名單店家（`merchants` 與 `excludedMerchants`）的增減**：若官網新增或移出店家，請同步更新 `merchants` 並在 changelog 明確列出增減項目；勿將「有指定白名單的網購／通路」與「不限店家的海外／行動支付」混寫在同一條規則中。
+4. 保留原本每張卡的 `id`、`bank`、`name`、`tier`、`network`、`sourceUrl`，不可新增或刪除卡片。
 5. 若某張卡官網為 SPA 動態載入或未能抓到完整條款，請保持該卡現有規則不變，並在 changelog 標註「需人工複查」。
 6. 輸出的 `cards` 陣列必須完全符合以下 JSON Schema：
 {json.dumps(schema, ensure_ascii=False)}
 
 請回傳一個 JSON 物件，包含兩個欄位：
-- `changelog`: 字串，Markdown 格式的變更摘要（列出哪些卡片有調整、哪些未變動、哪些需人工複查）。
-- `cards`: 完整的 11 張卡片 JSON 陣列。
+- `changelog`: 字串，Markdown 格式的變更摘要（條列該銀行各卡是否有調整或需人工複查）。
+- `cards`: 完整的 {len(bank_cards)} 張卡片 JSON 陣列（順序需與輸入一致）。
 
-現有 cards.json：
-{json.dumps(cards, ensure_ascii=False, indent=2)}
+現有卡片 JSON：
+{json.dumps(bank_cards, ensure_ascii=False, indent=2)}
 
 最新官網文字內容（依 sourceUrl 分組）：
-{json.dumps(page_texts, ensure_ascii=False)}
+{json.dumps(bank_pages, ensure_ascii=False)}
 """
 
     response = client.models.generate_content(
@@ -127,11 +173,25 @@ def call_gemini_compare(cards: list[dict], page_texts: dict[str, str], schema: d
             temperature=0.1,
         ),
     )
-    raw_text = (response.text or "").strip()
-    if raw_text.startswith("```"):
-        raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text)
-        raw_text = re.sub(r"\s*```$", "", raw_text)
-    return json.loads(raw_text)
+    parsed = json.loads(_strip_code_fence(response.text or ""))
+    updated = parsed.get("cards")
+    changelog = parsed.get("changelog", f"### {bank}\n- 無變更摘要")
+
+    if not isinstance(updated, list) or len(updated) != len(bank_cards):
+        raise RuntimeError(f"Gemini returned invalid cards list for {bank}.")
+
+    orig_by_id = {c["id"]: c for c in bank_cards}
+    merged: list[dict] = []
+    for item in updated:
+        cid = item.get("id")
+        if cid not in orig_by_id:
+            raise RuntimeError(f"Gemini returned unexpected card id '{cid}' for {bank}.")
+        orig = orig_by_id[cid]
+        for field in IMMUTABLE_CARD_FIELDS:
+            item[field] = orig[field]
+        merged.append(item)
+
+    return changelog, merged
 
 
 def main() -> int:
@@ -140,6 +200,11 @@ def main() -> int:
         "--dry-run",
         action="store_true",
         help="Fetch URLs and check expiration without calling Gemini API",
+    )
+    parser.add_argument(
+        "--insecure",
+        action="store_true",
+        help="Skip TLS certificate verification when fetching official pages",
     )
     args = parser.parse_args()
 
@@ -152,14 +217,17 @@ def main() -> int:
     page_texts: dict[str, str] = {}
     fetch_logs: list[str] = []
 
-    for url in unique_urls:
+    def _fetch(url: str):
         try:
-            status, text = fetch_page_text(url)
-            page_texts[url] = text
-            fetch_logs.append(f"- ✅ `{status}` {url}（擷取 {len(text)} 字）")
+            status, text = fetch_page_text(url, verify_ssl=not args.insecure)
+            return url, text, f"- ✅ `{status}` {url}（擷取 {len(text)} 字）"
         except Exception as exc:
-            page_texts[url] = f"[FETCH_ERROR: {exc}]"
-            fetch_logs.append(f"- ❌ {url}（失敗：{exc}）")
+            return url, f"[FETCH_ERROR: {exc}]", f"- ❌ {url}（失敗：{exc}）"
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        for url, text, log_line in pool.map(_fetch, unique_urls):
+            page_texts[url] = text
+            fetch_logs.append(log_line)
 
     if args.dry_run:
         report_lines = [
@@ -171,24 +239,34 @@ def main() -> int:
             "## 官網來源抓取狀態",
             *fetch_logs,
         ]
-        report = "\n".join(report_lines)
-        print(report)
+        print("\n".join(report_lines))
         return 0
 
-    result = call_gemini_compare(cards, page_texts, schema)
-    new_cards = result.get("cards")
-    changelog = result.get("changelog", "無變更摘要")
+    banks_in_order: list[str] = []
+    cards_by_bank: dict[str, list[dict]] = {}
+    for card in cards:
+        bank = card["bank"]
+        if bank not in cards_by_bank:
+            banks_in_order.append(bank)
+            cards_by_bank[bank] = []
+        cards_by_bank[bank].append(card)
 
-    if not isinstance(new_cards, list) or len(new_cards) != len(cards):
-        print("Error: Gemini returned invalid cards list.", file=sys.stderr)
-        return 1
+    changelogs: list[str] = []
+    updated_by_id: dict[str, dict] = {}
 
-    try:
-        import jsonschema  # type: ignore
+    for bank in banks_in_order:
+        bank_changelog, bank_updated = call_gemini_compare_batch(
+            bank, cards_by_bank[bank], page_texts, schema, today.isoformat()
+        )
+        changelogs.append(bank_changelog)
+        for item in bank_updated:
+            updated_by_id[item["id"]] = item
 
-        jsonschema.Draft7Validator(schema).validate(new_cards)
-    except ImportError:
-        pass
+    new_cards = [updated_by_id[c["id"]] for c in cards]
+
+    import jsonschema  # type: ignore
+
+    jsonschema.Draft7Validator(schema).validate(new_cards)
 
     has_changes = canonicalize(new_cards) != canonicalize(cards)
 
@@ -200,7 +278,7 @@ def main() -> int:
             *(exp_warnings if exp_warnings else ["- 目前無 30 天內到期卡片。"]),
             "",
             "## AI 比對變更摘要",
-            changelog,
+            "\n\n".join(changelogs),
             "",
             "## 官網來源抓取狀態",
             *fetch_logs,

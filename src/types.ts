@@ -128,4 +128,6 @@ export interface UserBackupData {
   exportedAt: string;
   campaignStates: Record<string, CampaignUserStatus>;
   customCampaigns: Campaign[];
+  merchantHabits?: Record<string, MerchantHabit>;
+  rewardPreference?: RewardPreference;
 }

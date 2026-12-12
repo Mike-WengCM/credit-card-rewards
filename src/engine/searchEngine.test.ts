@@ -14,6 +14,7 @@ import {
   matchMerchants,
   recommendOptions,
   recommendSchedulePreviewOptions,
+  recommendWithSchedulePreview,
 } from './searchEngine';
 
 const cards = cardsData as CreditCard[];
@@ -319,5 +320,159 @@ describe('searchEngine regression suite', () => {
       today: '2026-12-12',
     });
     expect(donkiRes.find((r) => r.card?.id === 'ctbc-uniopen')?.effectiveRate).toBe(11);
+  });
+
+  it('does not mutate input merchants in buildSearchableMerchants', () => {
+    const rawMerchants: Merchant[] = [
+      {
+        name: '石二鍋',
+        aliases: [],
+        categories: ['餐飲'],
+        defaultRegion: '台灣',
+      },
+    ];
+    const snapshot = JSON.stringify(rawMerchants);
+    const built = buildSearchableMerchants(rawMerchants, cards, campaigns, brandGroups);
+    expect(JSON.stringify(rawMerchants)).toBe(snapshot);
+    expect(built.find((m) => m.name === '石二鍋')?.parentGroup).toBe('王品集團');
+  });
+
+  it('normalizes whitespace/hyphens and matches parentGroup in matchMerchants', () => {
+    const spaced = matchMerchants('7 11', allMerchants);
+    expect(spaced[0]?.name).toBe('7-ELEVEN');
+
+    const groupMatches = matchMerchants('王品', allMerchants);
+    expect(groupMatches.some((m) => m.name === '石二鍋')).toBe(true);
+  });
+
+  it('picks higher effective-rate rule when amount exceeds low cap on same scopeScore', () => {
+    const cappedVsUnlimited: CreditCard[] = [
+      {
+        ...cards[0],
+        id: 'cap-vs-unlimited',
+        name: '上限切換測試卡',
+        rules: [
+          {
+            name: '高率低上限',
+            region: ['台灣'],
+            categories: ['一般消費'],
+            merchants: [],
+            paymentMethods: ['實體卡'],
+            rate: 5,
+            monthlyCap: 50,
+            requiresRegistration: false,
+            notes: [],
+          },
+          {
+            name: '低率無上限',
+            region: ['台灣'],
+            categories: ['一般消費'],
+            merchants: [],
+            paymentMethods: ['實體卡'],
+            rate: 2,
+            monthlyCap: null,
+            requiresRegistration: false,
+            notes: [],
+          },
+        ],
+      },
+    ];
+    const smallRes = recommendOptions(cappedVsUnlimited, [], {}, {
+      categories: ['一般消費'],
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    expect(smallRes[0]?.effectiveRate).toBe(5);
+
+    const largeRes = recommendOptions(cappedVsUnlimited, [], {}, {
+      categories: ['一般消費'],
+      region: '台灣',
+      amount: 10000,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    expect(largeRes[0]?.effectiveRate).toBe(2);
+    expect(largeRes[0]?.totalRewardAmount).toBe(200);
+  });
+
+  it('picks only the single best non-stackable campaign instead of summing them', () => {
+    const testCard: CreditCard = {
+      ...cards[0],
+      id: 'nonstack-test-card',
+      name: '非疊加測試卡',
+      rules: [
+        {
+          name: '一般消費',
+          region: ['台灣'],
+          categories: ['一般消費'],
+          merchants: [],
+          paymentMethods: ['LINE Pay'],
+          rate: 1,
+          monthlyCap: null,
+          requiresRegistration: false,
+          notes: [],
+        },
+      ],
+    };
+    const makeNonStackable = (id: string, rate: number): Campaign => ({
+      id,
+      sourceType: 'card',
+      title: `活動 ${rate}%`,
+      bank: '測試銀行',
+      applicableCardIds: ['nonstack-test-card'],
+      paymentMethods: ['LINE Pay'],
+      fundingRequirement: 'credit_card',
+      activationType: 'none',
+      stackable: false,
+      spendPeriod: { start: '2026-01-01', end: '2026-12-31' },
+      registration: {
+        required: false,
+        openAt: null,
+        closeAt: null,
+        quota: null,
+        url: null,
+        appPathHint: null,
+      },
+      region: ['台灣'],
+      categories: ['一般消費'],
+      merchants: [],
+      minSpend: null,
+      rate,
+      rewardCap: null,
+      rewardCurrency: '現金回饋',
+      notes: [],
+    });
+
+    const res = recommendOptions(
+      [testCard],
+      [makeNonStackable('ns-5', 5), makeNonStackable('ns-8', 8)],
+      {},
+      {
+        categories: ['一般消費'],
+        region: '台灣',
+        amount: 1000,
+        includeUnregistered: true,
+        today: '2026-12-11',
+      }
+    );
+    expect(res[0]?.effectiveRate).toBe(8);
+    expect(res[0]?.appliedCampaigns).toHaveLength(1);
+    expect(res[0]?.appliedCampaigns[0]?.campaign.id).toBe('ns-8');
+  });
+
+  it('bundles recommendations and schedule previews in recommendWithSchedulePreview', () => {
+    const shierguo = findMerchant('石二鍋');
+    const bundle = recommendWithSchedulePreview(cards, campaigns, {}, {
+      merchant: shierguo,
+      categories: shierguo.categories,
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    expect(bundle.recommendations.find((r) => r.card?.id === 'ubot-laidian')?.effectiveRate).toBe(2);
+    expect(bundle.schedulePreviewOptions.find((r) => r.card?.id === 'ubot-laidian')?.effectiveRate).toBe(7);
   });
 });

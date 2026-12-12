@@ -10,6 +10,7 @@ import {
   PaymentMethod,
   RewardPreference,
 } from '../types';
+import { getTaipeiToday } from '../utils/date';
 
 export interface SearchQueryInput {
   merchant?: Merchant | null;
@@ -55,6 +56,11 @@ export interface RecommendationItem {
   notes: string[];
 }
 
+export interface SearchRecommendationsBundle {
+  recommendations: RecommendationItem[];
+  schedulePreviewOptions: RecommendationItem[];
+}
+
 export function buildSearchableMerchants(
   merchants: Merchant[],
   cards: CreditCard[],
@@ -64,7 +70,13 @@ export function buildSearchableMerchants(
   const map = new Map<string, Merchant>();
   const authoritativeNames = new Set<string>();
   for (const m of merchants) {
-    map.set(m.name, m);
+    map.set(m.name, {
+      ...m,
+      aliases: [...m.aliases],
+      categories: [...m.categories],
+      ...(m.supportedPayments ? { supportedPayments: [...m.supportedPayments] } : {}),
+      ...(m.notes ? { notes: [...m.notes] } : {}),
+    });
     authoritativeNames.add(m.name);
   }
 
@@ -93,8 +105,7 @@ export function buildSearchableMerchants(
     map.set(name, {
       name,
       aliases: [],
-      categories:
-        categories.length > 0 ? categories : ['一般消費'],
+      categories: categories.length > 0 ? [...categories] : ['一般消費'],
       defaultRegion: region || '台灣',
       channel,
       parentGroup,
@@ -145,31 +156,73 @@ export function buildSearchableMerchants(
   return Array.from(map.values());
 }
 
+function normalizeCompact(text: string): string {
+  return text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s\-_·・'’]+/g, '');
+}
+
 export function matchMerchants(query: string, merchants: Merchant[]): Merchant[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
+  const qRaw = query.trim().normalize('NFKC').toLowerCase();
+  const qCompact = normalizeCompact(query);
+  if (!qRaw && !qCompact) return [];
 
-  const scored = merchants
-    .map((m) => {
-      const nameLower = m.name.toLowerCase();
-      const aliasLowers = m.aliases.map((a) => a.toLowerCase());
-      let score = 0;
+  const scored: { merchant: Merchant; score: number }[] = [];
 
-      if (nameLower === q || aliasLowers.includes(q)) {
-        score = 100;
-      } else if (nameLower.startsWith(q) || aliasLowers.some((a) => a.startsWith(q))) {
-        score = 80;
-      } else if (nameLower.includes(q) || aliasLowers.some((a) => a.includes(q))) {
-        score = 60;
-      } else if (m.categories.some((c) => c.toLowerCase().includes(q))) {
-        score = 30;
-      }
+  for (const m of merchants) {
+    const nameLower = m.name.normalize('NFKC').toLowerCase();
+    const nameCompact = normalizeCompact(m.name);
+    const aliasLowers = m.aliases.map((a) => a.normalize('NFKC').toLowerCase());
+    const aliasCompacts = m.aliases.map(normalizeCompact);
+    let score = 0;
 
-      return { merchant: m, score };
-    })
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score);
+    if (
+      nameLower === qRaw ||
+      aliasLowers.includes(qRaw) ||
+      (qCompact && (nameCompact === qCompact || aliasCompacts.includes(qCompact)))
+    ) {
+      score = 100;
+    } else if (
+      nameLower.startsWith(qRaw) ||
+      aliasLowers.some((a) => a.startsWith(qRaw)) ||
+      (qCompact &&
+        (nameCompact.startsWith(qCompact) ||
+          aliasCompacts.some((a) => a.startsWith(qCompact))))
+    ) {
+      score = 80;
+    } else if (
+      nameLower.includes(qRaw) ||
+      aliasLowers.some((a) => a.includes(qRaw)) ||
+      (qCompact &&
+        (nameCompact.includes(qCompact) ||
+          aliasCompacts.some((a) => a.includes(qCompact))))
+    ) {
+      score = 60;
+    } else if (
+      m.parentGroup &&
+      (m.parentGroup.normalize('NFKC').toLowerCase().includes(qRaw) ||
+        (qCompact && normalizeCompact(m.parentGroup).includes(qCompact)))
+    ) {
+      score = 45;
+    } else if (
+      m.categories.some((c) => {
+        const catLower = c.normalize('NFKC').toLowerCase();
+        return (
+          catLower.includes(qRaw) ||
+          (qCompact && normalizeCompact(c).includes(qCompact))
+        );
+      })
+    ) {
+      score = 30;
+    }
 
+    if (score > 0) {
+      scored.push({ merchant: m, score });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score);
   return scored.map((s) => s.merchant);
 }
 
@@ -332,17 +385,302 @@ function calcCappedReward(
   return { effectiveRate, rewardAmount: rounded };
 }
 
-function getTaipeiToday(): string {
-  try {
-    return new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Taipei',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
-  } catch {
-    return new Date().toISOString().slice(0, 10);
+function resolveCampaignsForCard(
+  card: CreditCard,
+  pm: PaymentMethod,
+  bestRule: CardRule,
+  baseCalc: { effectiveRate: number; rewardAmount: number | null },
+  campaigns: Campaign[],
+  campaignStates: Record<string, CampaignUserStatus>,
+  context: {
+    resolvedChannel: ChannelType;
+    region: string;
+    targetCategories: string[];
+    targetMerchantName?: string;
+    targetParentGroup?: string;
+    amount: number | null;
+    today: string;
   }
+): RecommendationItem {
+  const appliedCampaigns: AppliedCampaignDetail[] = [];
+  let bestNonStackable: AppliedCampaignDetail | null = null;
+  let bestNonStackableNominalRate = 0;
+
+  for (const camp of campaigns) {
+    if (camp.fundingRequirement === 'bank_account_only') continue;
+    if (!matchesChannel(camp.channel, context.resolvedChannel)) continue;
+    if (!camp.paymentMethods.includes(pm)) continue;
+    if (
+      camp.applicableCardIds.length > 0 &&
+      !camp.applicableCardIds.includes(card.id)
+    ) {
+      continue;
+    }
+
+    const campScope = matchesScope(
+      camp.region,
+      camp.categories,
+      camp.merchants,
+      context.region,
+      context.targetCategories,
+      context.targetMerchantName,
+      [],
+      context.targetParentGroup
+    );
+    if (campScope === 0) continue;
+
+    const status = campaignStates[camp.id] ?? 'pending';
+    const needsActivation =
+      camp.registration.required && status !== 'registered';
+    const campCalc = calcCappedReward(
+      camp.rate,
+      camp.fixedReward,
+      camp.rewardCap,
+      camp.minSpend,
+      context.amount,
+      camp.capRate
+    );
+
+    if (!camp.stackable) {
+      // Non-stackable campaigns quote an inclusive rate (e.g. 5% or 10% total replacing base)
+      const addedRate = Math.max(
+        0,
+        Math.round((campCalc.effectiveRate - baseCalc.effectiveRate) * 100) / 100
+      );
+      if (addedRate <= 0) continue;
+
+      const addedRewardAmount =
+        campCalc.rewardAmount !== null
+          ? Math.max(
+              0,
+              Math.round((campCalc.rewardAmount - (baseCalc.rewardAmount ?? 0)) * 10) / 10
+            )
+          : null;
+
+      const candidate: AppliedCampaignDetail = {
+        campaign: camp,
+        status,
+        addedRate,
+        addedRewardAmount,
+        needsActivation,
+      };
+      if (
+        !bestNonStackable ||
+        candidate.addedRate > bestNonStackable.addedRate ||
+        (candidate.addedRate === bestNonStackable.addedRate &&
+          !candidate.needsActivation &&
+          bestNonStackable.needsActivation)
+      ) {
+        bestNonStackable = candidate;
+        bestNonStackableNominalRate = Math.max(0, (camp.rate ?? 0) - bestRule.rate);
+      }
+      continue;
+    }
+
+    const addedRewardAmount = campCalc.rewardAmount;
+    appliedCampaigns.push({
+      campaign: camp,
+      status,
+      addedRate: campCalc.effectiveRate,
+      addedRewardAmount,
+      needsActivation,
+    });
+  }
+
+  let totalCampaignRate = 0;
+  let totalCampaignNominalRate = 0;
+  let totalCampaignReward = context.amount !== null ? 0 : null;
+
+  for (const ac of appliedCampaigns) {
+    totalCampaignRate += ac.addedRate;
+    totalCampaignNominalRate += ac.campaign.rate ?? 0;
+    if (totalCampaignReward !== null && ac.addedRewardAmount !== null) {
+      totalCampaignReward += ac.addedRewardAmount;
+    }
+  }
+
+  if (bestNonStackable) {
+    appliedCampaigns.unshift(bestNonStackable);
+    totalCampaignRate += bestNonStackable.addedRate;
+    totalCampaignNominalRate += bestNonStackableNominalRate;
+    if (totalCampaignReward !== null && bestNonStackable.addedRewardAmount !== null) {
+      totalCampaignReward += bestNonStackable.addedRewardAmount;
+    }
+  }
+
+  const effectiveRate =
+    Math.round((baseCalc.effectiveRate + totalCampaignRate) * 100) / 100;
+  const totalRate =
+    Math.round((bestRule.rate + totalCampaignNominalRate) * 100) / 100;
+
+  const totalRewardAmount =
+    baseCalc.rewardAmount !== null && totalCampaignReward !== null
+      ? Math.round((baseCalc.rewardAmount + totalCampaignReward) * 10) / 10
+      : null;
+
+  const notes = [...bestRule.notes];
+  const inactiveScheduleLabels: string[] = [];
+  if (bestRule.activeSchedule) {
+    if (isScheduleActive(bestRule.activeSchedule, context.today)) {
+      notes.unshift(`今日適用（${bestRule.activeSchedule.label}）`);
+    } else {
+      inactiveScheduleLabels.push(bestRule.activeSchedule.label);
+    }
+  }
+  for (const ac of appliedCampaigns) {
+    if (ac.campaign.activeSchedule) {
+      if (isScheduleActive(ac.campaign.activeSchedule, context.today)) {
+        notes.push(`今日適用（${ac.campaign.activeSchedule.label}）`);
+      } else {
+        inactiveScheduleLabels.push(ac.campaign.activeSchedule.label);
+      }
+    }
+    notes.push(...ac.campaign.notes);
+  }
+
+  const whitelistMerchants = !context.targetMerchantName
+    ? Array.from(
+        new Set([
+          ...bestRule.merchants,
+          ...appliedCampaigns.flatMap((ac) => ac.campaign.merchants),
+        ])
+      )
+    : [];
+
+  const maxMinSpend = Math.max(
+    bestRule.minSpend ?? 0,
+    ...appliedCampaigns.map((ac) => ac.campaign.minSpend ?? 0)
+  );
+
+  return {
+    id: `${card.id}__${pm}`,
+    card,
+    paymentMethods: [pm],
+    fundingLabel: `${card.bank} ${card.name}`,
+    baseRule: bestRule,
+    baseRate: bestRule.rate,
+    baseRewardAmount: baseCalc.rewardAmount,
+    appliedCampaigns,
+    totalRate,
+    effectiveRate,
+    totalRewardAmount,
+    rewardCurrency: card.rewardCurrency,
+    hasPendingActivation: appliedCampaigns.some((c) => c.needsActivation),
+    requiresRegistration:
+      bestRule.requiresRegistration ||
+      appliedCampaigns.some((c) => c.campaign.registration.required),
+    hasMinSpend: maxMinSpend > 0,
+    maxMinSpend,
+    monthlyMinSpend: bestRule.monthlyMinSpend ?? 0,
+    spendCapHints: buildSpendCapHints(bestRule, appliedCampaigns),
+    whitelistMerchants,
+    inactiveScheduleLabels: Array.from(new Set(inactiveScheduleLabels)),
+    notes: Array.from(new Set(notes)),
+  };
+}
+
+function finalizeRecommendations(
+  rawResults: RecommendationItem[],
+  rewardPreference: RewardPreference
+): RecommendationItem[] {
+  // Merge identical (cardId, effectiveRate, appliedCampaignIds) across paymentMethods
+  const mergedMap = new Map<string, RecommendationItem>();
+  for (const item of rawResults) {
+    const campKey = item.appliedCampaigns
+      .map((ac) => ac.campaign.id)
+      .sort()
+      .join(',');
+    const groupKey = `${item.card?.id ?? item.fundingLabel}__${item.effectiveRate}__${campKey}`;
+    const existing = mergedMap.get(groupKey);
+    if (existing) {
+      for (const pm of item.paymentMethods) {
+        if (!existing.paymentMethods.includes(pm)) {
+          existing.paymentMethods.push(pm);
+        }
+      }
+    } else {
+      mergedMap.set(groupKey, {
+        ...item,
+        id: groupKey,
+        paymentMethods: [...item.paymentMethods],
+      });
+    }
+  }
+
+  // Keep only the highest-rate option per card (or if tied, keep both registered & unregistered)
+  const sortedAll = Array.from(mergedMap.values()).sort((a, b) => {
+    if (b.effectiveRate !== a.effectiveRate) {
+      return b.effectiveRate - a.effectiveRate;
+    }
+    if (a.hasPendingActivation !== b.hasPendingActivation) {
+      return a.hasPendingActivation ? 1 : -1;
+    }
+    const aHasMonthly = a.monthlyMinSpend > 0;
+    const bHasMonthly = b.monthlyMinSpend > 0;
+    if (aHasMonthly !== bHasMonthly) {
+      return aHasMonthly ? 1 : -1;
+    }
+    if (a.hasMinSpend !== b.hasMinSpend) {
+      return a.hasMinSpend ? 1 : -1;
+    }
+    const prefDiff =
+      matchesRewardPref(b.rewardCurrency, rewardPreference) -
+      matchesRewardPref(a.rewardCurrency, rewardPreference);
+    if (prefDiff !== 0) return prefDiff;
+    if (a.requiresRegistration !== b.requiresRegistration) {
+      return (a.requiresRegistration ? 1 : 0) - (b.requiresRegistration ? 1 : 0);
+    }
+    if (a.monthlyMinSpend !== b.monthlyMinSpend) {
+      return a.monthlyMinSpend - b.monthlyMinSpend;
+    }
+    return a.maxMinSpend - b.maxMinSpend;
+  });
+
+  const bestCardRate = new Map<string, number>();
+  const finalResults: RecommendationItem[] = [];
+  for (const item of sortedAll) {
+    if (!item.card) {
+      finalResults.push(item);
+      continue;
+    }
+    const prevBest = bestCardRate.get(item.card.id);
+    if (prevBest === undefined) {
+      bestCardRate.set(item.card.id, item.effectiveRate);
+      finalResults.push(item);
+    } else if (item.effectiveRate >= prevBest) {
+      finalResults.push(item);
+    }
+  }
+
+  return finalResults;
+}
+
+function isAutoTopupAllowed(
+  pm: PaymentMethod,
+  targetCategories: string[]
+): boolean {
+  if (
+    pm !== '一卡通自動加值' &&
+    pm !== 'icash2.0 自動加值' &&
+    pm !== '悠遊卡自動加值'
+  ) {
+    return true;
+  }
+  return (
+    targetCategories.includes('大眾運輸') ||
+    targetCategories.includes('交通') ||
+    targetCategories.includes('超商')
+  );
+}
+
+function isBetterRule(
+  scopeScore: number,
+  effectiveRate: number,
+  bestScope: number,
+  bestRate: number
+): boolean {
+  if (scopeScore !== bestScope) return scopeScore > bestScope;
+  return effectiveRate > bestRate;
 }
 
 export function recommendOptions(
@@ -371,10 +709,7 @@ export function recommendOptions(
     if (!isWithinDateRange(today, c.spendPeriod.start, c.spendPeriod.end)) {
       return false;
     }
-    if (
-      !input.ignoreSchedule &&
-      !isScheduleActive(c.activeSchedule, today)
-    ) {
+    if (!input.ignoreSchedule && !isScheduleActive(c.activeSchedule, today)) {
       return false;
     }
     const status = campaignStates[c.id] ?? 'pending';
@@ -390,8 +725,17 @@ export function recommendOptions(
   });
 
   const rawResults: RecommendationItem[] = [];
+  const context = {
+    resolvedChannel,
+    region: input.region,
+    targetCategories,
+    targetMerchantName,
+    targetParentGroup,
+    amount: input.amount,
+    today,
+  };
 
-  // 1. Evaluate all (Card × PaymentMethod) combinations
+  // 1. Evaluate all (Card x PaymentMethod) combinations
   for (const card of cards) {
     const isExcluded = card.excludedCategories.some((ex) =>
       targetCategories.includes(ex)
@@ -406,17 +750,7 @@ export function recommendOptions(
     }
 
     for (const pm of paymentSet) {
-      if (
-        (pm === '一卡通自動加值' ||
-          pm === 'icash2.0 自動加值' ||
-          pm === '悠遊卡自動加值') &&
-        !targetCategories.includes('大眾運輸') &&
-        !targetCategories.includes('交通') &&
-        !targetCategories.includes('超商')
-      ) {
-        continue;
-      }
-
+      if (!isAutoTopupAllowed(pm, targetCategories)) continue;
       if (
         supportedPayments &&
         !pm.includes('自動加值') &&
@@ -424,24 +758,18 @@ export function recommendOptions(
       ) {
         continue;
       }
-
-      if (resolvedChannel === 'online' && pm === '實體卡') {
-        continue;
-      }
-      if (resolvedChannel === 'physical' && pm === '線上刷卡') {
-        continue;
-      }
+      if (resolvedChannel === 'online' && pm === '實體卡') continue;
+      if (resolvedChannel === 'physical' && pm === '線上刷卡') continue;
 
       let bestRule: CardRule | null = null;
-      let bestScore = 0;
+      let bestScope = 0;
+      let bestEffRate = -1;
+      let bestBaseCalc: { effectiveRate: number; rewardAmount: number | null } | null = null;
 
       for (const rule of card.rules) {
         if (rule.newUserOnly) continue;
         if (rule.requiresRegistration && !input.includeUnregistered) continue;
-        if (
-          !input.ignoreSchedule &&
-          !isScheduleActive(rule.activeSchedule, today)
-        ) {
+        if (!input.ignoreSchedule && !isScheduleActive(rule.activeSchedule, today)) {
           continue;
         }
         if (!matchesChannel(rule.channel, resolvedChannel)) continue;
@@ -465,169 +793,36 @@ export function recommendOptions(
           continue;
         }
 
-        const weighted = scopeScore * 100 + rule.rate;
-        if (weighted > bestScore) {
-          bestScore = weighted;
-          bestRule = rule;
-        }
-      }
-
-      if (!bestRule) continue;
-
-      const baseCalc = calcCappedReward(
-        bestRule.rate,
-        null,
-        bestRule.monthlyCap,
-        bestRule.minSpend,
-        input.amount,
-        bestRule.capRate
-      );
-
-      const appliedCampaigns: AppliedCampaignDetail[] = [];
-      let totalCampaignRate = 0;
-      let totalCampaignNominalRate = 0;
-      let totalCampaignReward = input.amount !== null ? 0 : null;
-
-      for (const camp of activeCampaigns) {
-        if (camp.fundingRequirement === 'bank_account_only') continue;
-        if (!matchesChannel(camp.channel, resolvedChannel)) continue;
-        if (!camp.paymentMethods.includes(pm)) continue;
-        if (
-          camp.applicableCardIds.length > 0 &&
-          !camp.applicableCardIds.includes(card.id)
-        ) {
-          continue;
-        }
-
-        const campScope = matchesScope(
-          camp.region,
-          camp.categories,
-          camp.merchants,
-          input.region,
-          targetCategories,
-          targetMerchantName,
-          [],
-          targetParentGroup
-        );
-        if (campScope === 0) continue;
-
-        if (!camp.stackable && (camp.rate ?? 0) <= bestRule.rate) {
-          continue;
-        }
-
-        const status = campaignStates[camp.id] ?? 'pending';
-        const needsActivation =
-          camp.registration.required && status !== 'registered';
-        const campCalc = calcCappedReward(
-          camp.rate,
-          camp.fixedReward,
-          camp.rewardCap,
-          camp.minSpend,
+        const evalCalc = calcCappedReward(
+          rule.rate,
+          null,
+          rule.monthlyCap,
+          rule.minSpend,
           input.amount,
-          camp.capRate
+          rule.capRate
         );
 
-        // Non-stackable campaigns quote an inclusive rate (e.g. 5% or 10% total replacing base 1%)
-        const addedRate = camp.stackable
-          ? campCalc.effectiveRate
-          : Math.max(0, Math.round((campCalc.effectiveRate - baseCalc.effectiveRate) * 100) / 100);
-        const addedNominalRate = camp.stackable
-          ? (camp.rate ?? 0)
-          : Math.max(0, (camp.rate ?? 0) - bestRule.rate);
-        const addedRewardAmount =
-          campCalc.rewardAmount !== null
-            ? camp.stackable
-              ? campCalc.rewardAmount
-              : Math.max(
-                  0,
-                  Math.round((campCalc.rewardAmount - (baseCalc.rewardAmount ?? 0)) * 10) / 10
-                )
-            : null;
-
-        appliedCampaigns.push({
-          campaign: camp,
-          status,
-          addedRate,
-          addedRewardAmount,
-          needsActivation,
-        });
-
-        totalCampaignRate += addedRate;
-        totalCampaignNominalRate += addedNominalRate;
-        if (totalCampaignReward !== null && addedRewardAmount !== null) {
-          totalCampaignReward += addedRewardAmount;
+        if (isBetterRule(scopeScore, evalCalc.effectiveRate, bestScope, bestEffRate)) {
+          bestScope = scopeScore;
+          bestEffRate = evalCalc.effectiveRate;
+          bestRule = rule;
+          bestBaseCalc = evalCalc;
         }
       }
 
-      const effectiveRate =
-        Math.round((baseCalc.effectiveRate + totalCampaignRate) * 100) / 100;
-      const totalRate =
-        Math.round((bestRule.rate + totalCampaignNominalRate) * 100) / 100;
+      if (!bestRule || !bestBaseCalc) continue;
 
-      const totalRewardAmount =
-        baseCalc.rewardAmount !== null && totalCampaignReward !== null
-          ? Math.round((baseCalc.rewardAmount + totalCampaignReward) * 10) / 10
-          : null;
-
-      const notes = [...bestRule.notes];
-      const inactiveScheduleLabels: string[] = [];
-      if (bestRule.activeSchedule) {
-        if (isScheduleActive(bestRule.activeSchedule, today)) {
-          notes.unshift(`今日適用（${bestRule.activeSchedule.label}）`);
-        } else {
-          inactiveScheduleLabels.push(bestRule.activeSchedule.label);
-        }
-      }
-      for (const ac of appliedCampaigns) {
-        if (ac.campaign.activeSchedule) {
-          if (isScheduleActive(ac.campaign.activeSchedule, today)) {
-            notes.push(`今日適用（${ac.campaign.activeSchedule.label}）`);
-          } else {
-            inactiveScheduleLabels.push(ac.campaign.activeSchedule.label);
-          }
-        }
-        notes.push(...ac.campaign.notes);
-      }
-
-      const whitelistMerchants = !targetMerchantName
-        ? Array.from(
-            new Set([
-              ...bestRule.merchants,
-              ...appliedCampaigns.flatMap((ac) => ac.campaign.merchants),
-            ])
-          )
-        : [];
-
-      const maxMinSpend = Math.max(
-        bestRule.minSpend ?? 0,
-        ...appliedCampaigns.map((ac) => ac.campaign.minSpend ?? 0)
+      rawResults.push(
+        resolveCampaignsForCard(
+          card,
+          pm,
+          bestRule,
+          bestBaseCalc,
+          activeCampaigns,
+          campaignStates,
+          context
+        )
       );
-
-      rawResults.push({
-        id: `${card.id}__${pm}`,
-        card,
-        paymentMethods: [pm],
-        fundingLabel: `${card.bank} ${card.name}`,
-        baseRule: bestRule,
-        baseRate: bestRule.rate,
-        baseRewardAmount: baseCalc.rewardAmount,
-        appliedCampaigns,
-        totalRate,
-        effectiveRate,
-        totalRewardAmount,
-        rewardCurrency: card.rewardCurrency,
-        hasPendingActivation: appliedCampaigns.some((c) => c.needsActivation),
-        requiresRegistration:
-          bestRule.requiresRegistration ||
-          appliedCampaigns.some((c) => c.campaign.registration.required),
-        hasMinSpend: maxMinSpend > 0,
-        maxMinSpend,
-        monthlyMinSpend: bestRule.monthlyMinSpend ?? 0,
-        spendCapHints: buildSpendCapHints(bestRule, appliedCampaigns),
-        whitelistMerchants,
-        inactiveScheduleLabels: Array.from(new Set(inactiveScheduleLabels)),
-        notes: Array.from(new Set(notes)),
-      });
     }
   }
 
@@ -703,74 +898,7 @@ export function recommendOptions(
     }
   }
 
-  // 3. Merge identical (cardId, effectiveRate, appliedCampaignIds) across paymentMethods
-  const mergedMap = new Map<string, RecommendationItem>();
-  for (const item of rawResults) {
-    const campKey = item.appliedCampaigns
-      .map((ac) => ac.campaign.id)
-      .sort()
-      .join(',');
-    const groupKey = `${item.card?.id ?? item.fundingLabel}__${item.effectiveRate}__${campKey}`;
-    const existing = mergedMap.get(groupKey);
-    if (existing) {
-      for (const pm of item.paymentMethods) {
-        if (!existing.paymentMethods.includes(pm)) {
-          existing.paymentMethods.push(pm);
-        }
-      }
-    } else {
-      mergedMap.set(groupKey, { ...item, id: groupKey });
-    }
-  }
-
-  // 4. Keep only the highest-rate option per card (or if tied, keep both registered & unregistered)
-  const pref = input.rewardPreference ?? 'none';
-  const sortedAll = Array.from(mergedMap.values()).sort((a, b) => {
-    if (b.effectiveRate !== a.effectiveRate) {
-      return b.effectiveRate - a.effectiveRate;
-    }
-    if (a.hasPendingActivation !== b.hasPendingActivation) {
-      return a.hasPendingActivation ? 1 : -1;
-    }
-    const aHasMonthly = a.monthlyMinSpend > 0;
-    const bHasMonthly = b.monthlyMinSpend > 0;
-    if (aHasMonthly !== bHasMonthly) {
-      return aHasMonthly ? 1 : -1;
-    }
-    if (a.hasMinSpend !== b.hasMinSpend) {
-      return a.hasMinSpend ? 1 : -1;
-    }
-    const prefDiff =
-      matchesRewardPref(b.rewardCurrency, pref) -
-      matchesRewardPref(a.rewardCurrency, pref);
-    if (prefDiff !== 0) return prefDiff;
-    if (a.requiresRegistration !== b.requiresRegistration) {
-      return (a.requiresRegistration ? 1 : 0) - (b.requiresRegistration ? 1 : 0);
-    }
-    if (a.monthlyMinSpend !== b.monthlyMinSpend) {
-      return a.monthlyMinSpend - b.monthlyMinSpend;
-    }
-    return a.maxMinSpend - b.maxMinSpend;
-  });
-
-  const bestCardRate = new Map<string, number>();
-  const finalResults: RecommendationItem[] = [];
-  for (const item of sortedAll) {
-    if (!item.card) {
-      finalResults.push(item);
-      continue;
-    }
-    const prevBest = bestCardRate.get(item.card.id);
-    if (prevBest === undefined) {
-      bestCardRate.set(item.card.id, item.effectiveRate);
-      finalResults.push(item);
-    } else if (item.effectiveRate >= prevBest) {
-      finalResults.push(item);
-    }
-    // Lower-rate payment options on the same card are omitted to prevent clutter
-  }
-
-  return finalResults;
+  return finalizeRecommendations(rawResults, input.rewardPreference ?? 'none');
 }
 
 export function recommendSchedulePreviewOptions(
@@ -786,4 +914,54 @@ export function recommendSchedulePreviewOptions(
   return allWithSchedule.filter(
     (item) => item.inactiveScheduleLabels.length > 0 && item.effectiveRate > 0
   );
+}
+
+/**
+ * Compute both active-today recommendations and schedule-restricted preview options
+ * while skipping the second evaluation if no rules or campaigns have inactive schedules.
+ */
+export function recommendWithSchedulePreview(
+  cards: CreditCard[],
+  campaigns: Campaign[],
+  campaignStates: Record<string, CampaignUserStatus>,
+  input: SearchQueryInput
+): SearchRecommendationsBundle {
+  const today = input.today ?? getTaipeiToday();
+  const resolvedInput: SearchQueryInput = { ...input, today };
+  const recommendations = recommendOptions(
+    cards,
+    campaigns,
+    campaignStates,
+    resolvedInput
+  );
+
+  const hasInactiveSchedule =
+    cards.some((card) =>
+      card.rules.some(
+        (r) =>
+          !r.newUserOnly &&
+          r.activeSchedule &&
+          !isScheduleActive(r.activeSchedule, today)
+      )
+    ) ||
+    campaigns.some(
+      (c) =>
+        !c.newUserOnly &&
+        isWithinDateRange(today, c.spendPeriod.start, c.spendPeriod.end) &&
+        c.activeSchedule &&
+        !isScheduleActive(c.activeSchedule, today)
+    );
+
+  if (!hasInactiveSchedule) {
+    return { recommendations, schedulePreviewOptions: [] };
+  }
+
+  const schedulePreviewOptions = recommendSchedulePreviewOptions(
+    cards,
+    campaigns,
+    campaignStates,
+    resolvedInput
+  );
+
+  return { recommendations, schedulePreviewOptions };
 }

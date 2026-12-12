@@ -1,5 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, CreditCard as CardIcon, Moon, RefreshCw, Search, Sun } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  Bell,
+  CheckCircle2,
+  CreditCard as CardIcon,
+  Moon,
+  RefreshCw,
+  Search,
+  Sun,
+  X,
+} from 'lucide-react';
 import { registerSW } from 'virtual:pwa-register';
 import cardsData from '../data/cards.json';
 import merchantsData from '../data/merchants.json';
@@ -9,7 +19,9 @@ import {
   CampaignUserStatus,
   CreditCard,
   Merchant,
+  PaymentMethod,
 } from './types';
+import { getTaipeiToday } from './utils/date';
 import {
   loadCampaignStates,
   loadCustomCampaigns,
@@ -22,7 +34,21 @@ import { CardsView } from './components/CardsView';
 
 type TabKey = 'search' | 'campaigns' | 'cards';
 
+interface ToastMessage {
+  id: number;
+  type: 'success' | 'error';
+  text: string;
+}
+
 const THEME_KEY = 'ccr_theme_v1';
+const NON_MOBILE_PAYMENTS = new Set<PaymentMethod>([
+  '實體卡',
+  '線上刷卡',
+  '一卡通自動加值',
+  'icash2.0 自動加值',
+  '悠遊卡自動加值',
+]);
+
 const cards = cardsData as CreditCard[];
 const merchants = merchantsData as Merchant[];
 const baseCampaigns = campaignsData as Campaign[];
@@ -47,8 +73,11 @@ export function App() {
   const [customCampaigns, setCustomCampaigns] = useState<Campaign[]>(() =>
     loadCustomCampaigns()
   );
+  const [backupRevision, setBackupRevision] = useState(0);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
   const [needRefresh, setNeedRefresh] = useState(false);
   const updateSWRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     try {
@@ -64,6 +93,10 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isDark ? '#0f172a' : '#f8fafc');
+    }
     try {
       localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
     } catch {
@@ -71,18 +104,48 @@ export function App() {
     }
   }, [isDark]);
 
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const showToast = useCallback((type: 'success' | 'error', text: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToast({ id: Date.now(), type, text });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+    }, 3500);
+  }, []);
+
   const allCampaigns = useMemo(
     () => [...customCampaigns, ...baseCampaigns],
     [customCampaigns]
   );
 
+  const mobilePaymentCount = useMemo(() => {
+    const pms = new Set<PaymentMethod>();
+    for (const card of cards) {
+      for (const rule of card.rules) {
+        for (const pm of rule.paymentMethods) {
+          if (!NON_MOBILE_PAYMENTS.has(pm)) pms.add(pm);
+        }
+      }
+    }
+    for (const camp of baseCampaigns) {
+      for (const pm of camp.paymentMethods) {
+        if (!NON_MOBILE_PAYMENTS.has(pm)) pms.add(pm);
+      }
+    }
+    return pms.size;
+  }, []);
+
   const pendingCount = useMemo(() => {
-    const today = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Taipei',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
+    const today = getTaipeiToday();
     return allCampaigns.filter(
       (c) =>
         !c.newUserOnly &&
@@ -92,31 +155,47 @@ export function App() {
     ).length;
   }, [allCampaigns, campaignStates]);
 
-  const handleUpdateStatus = (id: string, status: CampaignUserStatus) => {
-    const next = { ...campaignStates, [id]: status };
-    setCampaignStates(next);
-    saveCampaignStates(next);
-  };
+  const handleUpdateStatus = useCallback((id: string, status: CampaignUserStatus) => {
+    setCampaignStates((prev) => {
+      const next = { ...prev, [id]: status };
+      saveCampaignStates(next);
+      return next;
+    });
+  }, []);
 
-  const handleAddCustomCampaign = (camp: Campaign) => {
-    const next = [camp, ...customCampaigns];
-    setCustomCampaigns(next);
-    saveCustomCampaigns(next);
-  };
+  const handleAddCustomCampaign = useCallback(
+    (camp: Campaign) => {
+      setCustomCampaigns((prev) => {
+        const next = [camp, ...prev];
+        saveCustomCampaigns(next);
+        return next;
+      });
+      showToast('success', `已新增「${camp.title}」`);
+    },
+    [showToast]
+  );
 
-  const handleDeleteCustomCampaign = (id: string) => {
-    const next = customCampaigns.filter((c) => c.id !== id);
-    setCustomCampaigns(next);
-    saveCustomCampaigns(next);
-  };
+  const handleDeleteCustomCampaign = useCallback(
+    (id: string) => {
+      setCustomCampaigns((prev) => {
+        const next = prev.filter((c) => c.id !== id);
+        saveCustomCampaigns(next);
+        return next;
+      });
+      showToast('success', '已刪除自建活動');
+    },
+    [showToast]
+  );
 
-  const handleImportAll = (
-    states: Record<string, CampaignUserStatus>,
-    customs: Campaign[]
-  ) => {
-    setCampaignStates(states);
-    setCustomCampaigns(customs);
-  };
+  const handleImportAll = useCallback(
+    (states: Record<string, CampaignUserStatus>, customs: Campaign[]) => {
+      setCampaignStates(states);
+      setCustomCampaigns(customs);
+      setBackupRevision((r) => r + 1);
+      showToast('success', '備份匯入成功！');
+    },
+    [showToast]
+  );
 
   return (
     <div className="mx-auto flex min-h-screen max-w-xl flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -128,7 +207,8 @@ export function App() {
               刷哪張？信用卡回饋查詢
             </h1>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              11 張卡 · 7 種行動支付 · 更新 {typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : ''}
+              {cards.length} 張卡 · {mobilePaymentCount} 種行動支付 · 更新{' '}
+              {typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : ''}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -147,6 +227,35 @@ export function App() {
         </div>
       </header>
 
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed left-1/2 top-16 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium text-white shadow-lg ring-1 ring-black/10 transition-all"
+          style={{
+            backgroundColor: toast.type === 'success' ? '#059669' : '#e11d48',
+          }}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            {toast.type === 'success' ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            ) : (
+              <AlertCircle className="h-4 w-4 shrink-0" />
+            )}
+            {toast.text}
+          </span>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="關閉通知"
+            className="rounded-full p-0.5 hover:bg-white/20"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Main Content */}
       <main className="flex-1 px-3.5 pt-4 pb-20">
         {needRefresh && (
@@ -162,14 +271,17 @@ export function App() {
             </button>
           </div>
         )}
-        {activeTab === 'search' && (
+
+        <div className={activeTab === 'search' ? '' : 'hidden'}>
           <SearchView
             cards={cards}
             merchants={merchants}
             campaigns={allCampaigns}
             campaignStates={campaignStates}
+            backupRevision={backupRevision}
           />
-        )}
+        </div>
+
         {activeTab === 'campaigns' && (
           <CampaignHubView
             campaigns={allCampaigns}
@@ -178,17 +290,23 @@ export function App() {
             onAddCustomCampaign={handleAddCustomCampaign}
             onDeleteCustomCampaign={handleDeleteCustomCampaign}
             onImportAll={handleImportAll}
+            onNotify={showToast}
           />
         )}
+
         {activeTab === 'cards' && <CardsView cards={cards} />}
       </main>
 
       {/* Bottom Tab Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 mx-auto max-w-xl border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+      <nav
+        aria-label="主導覽列"
+        className="fixed bottom-0 left-0 right-0 z-30 mx-auto max-w-xl border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95"
+      >
         <div className="grid grid-cols-3">
           <button
             type="button"
             onClick={() => setActiveTab('search')}
+            aria-current={activeTab === 'search' ? 'page' : undefined}
             className={`flex flex-col items-center py-2.5 text-xs font-medium ${
               activeTab === 'search'
                 ? 'text-slate-900 dark:text-white'
@@ -201,6 +319,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setActiveTab('campaigns')}
+            aria-current={activeTab === 'campaigns' ? 'page' : undefined}
             className={`relative flex flex-col items-center py-2.5 text-xs font-medium ${
               activeTab === 'campaigns'
                 ? 'text-slate-900 dark:text-white'
@@ -220,6 +339,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setActiveTab('cards')}
+            aria-current={activeTab === 'cards' ? 'page' : undefined}
             className={`flex flex-col items-center py-2.5 text-xs font-medium ${
               activeTab === 'cards'
                 ? 'text-slate-900 dark:text-white'
