@@ -18,6 +18,7 @@ export interface SearchQueryInput {
   includeUnregistered: boolean;
   rewardPreference?: RewardPreference;
   today?: string; // YYYY-MM-DD
+  ignoreSchedule?: boolean;
 }
 
 export interface AppliedCampaignDetail {
@@ -48,6 +49,7 @@ export interface RecommendationItem {
   monthlyMinSpend: number;
   spendCapHints: string[];
   whitelistMerchants: string[];
+  inactiveScheduleLabels: string[];
   notes: string[];
 }
 
@@ -318,7 +320,10 @@ export function recommendOptions(
     if (!isWithinDateRange(today, c.spendPeriod.start, c.spendPeriod.end)) {
       return false;
     }
-    if (!isScheduleActive(c.activeSchedule, today)) {
+    if (
+      !input.ignoreSchedule &&
+      !isScheduleActive(c.activeSchedule, today)
+    ) {
       return false;
     }
     const status = campaignStates[c.id] ?? 'pending';
@@ -375,7 +380,12 @@ export function recommendOptions(
       for (const rule of card.rules) {
         if (rule.newUserOnly) continue;
         if (rule.requiresRegistration && !input.includeUnregistered) continue;
-        if (!isScheduleActive(rule.activeSchedule, today)) continue;
+        if (
+          !input.ignoreSchedule &&
+          !isScheduleActive(rule.activeSchedule, today)
+        ) {
+          continue;
+        }
         if (!rule.paymentMethods.includes(pm)) continue;
         if (input.amount !== null && rule.minSpend && input.amount < rule.minSpend) {
           continue;
@@ -500,12 +510,21 @@ export function recommendOptions(
           : null;
 
       const notes = [...bestRule.notes];
+      const inactiveScheduleLabels: string[] = [];
       if (bestRule.activeSchedule) {
-        notes.unshift(`今日適用（${bestRule.activeSchedule.label}）`);
+        if (isScheduleActive(bestRule.activeSchedule, today)) {
+          notes.unshift(`今日適用（${bestRule.activeSchedule.label}）`);
+        } else {
+          inactiveScheduleLabels.push(bestRule.activeSchedule.label);
+        }
       }
       for (const ac of appliedCampaigns) {
         if (ac.campaign.activeSchedule) {
-          notes.push(`今日適用（${ac.campaign.activeSchedule.label}）`);
+          if (isScheduleActive(ac.campaign.activeSchedule, today)) {
+            notes.push(`今日適用（${ac.campaign.activeSchedule.label}）`);
+          } else {
+            inactiveScheduleLabels.push(ac.campaign.activeSchedule.label);
+          }
         }
         notes.push(...ac.campaign.notes);
       }
@@ -546,6 +565,7 @@ export function recommendOptions(
         monthlyMinSpend: bestRule.monthlyMinSpend ?? 0,
         spendCapHints: buildSpendCapHints(bestRule, appliedCampaigns),
         whitelistMerchants,
+        inactiveScheduleLabels: Array.from(new Set(inactiveScheduleLabels)),
         notes: Array.from(new Set(notes)),
       });
     }
@@ -591,6 +611,11 @@ export function recommendOptions(
         },
       ];
 
+      const campInactiveLabels =
+        camp.activeSchedule && !isScheduleActive(camp.activeSchedule, today)
+          ? [camp.activeSchedule.label]
+          : [];
+
       rawResults.push({
         id: `standalone__${camp.id}__${pm}`,
         card: null,
@@ -611,6 +636,7 @@ export function recommendOptions(
         monthlyMinSpend: 0,
         spendCapHints: buildSpendCapHints(null, applied),
         whitelistMerchants: !targetMerchantName ? camp.merchants : [],
+        inactiveScheduleLabels: campInactiveLabels,
         notes: camp.notes,
       });
     }
@@ -684,4 +710,19 @@ export function recommendOptions(
   }
 
   return finalResults;
+}
+
+export function recommendSchedulePreviewOptions(
+  cards: CreditCard[],
+  campaigns: Campaign[],
+  campaignStates: Record<string, CampaignUserStatus>,
+  input: SearchQueryInput
+): RecommendationItem[] {
+  const allWithSchedule = recommendOptions(cards, campaigns, campaignStates, {
+    ...input,
+    ignoreSchedule: true,
+  });
+  return allWithSchedule.filter(
+    (item) => item.inactiveScheduleLabels.length > 0 && item.effectiveRate > 0
+  );
 }

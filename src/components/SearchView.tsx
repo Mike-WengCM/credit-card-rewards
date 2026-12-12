@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
+  Calendar,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -24,6 +25,7 @@ import {
   buildSearchableMerchants,
   matchMerchants,
   recommendOptions,
+  recommendSchedulePreviewOptions,
   RecommendationItem,
 } from '../engine/searchEngine';
 import {
@@ -109,6 +111,30 @@ export const SearchView: React.FC<SearchViewProps> = ({
       ? selectedMerchant.categories
       : [selectedCategory];
     return recommendOptions(cards, campaigns, campaignStates, {
+      merchant: selectedMerchant,
+      categories,
+      region,
+      amount: parsedAmount,
+      includeUnregistered,
+      rewardPreference,
+    });
+  }, [
+    cards,
+    campaigns,
+    campaignStates,
+    selectedMerchant,
+    selectedCategory,
+    region,
+    parsedAmount,
+    includeUnregistered,
+    rewardPreference,
+  ]);
+
+  const schedulePreviewOptions = useMemo(() => {
+    const categories = selectedMerchant
+      ? selectedMerchant.categories
+      : [selectedCategory];
+    return recommendSchedulePreviewOptions(cards, campaigns, campaignStates, {
       merchant: selectedMerchant,
       categories,
       region,
@@ -482,6 +508,33 @@ export const SearchView: React.FC<SearchViewProps> = ({
         </div>
       )}
 
+      {/* Schedule-Restricted Preview (Not active today) */}
+      {schedulePreviewOptions.length > 0 && (
+        <section className="space-y-2">
+          <div className="flex items-center gap-1.5 px-1 text-xs font-semibold text-amber-700 dark:text-amber-400">
+            <Calendar className="h-3.5 w-3.5" />
+            <span>
+              特定日限定優惠（今日不適用 · {schedulePreviewOptions.length} 項）
+            </span>
+          </div>
+          {schedulePreviewOptions.map((item, idx) => (
+            <RunnerUpCard
+              key={`schedule_${item.id}`}
+              rank={idx + 1}
+              item={item}
+              expanded={expandedId === `schedule_${item.id}`}
+              onToggle={() =>
+                setExpandedId(
+                  expandedId === `schedule_${item.id}`
+                    ? null
+                    : `schedule_${item.id}`
+                )
+              }
+            />
+          ))}
+        </section>
+      )}
+
       {/* Highlighted Alternatives */}
       {highlightedAlternatives.length > 0 && (
         <section className="space-y-2">
@@ -569,8 +622,16 @@ const RunnerUpCard: React.FC<{
   const shownMethods = item.paymentMethods.slice(0, maxShowMethods);
   const extraCount = item.paymentMethods.length - maxShowMethods;
 
+  const isScheduleInactive = item.inactiveScheduleLabels.length > 0;
+
   return (
-    <div className="rounded-xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-800">
+    <div
+      className={`rounded-xl bg-white p-3.5 shadow-sm ring-1 dark:bg-slate-900 ${
+        isScheduleInactive
+          ? 'ring-amber-300/90 dark:ring-amber-700/70'
+          : 'ring-slate-200/80 dark:ring-slate-800'
+      }`}
+    >
       <button
         type="button"
         onClick={onToggle}
@@ -600,6 +661,14 @@ const RunnerUpCard: React.FC<{
               </span>
             )}
             <span>· {item.rewardCurrency}</span>
+            {item.inactiveScheduleLabels.map((label) => (
+              <span
+                key={label}
+                className="rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800 dark:bg-amber-900/50 dark:text-amber-300"
+              >
+                今日不適用・{label}
+              </span>
+            ))}
             {item.hasPendingActivation && (
               <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
                 需登錄/領券

@@ -13,6 +13,7 @@ import {
   buildSearchableMerchants,
   matchMerchants,
   recommendOptions,
+  recommendSchedulePreviewOptions,
 } from './searchEngine';
 
 const cards = cardsData as CreditCard[];
@@ -234,5 +235,43 @@ describe('searchEngine regression suite', () => {
     expect(laidianIdx).toBeGreaterThanOrEqual(0);
     expect(digitalIdx).toBeGreaterThanOrEqual(0);
     expect(laidianIdx).toBeLessThan(digitalIdx);
+  });
+
+  it('previews inactive schedule-restricted options on non-matching days', () => {
+    const shierguo = findMerchant('石二鍋');
+    const oddPreview = recommendSchedulePreviewOptions(cards, campaigns, {}, {
+      merchant: shierguo,
+      categories: shierguo.categories,
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: true,
+      today: '2026-12-11', // odd day, Friday
+    });
+    const laidianOdd = oddPreview.find((r) => r.card?.id === 'ubot-laidian');
+    expect(laidianOdd?.effectiveRate).toBe(7);
+    expect(laidianOdd?.inactiveScheduleLabels).toContain('限每月偶數日');
+
+    const evenPreview = recommendSchedulePreviewOptions(cards, campaigns, {}, {
+      merchant: shierguo,
+      categories: shierguo.categories,
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: true,
+      today: '2026-12-12', // even day, Saturday
+    });
+    expect(evenPreview.find((r) => r.card?.id === 'ubot-laidian')).toBeUndefined();
+
+    const xiaobei = findMerchant('小北百貨');
+    const xiaobeiPreview = recommendSchedulePreviewOptions(cards, campaigns, {}, {
+      merchant: xiaobei,
+      categories: xiaobei.categories,
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: true,
+      today: '2026-12-11', // Friday (not Thursday)
+    });
+    const lpJcb = xiaobeiPreview.find((r) => r.card?.id === 'ctbc-linepay-jcb');
+    expect(lpJcb?.effectiveRate).toBe(5);
+    expect(lpJcb?.inactiveScheduleLabels).toContain('限每週四');
   });
 });
