@@ -775,5 +775,877 @@
     "notes": [
       "屬海外網購通路，不適用僅限海外實體商店之加碼優惠"
     ]
+  },
+  {
+    "name": "Yahoo購物中心",
+    "aliases": [
+      "Yahoo",
+      "奇摩購物"
+    ],
+    "categories": [
+      "網購",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "酷澎 Coupang",
+    "aliases": [
+      "Coupang",
+      "酷澎"
+    ],
+    "categories": [
+      "網購"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "露天市集",
+    "aliases": [
+      "露天",
+      "Ruten"
+    ],
+    "categories": [
+      "網購"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "讀墨電子書",
+    "aliases": [
+      "Readmoo",
+      "讀墨"
+    ],
+    "categories": [
+      "網購"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "foodomo",
+    "aliases": [
+      "福胖達"
+    ],
+    "categories": [
+      "外送",
+      "餐飲",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "Netflix",
+    "aliases": [
+      "網飛"
+    ],
+    "categories": [
+      "影音串流"
+    ],
+    "defaultRegion": "海外",
+    "channel": "online"
+  },
+  {
+    "name": "Disney+",
+    "aliases": [
+      "Disney Plus",
+      "迪士尼+"
+    ],
+    "categories": [
+      "影音串流"
+    ],
+    "defaultRegion": "海外",
+    "channel": "online"
+  },
+  {
+    "name": "Spotify",
+    "aliases": [
+      "spotify"
+    ],
+    "categories": [
+      "影音串流"
+    ],
+    "defaultRegion": "海外",
+    "channel": "online"
+  },
+  {
+    "name": "Steam",
+    "aliases": [
+      "steam"
+    ],
+    "categories": [
+      "遊戲"
+    ],
+    "defaultRegion": "海外",
+    "channel": "online"
+  },
+  {
+    "name": "UNIKCY",
+    "aliases": [
+      "unikcy"
+    ],
+    "categories": [
+      "藥妝",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "DREAM PLAZA",
+    "aliases": [
+      "dream plaza"
+    ],
+    "categories": [
+      "百貨",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "21Plus",
+    "aliases": [
+      "21風味館",
+      "21世紀"
+    ],
+    "categories": [
+      "餐飲",
+      "速食",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "Mister Donut",
+    "aliases": [
+      "統一多拿滋",
+      "多拿滋"
+    ],
+    "categories": [
+      "餐飲",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "COLD STONE",
+    "aliases": [
+      "酷聖石",
+      "coldstone"
+    ],
+    "categories": [
+      "餐飲",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "Semeur 聖娜",
+    "aliases": [
+      "聖娜",
+      "聖娜多堡"
+    ],
+    "categories": [
+      "餐飲",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "Mia C'bon",
+    "aliases": [
+      "Mia Cbon"
+    ],
+    "categories": [
+      "超市",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "統一生機",
+    "aliases": [],
+    "categories": [
+      "生機選品",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "CupiCho",
+    "aliases": [
+      "cupicho"
+    ],
+    "categories": [
+      "餐飲",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "速邁樂加油站",
+    "aliases": [
+      "速邁樂",
+      "統一精工"
+    ],
+    "categories": [
+      "加油",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "黑貓宅急便",
+    "aliases": [
+      "黑貓"
+    ],
+    "categories": [
+      "生活消費",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "BEING sport",
+    "aliases": [
+      "beingsport"
+    ],
+    "categories": [
+      "運動",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "BEING fit",
+    "aliases": [
+      "beingfit"
+    ],
+    "categories": [
+      "運動",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "BEING spa",
+    "aliases": [
+      "beingspa"
+    ],
+    "categories": [
+      "生活消費",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "台北 W 飯店",
+    "aliases": [
+      "W Taipei",
+      "W飯店"
+    ],
+    "categories": [
+      "國內飯店",
+      "旅遊",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "台北時代寓所",
+    "aliases": [
+      "時代寓所"
+    ],
+    "categories": [
+      "國內飯店",
+      "旅遊",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "統一渡假村",
+    "aliases": [],
+    "categories": [
+      "國內飯店",
+      "旅遊",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "ibon售票",
+    "aliases": [
+      "ibon"
+    ],
+    "categories": [
+      "生活消費",
+      "統一集團"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "美廉社",
+    "aliases": [
+      "Simple Mart"
+    ],
+    "categories": [
+      "超市",
+      "生活百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "小北百貨",
+    "aliases": [
+      "小北"
+    ],
+    "categories": [
+      "生活百貨",
+      "生活消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "心樸市集",
+    "aliases": [],
+    "categories": [
+      "超市",
+      "生機選品"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "棉花田",
+    "aliases": [
+      "棉花田生機園地"
+    ],
+    "categories": [
+      "生機選品",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "新東陽",
+    "aliases": [],
+    "categories": [
+      "生活消費",
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "松本清",
+    "aliases": [
+      "Matsumoto Kiyoshi",
+      "台灣松本清"
+    ],
+    "categories": [
+      "藥妝"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "日藥本舖",
+    "aliases": [
+      "日藥"
+    ],
+    "categories": [
+      "藥妝"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "丁丁藥妝",
+    "aliases": [
+      "丁丁"
+    ],
+    "categories": [
+      "藥妝"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "大樹藥局",
+    "aliases": [
+      "大樹"
+    ],
+    "categories": [
+      "藥妝"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "特力屋",
+    "aliases": [
+      "B&Q"
+    ],
+    "categories": [
+      "居家",
+      "生活百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "全國電子",
+    "aliases": [
+      "全國"
+    ],
+    "categories": [
+      "電器",
+      "生活百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "三井3C",
+    "aliases": [
+      "三井"
+    ],
+    "categories": [
+      "電器",
+      "生活百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "台灣大車隊",
+    "aliases": [
+      "55688"
+    ],
+    "categories": [
+      "交通"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "台鐵",
+    "aliases": [
+      "臺灣鐵路",
+      "火車",
+      "TRA"
+    ],
+    "categories": [
+      "交通",
+      "大眾運輸"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "嘟嘟房",
+    "aliases": [
+      "iParking"
+    ],
+    "categories": [
+      "交通"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "京站時尚廣場",
+    "aliases": [
+      "京站",
+      "Q square"
+    ],
+    "categories": [
+      "百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "美麗華百樂園",
+    "aliases": [
+      "美麗華",
+      "Miramar"
+    ],
+    "categories": [
+      "百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "宏匯廣場",
+    "aliases": [
+      "宏匯"
+    ],
+    "categories": [
+      "百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "三創生活園區",
+    "aliases": [
+      "三創",
+      "Syntrend"
+    ],
+    "categories": [
+      "百貨",
+      "電器"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "ATT 4 FUN",
+    "aliases": [
+      "ATT"
+    ],
+    "categories": [
+      "百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "中友百貨",
+    "aliases": [
+      "中友"
+    ],
+    "categories": [
+      "百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "屏東太平洋百貨",
+    "aliases": [
+      "太平洋百貨"
+    ],
+    "categories": [
+      "百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "85度C",
+    "aliases": [
+      "85C",
+      "85度c"
+    ],
+    "categories": [
+      "咖啡",
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "漢堡王",
+    "aliases": [
+      "Burger King"
+    ],
+    "categories": [
+      "餐飲",
+      "速食"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "屋馬燒肉",
+    "aliases": [
+      "屋馬",
+      "Umai"
+    ],
+    "categories": [
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "勝博殿",
+    "aliases": [
+      "Saboten"
+    ],
+    "categories": [
+      "餐飲",
+      "日系餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "大戶屋",
+    "aliases": [
+      "Ootoya"
+    ],
+    "categories": [
+      "餐飲",
+      "日系餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "bb.q CHICKEN",
+    "aliases": [
+      "bbq",
+      "bb.q"
+    ],
+    "categories": [
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "金色三麥",
+    "aliases": [
+      "SUNMAI"
+    ],
+    "categories": [
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "赤鬼炙燒牛排",
+    "aliases": [
+      "赤鬼"
+    ],
+    "categories": [
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "築間幸福鍋物",
+    "aliases": [
+      "築間"
+    ],
+    "categories": [
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "Tea-Top",
+    "aliases": [
+      "TeaTop",
+      "第一味"
+    ],
+    "categories": [
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "康青龍",
+    "aliases": [],
+    "categories": [
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "貢茶",
+    "aliases": [
+      "Gong Cha"
+    ],
+    "categories": [
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "FunNow",
+    "aliases": [
+      "funnow"
+    ],
+    "categories": [
+      "旅遊",
+      "生活消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "卡多摩",
+    "aliases": [
+      "卡多摩嬰童館"
+    ],
+    "categories": [
+      "生活百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "九乘九文具專家",
+    "aliases": [
+      "九乘九",
+      "9x9"
+    ],
+    "categories": [
+      "生活百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "寵物公園",
+    "aliases": [
+      "Pet Park"
+    ],
+    "categories": [
+      "寵物"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "格上租車",
+    "aliases": [
+      "格上"
+    ],
+    "categories": [
+      "交通",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "LOPIA",
+    "aliases": [
+      "lopia",
+      "樂比亞"
+    ],
+    "categories": [
+      "超市"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "迪卡儂",
+    "aliases": [
+      "Decathlon"
+    ],
+    "categories": [
+      "運動"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "全國特急電",
+    "aliases": [],
+    "categories": [
+      "電動車充電",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "路易莎咖啡",
+    "aliases": [
+      "路易莎",
+      "Louisa"
+    ],
+    "categories": [
+      "咖啡",
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "海底撈",
+    "aliases": [
+      "Haidilao"
+    ],
+    "categories": [
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "IKEA",
+    "aliases": [
+      "宜家家居",
+      "ikea"
+    ],
+    "categories": [
+      "居家",
+      "生活百貨"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "迷客夏",
+    "aliases": [
+      "Milksha"
+    ],
+    "categories": [
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "50嵐",
+    "aliases": [
+      "五十嵐"
+    ],
+    "categories": [
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "珍煮丹",
+    "aliases": [],
+    "categories": [
+      "餐飲"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
   }
 ]

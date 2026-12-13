@@ -33,7 +33,9 @@ def validate_with_jsonschema(data, schema, name: str) -> list[str]:
             "Missing required dependency 'jsonschema'. Run: pip install -r scripts/requirements.txt"
         ) from exc
 
-    validator = jsonschema.Draft7Validator(schema)
+    validator = jsonschema.Draft7Validator(
+        schema, format_checker=jsonschema.FormatChecker()
+    )
     errors = []
     for err in sorted(validator.iter_errors(data), key=lambda e: list(e.path)):
         loc = ".".join(str(p) for p in err.path) or "<root>"
@@ -130,11 +132,23 @@ def main() -> int:
     if len(card_ids) != len(cards):
         errors.append("[cards.json] Duplicate card id detected")
 
+    for card in cards:
+        rule_names = [r["name"] for r in card.get("rules", [])]
+        if len(set(rule_names)) != len(rule_names):
+            errors.append(
+                f"[cards.json] Card '{card['id']}' has duplicate rule names"
+            )
+
     campaign_ids = {c["id"] for c in campaigns}
     if len(campaign_ids) != len(campaigns):
         errors.append("[campaigns.json] Duplicate campaign id detected")
 
     for camp in campaigns:
+        period = camp.get("spendPeriod", {})
+        if period.get("start", "") > period.get("end", ""):
+            errors.append(
+                f"[campaigns.json] Campaign '{camp['id']}' has spendPeriod.start > spendPeriod.end"
+            )
         for cid in camp.get("applicableCardIds", []):
             if cid not in card_ids:
                 errors.append(

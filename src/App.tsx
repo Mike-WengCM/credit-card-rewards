@@ -66,6 +66,7 @@ function getInitialDark(): boolean {
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('search');
+  const [today, setToday] = useState<string>(() => getTaipeiToday());
   const [isDark, setIsDark] = useState<boolean>(() => getInitialDark());
   const [campaignStates, setCampaignStates] = useState<
     Record<string, CampaignUserStatus>
@@ -103,6 +104,24 @@ export function App() {
       // ignore storage errors
     }
   }, [isDark]);
+
+  useEffect(() => {
+    const syncToday = () => {
+      const current = getTaipeiToday();
+      setToday((prev) => (prev === current ? prev : current));
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncToday();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('focus', syncToday);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('focus', syncToday);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -145,7 +164,6 @@ export function App() {
   }, []);
 
   const pendingCount = useMemo(() => {
-    const today = getTaipeiToday();
     return allCampaigns.filter(
       (c) =>
         !c.newUserOnly &&
@@ -153,7 +171,7 @@ export function App() {
         c.registration.required &&
         (campaignStates[c.id] ?? 'pending') === 'pending'
     ).length;
-  }, [allCampaigns, campaignStates]);
+  }, [allCampaigns, campaignStates, today]);
 
   const handleUpdateStatus = useCallback((id: string, status: CampaignUserStatus) => {
     setCampaignStates((prev) => {
@@ -180,6 +198,13 @@ export function App() {
       setCustomCampaigns((prev) => {
         const next = prev.filter((c) => c.id !== id);
         saveCustomCampaigns(next);
+        return next;
+      });
+      setCampaignStates((prev) => {
+        if (!(id in prev)) return prev;
+        const next = { ...prev };
+        delete next[id];
+        saveCampaignStates(next);
         return next;
       });
       showToast('success', '已刪除自建活動');
@@ -278,6 +303,7 @@ export function App() {
             merchants={merchants}
             campaigns={allCampaigns}
             campaignStates={campaignStates}
+            today={today}
             backupRevision={backupRevision}
           />
         </div>
@@ -286,6 +312,7 @@ export function App() {
           <CampaignHubView
             campaigns={allCampaigns}
             campaignStates={campaignStates}
+            today={today}
             onUpdateStatus={handleUpdateStatus}
             onAddCustomCampaign={handleAddCustomCampaign}
             onDeleteCustomCampaign={handleDeleteCustomCampaign}

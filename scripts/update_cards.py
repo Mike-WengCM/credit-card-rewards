@@ -28,6 +28,7 @@ DEFAULT_HEADERS = {
     )
 }
 IMMUTABLE_CARD_FIELDS = ("id", "bank", "name", "tier", "network", "sourceUrl")
+TAIPEI_TZ = dt.timezone(dt.timedelta(hours=8))
 
 
 def _build_session(retries: int = 2):
@@ -53,11 +54,11 @@ def fetch_page_text(
     url: str, max_chars: int = 30000, verify_ssl: bool = True
 ) -> tuple[int, str]:
     """Fetch URL and extract readable text using verified TLS and retries."""
-    session = _build_session()
-    resp = session.get(url, timeout=25, verify=verify_ssl)
-    resp.encoding = resp.apparent_encoding or "utf-8"
-    status = resp.status_code
-    raw = resp.text
+    with _build_session() as session:
+        resp = session.get(url, timeout=25, verify=verify_ssl)
+        resp.encoding = resp.apparent_encoding or "utf-8"
+        status = resp.status_code
+        raw = resp.text
 
     try:
         from bs4 import BeautifulSoup  # type: ignore
@@ -181,11 +182,15 @@ def call_gemini_compare_batch(
         raise RuntimeError(f"Gemini returned invalid cards list for {bank}.")
 
     orig_by_id = {c["id"]: c for c in bank_cards}
+    seen_ids: set[str] = set()
     merged: list[dict] = []
     for item in updated:
         cid = item.get("id")
         if cid not in orig_by_id:
             raise RuntimeError(f"Gemini returned unexpected card id '{cid}' for {bank}.")
+        if cid in seen_ids:
+            raise RuntimeError(f"Gemini returned duplicate card id '{cid}' for {bank}.")
+        seen_ids.add(cid)
         orig = orig_by_id[cid]
         for field in IMMUTABLE_CARD_FIELDS:
             item[field] = orig[field]
@@ -210,7 +215,7 @@ def main() -> int:
 
     cards = json.loads(CARDS_PATH.read_text(encoding="utf-8"))
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-    today = dt.date.today()
+    today = dt.datetime.now(TAIPEI_TZ).date()
 
     exp_warnings = check_expiring_cards(cards, today)
     unique_urls = sorted({c["sourceUrl"] for c in cards})
@@ -253,20 +258,35 @@ def main() -> int:
 
     changelogs: list[str] = []
     updated_by_id: dict[str, dict] = {}
+    failed_banks: list[str] = []
 
     for bank in banks_in_order:
-        bank_changelog, bank_updated = call_gemini_compare_batch(
-            bank, cards_by_bank[bank], page_texts, schema, today.isoformat()
-        )
-        changelogs.append(bank_changelog)
-        for item in bank_updated:
-            updated_by_id[item["id"]] = item
+        try:
+            bank_changelog, bank_updated = call_gemini_compare_batch(
+                bank, cards_by_bank[bank], page_texts, schema, today.isoformat()
+            )
+            changelogs.append(bank_changelog)
+            for item in bank_updated:
+                updated_by_id[item["id"]] = item
+        except Exception as exc:
+            failed_banks.append(bank)
+            changelogs.append(
+                f"### {bank}\n- ⚠️ AI 比對失敗（已保留原設定，請人工複查）：{exc}"
+            )
+            for orig in cards_by_bank[bank]:
+                updated_by_id[orig["id"]] = orig
+
+    if len(failed_banks) == len(banks_in_order):
+        print("\n❌ 所有銀行皆比對失敗：\n" + "\n\n".join(changelogs), file=sys.stderr)
+        return 1
 
     new_cards = [updated_by_id[c["id"]] for c in cards]
 
     import jsonschema  # type: ignore
 
-    jsonschema.Draft7Validator(schema).validate(new_cards)
+    jsonschema.Draft7Validator(
+        schema, format_checker=jsonschema.FormatChecker()
+    ).validate(new_cards)
 
     has_changes = canonicalize(new_cards) != canonicalize(cards)
 

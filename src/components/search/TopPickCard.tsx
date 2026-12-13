@@ -54,9 +54,11 @@ export const TopPickCard: React.FC<TopPickCardProps> = ({ topPick }) => {
 
       {/* Breakdown */}
       <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
-        {topPick.card && (
+        {topPick.baseRule && (
           <span className="rounded-md bg-white/10 px-2 py-0.5 text-slate-200">
-            原卡 {topPick.baseRate}%
+            {topPick.baseEffectiveRate < topPick.baseRate
+              ? `原卡實領 ${topPick.baseEffectiveRate}%（名目 ${topPick.baseRate}% 已封頂）`
+              : `原卡 ${topPick.baseRate}%`}
           </span>
         )}
         {topPick.appliedCampaigns.map((ac) => {

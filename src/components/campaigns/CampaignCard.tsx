@@ -142,7 +142,7 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({
 
       {/* Action Buttons */}
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-        {status !== 'registered' && (
+        {c.registration.required && status !== 'registered' && (
           <button
             type="button"
             onClick={() => onUpdateStatus(c.id, 'registered')}
@@ -163,7 +163,8 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({
           </button>
         )}
 
-        {status !== 'pending' && (
+        {(status === 'skipped' ||
+          (c.registration.required && status !== 'pending')) && (
           <button
             type="button"
             onClick={() => onUpdateStatus(c.id, 'pending')}

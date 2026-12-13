@@ -3,16 +3,33 @@ import { X } from 'lucide-react';
 import { Campaign, PaymentMethod } from '../../types';
 import { getTaipeiToday } from '../../utils/date';
 
-const PAYMENT_OPTIONS: PaymentMethod[] = [
+const MOBILE_WALLET_OPTIONS: PaymentMethod[] = [
   'LINE Pay',
   'Pi 拍錢包',
   '街口支付',
   'icash Pay',
   '悠遊付',
+];
+
+const PAYMENT_OPTIONS: PaymentMethod[] = [
+  ...MOBILE_WALLET_OPTIONS,
   'Google Pay',
   'Samsung Pay',
   '實體卡',
   '線上刷卡',
+];
+
+const CATEGORY_OPTIONS = [
+  '一般消費',
+  '餐飲',
+  '超商',
+  '網購',
+  '藥妝',
+  '咖啡',
+  '交通',
+  '旅遊',
+  '百貨',
+  '生活百貨',
 ];
 
 interface QuickAddCampaignModalProps {
@@ -27,12 +44,17 @@ export const QuickAddCampaignModal: React.FC<QuickAddCampaignModalProps> = ({
   const today = getTaipeiToday();
   const [title, setTitle] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('LINE Pay');
+  const [category, setCategory] = useState<string>('一般消費');
   const [rate, setRate] = useState('5');
   const [cap, setCap] = useState('100');
   const [minSpend, setMinSpend] = useState('');
   const [endDate, setEndDate] = useState(today);
   const [merchantText, setMerchantText] = useState('');
   const [bankAccountOnly, setBankAccountOnly] = useState(false);
+
+  const availablePayments = bankAccountOnly
+    ? MOBILE_WALLET_OPTIONS
+    : PAYMENT_OPTIONS;
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -56,6 +78,10 @@ export const QuickAddCampaignModal: React.FC<QuickAddCampaignModalProps> = ({
     const parsedRate = rate ? Number(rate) : 0;
     const parsedCap = cap ? Number(cap) : null;
     const parsedMinSpend = minSpend ? Number(minSpend) : null;
+    const safeEndDate = endDate && endDate >= today ? endDate : today;
+    const resolvedPayment = availablePayments.includes(paymentMethod)
+      ? paymentMethod
+      : availablePayments[0];
 
     const campaign: Campaign = {
       id: `custom-${Date.now()}`,
@@ -63,12 +89,12 @@ export const QuickAddCampaignModal: React.FC<QuickAddCampaignModalProps> = ({
       title: title.trim(),
       bank: null,
       applicableCardIds: [],
-      paymentMethods: [paymentMethod],
+      paymentMethods: [resolvedPayment],
       fundingRequirement: bankAccountOnly ? 'bank_account_only' : 'any',
       activationType: 'coupon',
       stackable: !bankAccountOnly,
       newUserOnly: false,
-      spendPeriod: { start: today, end: endDate || today },
+      spendPeriod: { start: today, end: safeEndDate },
       registration: {
         required: false,
         openAt: null,
@@ -79,7 +105,7 @@ export const QuickAddCampaignModal: React.FC<QuickAddCampaignModalProps> = ({
         appPathHint: null,
       },
       region: ['台灣'],
-      categories: merchants.length > 0 ? [] : ['一般消費'],
+      categories: [category],
       merchants,
       minSpend:
         parsedMinSpend !== null && Number.isFinite(parsedMinSpend) && parsedMinSpend >= 0
@@ -129,10 +155,14 @@ export const QuickAddCampaignModal: React.FC<QuickAddCampaignModalProps> = ({
 
         <form onSubmit={handleSubmit} className="mt-3 space-y-3 text-xs">
           <div>
-            <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
+            <label
+              htmlFor="quick-add-title"
+              className="mb-1 block font-medium text-slate-700 dark:text-slate-300"
+            >
               活動名稱 *
             </label>
             <input
+              id="quick-add-title"
               required
               autoFocus
               value={title}
@@ -142,17 +172,21 @@ export const QuickAddCampaignModal: React.FC<QuickAddCampaignModalProps> = ({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="quick-add-payment"
+                className="mb-1 block font-medium text-slate-700 dark:text-slate-300"
+              >
                 適用支付
               </label>
               <select
+                id="quick-add-payment"
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                className="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-base focus:border-slate-900 focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="w-full rounded-xl border border-slate-200 px-2 py-2 text-base focus:border-slate-900 focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               >
-                {PAYMENT_OPTIONS.map((p) => (
+                {availablePayments.map((p) => (
                   <option key={p} value={p}>
                     {p}
                   </option>
@@ -160,24 +194,53 @@ export const QuickAddCampaignModal: React.FC<QuickAddCampaignModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="quick-add-category"
+                className="mb-1 block font-medium text-slate-700 dark:text-slate-300"
+              >
+                消費分類
+              </label>
+              <select
+                id="quick-add-category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-2 py-2 text-base focus:border-slate-900 focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              >
+                {CATEGORY_OPTIONS.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor="quick-add-end-date"
+                className="mb-1 block font-medium text-slate-700 dark:text-slate-300"
+              >
                 截止日期
               </label>
               <input
+                id="quick-add-end-date"
                 type="date"
+                min={today}
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-base focus:border-slate-900 focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="w-full rounded-xl border border-slate-200 px-2 py-2 text-base focus:border-slate-900 focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="quick-add-rate"
+                className="mb-1 block font-medium text-slate-700 dark:text-slate-300"
+              >
                 加碼 %
               </label>
               <input
+                id="quick-add-rate"
                 type="number"
                 step="0.1"
                 min={0}
@@ -187,10 +250,14 @@ export const QuickAddCampaignModal: React.FC<QuickAddCampaignModalProps> = ({
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="quick-add-cap"
+                className="mb-1 block font-medium text-slate-700 dark:text-slate-300"
+              >
                 回饋上限
               </label>
               <input
+                id="quick-add-cap"
                 type="number"
                 min={0}
                 value={cap}
@@ -199,10 +266,14 @@ export const QuickAddCampaignModal: React.FC<QuickAddCampaignModalProps> = ({
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="quick-add-min-spend"
+                className="mb-1 block font-medium text-slate-700 dark:text-slate-300"
+              >
                 低消門檻
               </label>
               <input
+                id="quick-add-min-spend"
                 type="number"
                 min={0}
                 value={minSpend}
@@ -214,10 +285,14 @@ export const QuickAddCampaignModal: React.FC<QuickAddCampaignModalProps> = ({
           </div>
 
           <div>
-            <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
-              指定店家（選填，用逗號分隔；留空套用一般消費）
+            <label
+              htmlFor="quick-add-merchants"
+              className="mb-1 block font-medium text-slate-700 dark:text-slate-300"
+            >
+              指定店家（選填，用逗號分隔；留空套用所選分類）
             </label>
             <input
+              id="quick-add-merchants"
               value={merchantText}
               onChange={(e) => setMerchantText(e.target.value)}
               placeholder="例如：7-ELEVEN, 星巴克"
@@ -229,7 +304,13 @@ export const QuickAddCampaignModal: React.FC<QuickAddCampaignModalProps> = ({
             <input
               type="checkbox"
               checked={bankAccountOnly}
-              onChange={(e) => setBankAccountOnly(e.target.checked)}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setBankAccountOnly(checked);
+                if (checked && !MOBILE_WALLET_OPTIONS.includes(paymentMethod)) {
+                  setPaymentMethod('LINE Pay');
+                }
+              }}
               className="h-4 w-4 rounded border-slate-300"
             />
             <span>僅限銀行帳戶／錢包扣款（不與信用卡疊加）</span>

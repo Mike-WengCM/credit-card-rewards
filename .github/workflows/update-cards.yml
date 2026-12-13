@@ -45,10 +45,11 @@ jobs:
         run: python scripts/validate_data.py
 
       - name: Create Pull Request
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+        if: ${{ github.event.inputs.dry_run != 'true' && hashFiles('UPDATE_REPORT.md') != '' }}
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          add-paths: data/cards.json
           commit-message: 'chore: semi-annual credit card rules update'
           title: 'chore: 半年信用卡權益比對更新'
           body-path: UPDATE_REPORT.md

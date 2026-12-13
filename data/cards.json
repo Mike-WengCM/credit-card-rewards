@@ -12,7 +12,7 @@
       "繳稅",
       "公用事業代繳",
       "全聯",
-      "超商非指定支付",
+      "超商",
       "特約商店分期"
     ],
     "prerequisites": [
@@ -288,17 +288,15 @@
         ]
       },
       {
-        "name": "LINE Pay 直給加碼：寵物公園／格上租車（8%）",
+        "name": "LINE Pay 直給加碼：寵物公園（8%）",
         "region": [
           "台灣"
         ],
         "categories": [
-          "寵物",
-          "交通"
+          "寵物"
         ],
         "merchants": [
-          "寵物公園",
-          "格上租車"
+          "寵物公園"
         ],
         "paymentMethods": [
           "LINE Pay"
@@ -309,7 +307,30 @@
         "minSpend": null,
         "requiresRegistration": false,
         "notes": [
-          "寵物公園每月上限 140 點；格上租車限 VISA 卡，每月上限 250 點"
+          "綁定 LINE Pay 支付享最高 8%（每月上限 140 點）"
+        ]
+      },
+      {
+        "name": "LINE Pay 直給加碼：格上租車（8%）",
+        "region": [
+          "台灣"
+        ],
+        "categories": [
+          "交通"
+        ],
+        "merchants": [
+          "格上租車"
+        ],
+        "paymentMethods": [
+          "LINE Pay"
+        ],
+        "rate": 8.0,
+        "capRate": 7.0,
+        "monthlyCap": 250,
+        "minSpend": null,
+        "requiresRegistration": false,
+        "notes": [
+          "格上租車限 LINE Pay VISA 卡，每月上限 250 點"
         ]
       },
       {
@@ -1463,7 +1484,7 @@
         "minSpend": null,
         "requiresRegistration": false,
         "notes": [
-          "指定五大旅遊場景 6% 現金回饋，每月上限 300 元（月刷 5,000 元封頂）；注意台灣高鐵官網購票已不在交通白名單內",
+          "指定五大旅遊場景 6% 現金回饋（含基本 1% 無上限 + 加碼 5% 每月上限 300 元，月刷 6,000 元封頂）；注意台灣高鐵官網購票已不在交通白名單內",
           "當月累積滿 NT$5,000 且跨 3 個以上場景可再享任務加贈 NT$250（最高相當 11%，限量）"
         ]
       },

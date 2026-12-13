@@ -10,7 +10,9 @@ import {
   Merchant,
 } from '../types';
 import {
+  buildMerchantSearchIndex,
   buildSearchableMerchants,
+  matchIndexedMerchants,
   matchMerchants,
   recommendOptions,
   recommendSchedulePreviewOptions,
@@ -474,5 +476,121 @@ describe('searchEngine regression suite', () => {
     });
     expect(bundle.recommendations.find((r) => r.card?.id === 'ubot-laidian')?.effectiveRate).toBe(2);
     expect(bundle.schedulePreviewOptions.find((r) => r.card?.id === 'ubot-laidian')?.effectiveRate).toBe(7);
+  });
+
+  it('surfaces auto-topup 10% campaigns on convenience stores and excludes uniopen outside 7-ELEVEN', () => {
+    const familymart = findMerchant('全家便利商店');
+    const fmRes = recommendOptions(cards, campaigns, {}, {
+      merchant: familymart,
+      categories: familymart.categories,
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    const jcb = fmRes.find((r) => r.card?.id === 'ctbc-linepay-jcb');
+    expect(jcb?.effectiveRate).toBe(10);
+    expect(jcb?.paymentMethods).toContain('悠遊卡自動加值');
+    expect(fmRes.find((r) => r.card?.id === 'ctbc-uniopen')).toBeUndefined();
+  });
+
+  it('does not contaminate non-convenience-store merchants with 超商 or mix 寵物公園/格上租車', () => {
+    const umai = findMerchant('屋馬燒肉');
+    const umaiRes = recommendOptions(cards, campaigns, {}, {
+      merchant: umai,
+      categories: umai.categories,
+      region: '台灣',
+      amount: 1000,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    expect(umaiRes.find((r) => r.card?.id === 'ubot-laidian')?.effectiveRate).toBeGreaterThanOrEqual(1);
+
+    const petPark = findMerchant('寵物公園');
+    expect(petPark.categories).not.toContain('交通');
+    const petRes = recommendOptions(cards, campaigns, {}, {
+      merchant: petPark,
+      categories: petPark.categories,
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: false,
+      today: '2026-12-11',
+    });
+    const visaPet = petRes.find((r) => r.card?.id === 'ctbc-linepay-visa');
+    expect(visaPet?.effectiveRate).toBe(8);
+    expect(visaPet?.baseRule?.monthlyCap).toBe(140);
+
+    const carPlus = findMerchant('格上租車');
+    const carRes = recommendOptions(cards, campaigns, {}, {
+      merchant: carPlus,
+      categories: carPlus.categories,
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: false,
+      today: '2026-12-11',
+    });
+    const visaCar = carRes.find((r) => r.card?.id === 'ctbc-linepay-visa');
+    expect(visaCar?.effectiveRate).toBe(8);
+    expect(visaCar?.baseRule?.monthlyCap).toBe(250);
+
+    const customMerchants = buildSearchableMerchants([], [
+      {
+        ...cards[0],
+        excludedCategories: ['超商'],
+        rules: [
+          {
+            name: 'mixed',
+            region: ['台灣'],
+            categories: ['超商', '餐飲'],
+            merchants: ['未建檔餐廳'],
+            paymentMethods: ['實體卡'],
+            rate: 3,
+            monthlyCap: null,
+            requiresRegistration: false,
+            notes: [],
+          },
+        ],
+      },
+    ], []);
+    expect(customMerchants.find((m) => m.name === '未建檔餐廳')?.categories).toEqual(['餐飲']);
+  });
+
+  it('omits campaigns and standalone promos when amount is below minSpend', () => {
+    const seven = findMerchant('7-ELEVEN');
+    const smallRes = recommendOptions(cards, campaigns, {}, {
+      merchant: seven,
+      categories: seven.categories,
+      region: '台灣',
+      amount: 100,
+      includeUnregistered: true,
+      today: '2026-12-05', // 5th of month (jkopay minSpend 500) and weekend/Saturday
+    });
+    const uniopen = smallRes.find((r) => r.card?.id === 'ctbc-uniopen');
+    expect(uniopen?.effectiveRate).toBe(3);
+    expect(uniopen?.appliedCampaigns).toHaveLength(0);
+    const jko = smallRes.find((r) => r.id.includes('jkopay-day5-member-2026'));
+    expect(jko).toBeUndefined();
+  });
+
+  it('tracks baseEffectiveRate separately from nominal baseRate when capped', () => {
+    const m = findMerchant('鬍鬚張');
+    const res = recommendOptions(cards, campaigns, {}, {
+      merchant: m,
+      categories: m.categories,
+      region: '台灣',
+      amount: 30000,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    const allme = res.find((r) => r.card?.id === 'ctbc-allme');
+    expect(allme?.baseRate).toBe(3);
+    expect(allme?.baseEffectiveRate).toBe(2);
+    expect(allme?.effectiveRate).toBe(2);
+  });
+
+  it('matches via pre-built merchant search index', () => {
+    const index = buildMerchantSearchIndex(allMerchants);
+    const spaced = matchIndexedMerchants('7 11', index);
+    expect(spaced[0]?.name).toBe('7-ELEVEN');
   });
 });

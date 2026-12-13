@@ -84,8 +84,10 @@
             "monthlyMinSpend": { "type": ["number", "null"], "minimum": 0 },
             "requiresRegistration": { "type": "boolean" },
             "newUserOnly": { "type": "boolean" },
-            "activeSchedule": {
+        "activeSchedule": {
               "type": ["object", "null"],
+              "additionalProperties": false,
+              "required": ["label"],
               "properties": {
                 "evenDaysOnly": { "type": "boolean" },
                 "weekdays": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 6 } },
@@ -94,9 +96,11 @@
               }
             },
             "notes": { "type": "array", "items": { "type": "string" } }
-          }
+          },
+          "additionalProperties": false
         }
       }
-    }
+    },
+    "additionalProperties": false
   }
 }

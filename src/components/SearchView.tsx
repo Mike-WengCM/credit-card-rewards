@@ -19,10 +19,12 @@ import {
 } from '../types';
 import brandGroupsData from '../../data/brandGroups.json';
 import {
+  buildMerchantSearchIndex,
   buildSearchableMerchants,
-  matchMerchants,
+  matchIndexedMerchants,
   recommendWithSchedulePreview,
 } from '../engine/searchEngine';
+import { getTaipeiToday } from '../utils/date';
 import {
   loadMerchantHabits,
   loadRewardPreference,
@@ -37,6 +39,7 @@ interface SearchViewProps {
   merchants: Merchant[];
   campaigns: Campaign[];
   campaignStates: Record<string, CampaignUserStatus>;
+  today?: string;
   backupRevision?: number;
 }
 
@@ -63,8 +66,10 @@ export const SearchView: React.FC<SearchViewProps> = ({
   merchants,
   campaigns,
   campaignStates,
+  today,
   backupRevision = 0,
 }) => {
+  const activeToday = today ?? getTaipeiToday();
   const [query, setQuery] = useState('');
   const [selectedMerchant, setSelectedMerchant] = useState<Merchant | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('一般消費');
@@ -122,6 +127,11 @@ export const SearchView: React.FC<SearchViewProps> = ({
     [searchableMerchants]
   );
 
+  const merchantSearchIndex = useMemo(
+    () => buildMerchantSearchIndex(searchableMerchants),
+    [searchableMerchants]
+  );
+
   const topHabitMerchants = useMemo(() => {
     return Object.entries(merchantHabits)
       .sort((a, b) => b[1].count - a[1].count)
@@ -133,8 +143,8 @@ export const SearchView: React.FC<SearchViewProps> = ({
   const deferredQuery = useDeferredValue(query);
   const suggestions = useMemo(() => {
     if (selectedMerchant || !deferredQuery.trim()) return [];
-    return matchMerchants(deferredQuery, searchableMerchants).slice(0, 8);
-  }, [deferredQuery, searchableMerchants, selectedMerchant]);
+    return matchIndexedMerchants(deferredQuery, merchantSearchIndex).slice(0, 8);
+  }, [deferredQuery, merchantSearchIndex, selectedMerchant]);
 
   useEffect(() => {
     setActiveSuggestionIdx(-1);
@@ -158,6 +168,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
       amount: deferredAmount,
       includeUnregistered,
       rewardPreference,
+      today: activeToday,
     });
   }, [
     cards,
@@ -170,6 +181,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
     deferredAmount,
     includeUnregistered,
     rewardPreference,
+    activeToday,
   ]);
 
   const handleSelectMerchant = (m: Merchant) => {
@@ -190,6 +202,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
   const handleClearMerchant = () => {
     setSelectedMerchant(null);
     setQuery('');
+    setRegion('台灣');
     setChannel('any');
     setIsDropdownOpen(false);
     setActiveSuggestionIdx(-1);
@@ -270,7 +283,11 @@ export const SearchView: React.FC<SearchViewProps> = ({
             onChange={(e) => {
               setQuery(e.target.value);
               setIsDropdownOpen(true);
-              if (selectedMerchant) setSelectedMerchant(null);
+              if (selectedMerchant) {
+                setSelectedMerchant(null);
+                setRegion('台灣');
+                setChannel('any');
+              }
             }}
             onKeyDown={handleSearchKeyDown}
             placeholder="輸入店家名稱（如 7-11、星巴克、momo、唐吉訶德）"
@@ -510,9 +527,14 @@ export const SearchView: React.FC<SearchViewProps> = ({
       {/* #1 Top Pick */}
       {topPick ? (
         <TopPickCard topPick={topPick} />
-      ) : (
+      ) : accountPaymentRecommendations.length === 0 &&
+        schedulePreviewOptions.length === 0 ? (
         <div className="rounded-2xl bg-white p-6 text-center text-sm text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:ring-slate-800">
           找不到符合條件的推薦組合，請調整地區或分類試試。
+        </div>
+      ) : (
+        <div className="rounded-2xl bg-white p-4 text-center text-xs text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:ring-slate-800">
+          此條件無適用信用卡回饋，請參考下方行動支付帳戶或特定日優惠。
         </div>
       )}
 

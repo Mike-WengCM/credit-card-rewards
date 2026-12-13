@@ -136,4 +136,46 @@ describe('utils/storage', () => {
     expect(exported.rewardPreference).toBe('cash');
     expect(exported.merchantHabits?.['7-ELEVEN']?.count).toBe(3);
   });
+
+  it('fills safe defaults for partial custom campaigns and rejects invalid paymentMethods', () => {
+    const rawJson = `{
+      "version": 1,
+      "exportedAt": "2026-12-12T00:00:00Z",
+      "campaignStates": {
+        "__proto__": "registered",
+        "c-ok": "registered"
+      },
+      "customCampaigns": [
+        {
+          "id": "partial-1",
+          "title": "精簡自建活動",
+          "paymentMethods": ["LINE Pay"],
+          "spendPeriod": { "start": "2026-12-01", "end": "2026-12-31" },
+          "rate": -5
+        }
+      ]
+    }`;
+
+    const restored = importUserBackup(rawJson);
+    expect(Object.prototype.hasOwnProperty.call(restored.campaignStates, '__proto__')).toBe(false);
+    expect(restored.campaignStates['c-ok']).toBe('registered');
+    expect(restored.customCampaigns[0].applicableCardIds).toEqual([]);
+    expect(restored.customCampaigns[0].notes).toEqual([]);
+    expect(restored.customCampaigns[0].rate).toBeNull();
+
+    const invalidPmPayload = {
+      version: 1,
+      exportedAt: '2026-12-12T00:00:00Z',
+      campaignStates: {},
+      customCampaigns: [
+        {
+          id: 'bad-pm',
+          title: '無效支付',
+          paymentMethods: ['不存在的支付'],
+          spendPeriod: { start: '2026-12-01', end: '2026-12-31' },
+        },
+      ],
+    };
+    expect(() => importUserBackup(JSON.stringify(invalidPmPayload))).toThrow();
+  });
 });

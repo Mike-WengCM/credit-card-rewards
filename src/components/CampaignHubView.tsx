@@ -9,6 +9,7 @@ import { QuickAddCampaignModal } from './campaigns/QuickAddCampaignModal';
 interface CampaignHubViewProps {
   campaigns: Campaign[];
   campaignStates: Record<string, CampaignUserStatus>;
+  today?: string;
   onUpdateStatus: (id: string, status: CampaignUserStatus) => void;
   onAddCustomCampaign: (campaign: Campaign) => void;
   onDeleteCustomCampaign: (id: string) => void;
@@ -22,6 +23,7 @@ interface CampaignHubViewProps {
 export const CampaignHubView: React.FC<CampaignHubViewProps> = ({
   campaigns,
   campaignStates,
+  today,
   onUpdateStatus,
   onAddCustomCampaign,
   onDeleteCustomCampaign,
@@ -37,7 +39,7 @@ export const CampaignHubView: React.FC<CampaignHubViewProps> = ({
   const [showExpired, setShowExpired] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const today = getTaipeiToday();
+  const activeToday = today ?? getTaipeiToday();
 
   const sourceFilters = useMemo(() => {
     const banks = Array.from(
@@ -62,23 +64,26 @@ export const CampaignHubView: React.FC<CampaignHubViewProps> = ({
         }
       }
       if (onlyRequireReg && !c.registration.required) return false;
-      if (c.spendPeriod.end < today) {
+      if (c.spendPeriod.end < activeToday) {
         expiredCount += 1;
         if (!showExpired) return false;
       }
       return true;
     });
     return { visibleCampaigns: filtered, expiredHiddenCount: expiredCount };
-  }, [campaigns, sourceFilter, onlyRequireReg, showExpired, today]);
+  }, [campaigns, sourceFilter, onlyRequireReg, showExpired, activeToday]);
 
   const grouped = useMemo(
     () => ({
       pending: visibleCampaigns.filter(
-        (c) => (campaignStates[c.id] ?? 'pending') === 'pending'
+        (c) =>
+          c.registration.required &&
+          (campaignStates[c.id] ?? 'pending') === 'pending'
       ),
-      registered: visibleCampaigns.filter(
-        (c) => campaignStates[c.id] === 'registered'
-      ),
+      registered: visibleCampaigns.filter((c) => {
+        const st = campaignStates[c.id] ?? 'pending';
+        return st === 'registered' || (!c.registration.required && st === 'pending');
+      }),
       skipped: visibleCampaigns.filter(
         (c) => campaignStates[c.id] === 'skipped'
       ),
@@ -149,7 +154,7 @@ export const CampaignHubView: React.FC<CampaignHubViewProps> = ({
           <input
             ref={fileInputRef}
             type="file"
-            accept="application/json"
+            accept=".json,application/json"
             onChange={handleImportFile}
             className="hidden"
           />
@@ -204,7 +209,7 @@ export const CampaignHubView: React.FC<CampaignHubViewProps> = ({
         {(
           [
             ['pending', `待登錄／領券 (${grouped.pending.length})`],
-            ['registered', `已登錄進行中 (${grouped.registered.length})`],
+            ['registered', `進行中／已登錄 (${grouped.registered.length})`],
             ['skipped', `略過 (${grouped.skipped.length})`],
           ] as const
         ).map(([key, label]) => (
@@ -235,7 +240,7 @@ export const CampaignHubView: React.FC<CampaignHubViewProps> = ({
               key={c.id}
               campaign={c}
               status={campaignStates[c.id] ?? 'pending'}
-              isExpired={c.spendPeriod.end < today}
+              isExpired={c.spendPeriod.end < activeToday}
               onUpdateStatus={onUpdateStatus}
               onDeleteCustomCampaign={onDeleteCustomCampaign}
             />
