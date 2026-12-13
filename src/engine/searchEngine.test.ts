@@ -478,7 +478,7 @@ describe('searchEngine regression suite', () => {
     expect(bundle.schedulePreviewOptions.find((r) => r.card?.id === 'ubot-laidian')?.effectiveRate).toBe(7);
   });
 
-  it('surfaces auto-topup 10% campaigns on convenience stores and excludes uniopen outside 7-ELEVEN', () => {
+  it('excludes uniopen outside 7-ELEVEN and does not surface removed auto-topup rules/campaigns', () => {
     const familymart = findMerchant('全家便利商店');
     const fmRes = recommendOptions(cards, campaigns, {}, {
       merchant: familymart,
@@ -488,10 +488,21 @@ describe('searchEngine regression suite', () => {
       includeUnregistered: true,
       today: '2026-12-11',
     });
-    const jcb = fmRes.find((r) => r.card?.id === 'ctbc-linepay-jcb');
-    expect(jcb?.effectiveRate).toBe(10);
-    expect(jcb?.paymentMethods).toContain('悠遊卡自動加值');
     expect(fmRes.find((r) => r.card?.id === 'ctbc-uniopen')).toBeUndefined();
+    const transitRes = recommendOptions(cards, campaigns, {}, {
+      categories: ['大眾運輸'],
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    for (const list of [fmRes, transitRes]) {
+      expect(
+        list.some((r) =>
+          r.paymentMethods.some((pm) => pm.includes('自動加值'))
+        )
+      ).toBe(false);
+    }
   });
 
   it('does not contaminate non-convenience-store merchants with 超商 or mix 寵物公園/格上租車', () => {

@@ -14,7 +14,7 @@
 | **Phase 2：前端查詢引擎與介面** | React + TypeScript + Tailwind CSS（零閃爍深色／淺色模式、店家／集團／正規化匹配、鍵盤下拉導覽、分頁狀態保留、Toast 通知、活動中心與完整備份匯出匯入） | ✅ 完成 |
 | **Phase 3：PWA 與 GitHub Pages** | `vite-plugin-pwa`（`prompt` 模式離線快取與新版更新提示）、Android PWA 圖示與 Manifest、`deploy.yml` 自動執行資料驗證、Vitest 測試與部署 | ✅ 完成 |
 | **Phase 4：半年半自動更新管線** | `update_cards.py`（預設 TLS 驗證、並發抓取與重試、依銀行分批 Gemini AI 比對 + 不可變欄位保護）與 `update-cards.yml`（每年 1/2、7/2 排程自動發 PR） | ✅ 完成 |
-| **近期精準化與架構優化** | 統一 `Asia/Taipei` 跨日同步與建置日期、自動加值活動納入查詢、低消門檻精準過濾、店家分類純淨化與預建搜尋索引、`ErrorBoundary` 異常復原、嚴格 JSON Schema (`additionalProperties: false` + `FormatChecker`) 與 Vitest 測試強化 | ✅ 完成 |
+| **近期精準化與架構優化** | 統一 `Asia/Taipei` 跨日同步與建置日期、低消門檻精準過濾、店家分類純淨化與預建搜尋索引、`ErrorBoundary` 異常復原、嚴格 JSON Schema (`additionalProperties: false` + `FormatChecker`) 與 Vitest 測試強化 | ✅ 完成 |
 
 ---
 
@@ -30,7 +30,7 @@
 │   ├── cards.json                   # 11 張信用卡常駐回饋規則
 │   ├── merchants.json               # 112 家常用店家別名、分類與支付限制
 │   ├── brandGroups.json             # 4 個餐飲集團子品牌對應（王品／三商／輕井澤／欣葉集團）
-│   ├── campaigns.json               # 17 項銀行登錄與行動支付活動（非新戶）
+│   ├── campaigns.json               # 15 項銀行登錄與行動支付活動（非新戶，排除電子票證自動加值）
 │   └── schemas/                     # JSON Schema 定義檔（嚴格欄位與格式驗證，供前端與 AI 更新使用）
 │       ├── cards.schema.json
 │       ├── merchants.schema.json
@@ -67,9 +67,9 @@
   - **中國信託**：uniopen 聯名卡、LINE Pay VISA 無限卡、LINE Pay JCB 極緻卡、ALL ME 卡
   - **台北富邦**：富邦 J 卡、數位生活卡（停發）
   - **聯邦銀行**：賴點卡、吉鶴卡、M 卡、LINE Bank 聯名卡、綠卡
-- **行動支付（7 種，Android 為主）**：LINE Pay、Pi 拍錢包、街口支付、icash Pay、悠遊付、Google Pay、Samsung Pay（含實體卡、線上刷卡與自動加值）。
+- **行動支付（7 種，Android 為主）**：LINE Pay、Pi 拍錢包、街口支付、icash Pay、悠遊付、Google Pay、Samsung Pay（含實體卡、線上刷卡；已排除不使用的悠遊卡／一卡通／icash2.0 自動加值）。
 - **查詢引擎與顯示功能**：
-  - **精準白名單、自動加值與排除清單**：支援 112 家店家別名、空白／連字號正規化與預建搜尋索引、集團子品牌與集團名稱搜尋（王品／三商／輕井澤／欣葉集團）、`excludedMerchants` 過濾，並將「悠遊卡／icash2.0 自動加值」活動納入 3 秒查詢推薦；僅查分類時亦會顯示指定白名單提示與可展開名單。
+  - **精準白名單與排除清單**：支援 112 家店家別名、空白／連字號正規化與預建搜尋索引、集團子品牌與集團名稱搜尋（王品／三商／輕井澤／欣葉集團）與 `excludedMerchants` 過濾（已排除不使用的悠遊卡／一卡通／icash2.0 自動加值規則與活動）；僅查分類時亦會顯示指定白名單提示與可展開名單。
   - **時間／星期自動判斷與跨日同步**：支援 `activeSchedule`（偶數日、指定星期、每月指定日），統一依台灣時間（`Asia/Taipei`）與 UTC 日曆星期判斷當日適用性，PWA 回到前景時自動同步跨日狀態，並於查詢條件確實命中時才計算特定日預覽。
   - **精準封頂、低消過濾與排序邏輯**：支援 `capRate` 區分無上限基本回饋與加碼上限（首選卡片亦會標示原卡封頂後實領率）；輸入金額未達 `minSpend` 時自動排除未達門檻之活動，避免誤顯示 `+0%`；多個不可疊加活動 (`stackable: false`) 僅取單一最優；同回饋率時依「無月累積低消（`monthlyMinSpend`）＞無單筆低消（`minSpend`）＞偏好幣別」排序。
   - **流暢無障礙與穩定介面**：**信用卡回饋**與**純錢包／銀行帳戶扣款優惠**分離顯示；支援鍵盤上下選單與外部點擊關閉、清除／重設店家時自動重設地區與通路、切換分頁保留查詢條件、一般 1% 保底卡自動收合、**常用店家紀錄**、零閃爍**深色／淺色模式**，以及 `ErrorBoundary` 異常復原介面。

@@ -490,30 +490,6 @@
         "notes": [
           "1% LINE POINTS 回饋無上限"
         ]
-      },
-      {
-        "name": "一卡通大眾運輸",
-        "region": [
-          "台灣"
-        ],
-        "categories": [
-          "交通",
-          "大眾運輸"
-        ],
-        "merchants": [],
-        "excludedMerchants": [
-          "台灣高鐵"
-        ],
-        "paymentMethods": [
-          "一卡通自動加值"
-        ],
-        "rate": 1.0,
-        "monthlyCap": null,
-        "minSpend": null,
-        "requiresRegistration": false,
-        "notes": [
-          "一卡通儲值金支付全台大眾運輸（高鐵除外）享 1% 回饋"
-        ]
       }
     ]
   },
@@ -737,30 +713,6 @@
         "requiresRegistration": false,
         "notes": [
           "1% LINE POINTS 回饋無上限"
-        ]
-      },
-      {
-        "name": "一卡通大眾運輸",
-        "region": [
-          "台灣"
-        ],
-        "categories": [
-          "交通",
-          "大眾運輸"
-        ],
-        "merchants": [],
-        "excludedMerchants": [
-          "台灣高鐵"
-        ],
-        "paymentMethods": [
-          "一卡通自動加值"
-        ],
-        "rate": 1.0,
-        "monthlyCap": null,
-        "minSpend": null,
-        "requiresRegistration": false,
-        "notes": [
-          "一卡通儲值金支付全台大眾運輸（高鐵除外）享 1% 回饋"
         ]
       }
     ]
@@ -1827,27 +1779,6 @@
         "requiresRegistration": false,
         "notes": [
           "含基本 1% + 綠色通路加碼 5%（加碼上限每月 NT$300，約月刷 6,000 元封頂）"
-        ]
-      },
-      {
-        "name": "一卡通自動加值（每筆贈 NT$10 iPASS MONEY）",
-        "region": [
-          "台灣"
-        ],
-        "categories": [
-          "交通",
-          "大眾運輸"
-        ],
-        "merchants": [],
-        "paymentMethods": [
-          "一卡通自動加值"
-        ],
-        "rate": 2.0,
-        "monthlyCap": 50,
-        "minSpend": null,
-        "requiresRegistration": false,
-        "notes": [
-          "一卡通自動加值每筆贈 NT$10 iPASS MONEY（等同 2%，每月上限 NT$50，需電子帳單且有總名額限制）"
         ]
       },
       {
