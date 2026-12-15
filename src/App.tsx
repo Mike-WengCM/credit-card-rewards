@@ -21,10 +21,16 @@ import {
   Merchant,
   PaymentMethod,
 } from './types';
-import { getTaipeiToday } from './utils/date';
 import {
+  getCampaignPeriodKey,
+  getTaipeiToday,
+  resetStaleCampaignStates,
+} from './utils/date';
+import {
+  loadCampaignStatePeriods,
   loadCampaignStates,
   loadCustomCampaigns,
+  saveCampaignStatePeriods,
   saveCampaignStates,
   saveCustomCampaigns,
 } from './utils/storage';
@@ -71,6 +77,9 @@ export function App() {
   const [campaignStates, setCampaignStates] = useState<
     Record<string, CampaignUserStatus>
   >(() => loadCampaignStates());
+  const [campaignStatePeriods, setCampaignStatePeriods] = useState<
+    Record<string, string>
+  >(() => loadCampaignStatePeriods());
   const [customCampaigns, setCustomCampaigns] = useState<Campaign[]>(() =>
     loadCustomCampaigns()
   );
@@ -146,6 +155,23 @@ export function App() {
     [customCampaigns]
   );
 
+  useEffect(() => {
+    const result = resetStaleCampaignStates(
+      allCampaigns,
+      campaignStates,
+      campaignStatePeriods,
+      today
+    );
+    if (result.statesChanged) {
+      setCampaignStates(result.states);
+      saveCampaignStates(result.states);
+    }
+    if (result.periodsChanged) {
+      setCampaignStatePeriods(result.periods);
+      saveCampaignStatePeriods(result.periods);
+    }
+  }, [allCampaigns, campaignStates, campaignStatePeriods, today]);
+
   const mobilePaymentCount = useMemo(() => {
     const pms = new Set<PaymentMethod>();
     for (const card of cards) {
@@ -173,13 +199,30 @@ export function App() {
     ).length;
   }, [allCampaigns, campaignStates, today]);
 
-  const handleUpdateStatus = useCallback((id: string, status: CampaignUserStatus) => {
-    setCampaignStates((prev) => {
-      const next = { ...prev, [id]: status };
-      saveCampaignStates(next);
-      return next;
-    });
-  }, []);
+  const handleUpdateStatus = useCallback(
+    (id: string, status: CampaignUserStatus) => {
+      setCampaignStates((prev) => {
+        const next = { ...prev, [id]: status };
+        saveCampaignStates(next);
+        return next;
+      });
+      const target = allCampaigns.find((c) => c.id === id);
+      const periodKey = target ? getCampaignPeriodKey(target, today) : null;
+      setCampaignStatePeriods((prev) => {
+        const next = { ...prev };
+        if (status === 'pending' || !periodKey) {
+          if (!(id in next)) return prev;
+          delete next[id];
+        } else {
+          if (next[id] === periodKey) return prev;
+          next[id] = periodKey;
+        }
+        saveCampaignStatePeriods(next);
+        return next;
+      });
+    },
+    [allCampaigns, today]
+  );
 
   const handleAddCustomCampaign = useCallback(
     (camp: Campaign) => {
@@ -214,12 +257,23 @@ export function App() {
 
   const handleImportAll = useCallback(
     (states: Record<string, CampaignUserStatus>, customs: Campaign[]) => {
+      const merged = [...customs, ...baseCampaigns];
+      const nextPeriods: Record<string, string> = {};
+      for (const c of merged) {
+        const st = states[c.id];
+        if (st === 'registered' || st === 'skipped') {
+          const pk = getCampaignPeriodKey(c, today);
+          if (pk) nextPeriods[c.id] = pk;
+        }
+      }
       setCampaignStates(states);
+      setCampaignStatePeriods(nextPeriods);
+      saveCampaignStatePeriods(nextPeriods);
       setCustomCampaigns(customs);
       setBackupRevision((r) => r + 1);
       showToast('success', '備份匯入成功！');
     },
-    [showToast]
+    [showToast, today]
   );
 
   return (

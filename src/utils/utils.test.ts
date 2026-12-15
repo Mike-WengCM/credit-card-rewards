@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Campaign } from '../types';
-import { getTaipeiToday, isCardExpired } from './date';
+import {
+  getCampaignPeriodKey,
+  getTaipeiToday,
+  isCardExpired,
+  resetStaleCampaignStates,
+} from './date';
 import { buildCampaignIcs, buildGoogleCalendarUrl } from './ics';
 import {
   exportUserBackup,
@@ -48,6 +53,53 @@ describe('utils/date', () => {
     expect(isCardExpired('2026-12-31', '2026-12-31')).toBe(false);
     expect(isCardExpired('2026-12-31', '2027-01-01')).toBe(true);
     expect(isCardExpired(null, '2027-01-01')).toBe(false);
+  });
+
+  it('computes period keys and auto-resets recurring campaign states across periods', () => {
+    const monthlyCamp: Campaign = {
+      ...sampleCampaign,
+      id: 'monthly-camp',
+      registration: { ...sampleCampaign.registration, recurrenceRule: '每月 5 日開放登錄' },
+    };
+    const quarterlyCamp: Campaign = {
+      ...sampleCampaign,
+      id: 'quarterly-camp',
+      registration: { ...sampleCampaign.registration, recurrenceRule: '每季登錄一次' },
+    };
+    const weeklyCamp: Campaign = {
+      ...sampleCampaign,
+      id: 'weekly-camp',
+      registration: { ...sampleCampaign.registration, recurrenceRule: '每週領券' },
+    };
+    const oneTimeCamp: Campaign = {
+      ...sampleCampaign,
+      id: 'onetime-camp',
+      registration: { ...sampleCampaign.registration, recurrenceRule: '當期活動登錄一次' },
+    };
+
+    expect(getCampaignPeriodKey(monthlyCamp, '2026-12-15')).toBe('2026-12');
+    expect(getCampaignPeriodKey(quarterlyCamp, '2026-12-15')).toBe('2026-Q4');
+    expect(getCampaignPeriodKey(weeklyCamp, '2026-12-15')).toBe('2026-W51');
+    expect(getCampaignPeriodKey(oneTimeCamp, '2026-12-15')).toBeNull();
+
+    const res = resetStaleCampaignStates(
+      [monthlyCamp, quarterlyCamp, oneTimeCamp],
+      {
+        'monthly-camp': 'skipped',
+        'quarterly-camp': 'registered',
+        'onetime-camp': 'skipped',
+      },
+      {
+        'monthly-camp': '2026-11',
+        'quarterly-camp': '2026-Q4',
+      },
+      '2026-12-01'
+    );
+
+    expect(res.statesChanged).toBe(true);
+    expect(res.states['monthly-camp']).toBeUndefined();
+    expect(res.states['quarterly-camp']).toBe('registered');
+    expect(res.states['onetime-camp']).toBe('skipped');
   });
 });
 

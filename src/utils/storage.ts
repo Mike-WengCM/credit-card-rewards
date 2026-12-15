@@ -11,6 +11,7 @@ import {
 import { getTaipeiToday } from './date';
 
 const STATES_KEY = 'ccr_campaign_states_v1';
+const STATE_PERIODS_KEY = 'ccr_campaign_state_periods_v1';
 const CUSTOM_CAMPAIGNS_KEY = 'ccr_custom_campaigns_v1';
 const MERCHANT_HABITS_KEY = 'ccr_merchant_habits_v1';
 const REWARD_PREF_KEY = 'ccr_reward_pref_v1';
@@ -88,6 +89,7 @@ function sanitizeActiveSchedule(value: unknown): ActiveSchedule | null {
 export function clearUserStorageData(): void {
   try {
     localStorage.removeItem(STATES_KEY);
+    localStorage.removeItem(STATE_PERIODS_KEY);
     localStorage.removeItem(CUSTOM_CAMPAIGNS_KEY);
     localStorage.removeItem(MERCHANT_HABITS_KEY);
     localStorage.removeItem(REWARD_PREF_KEY);
@@ -202,6 +204,29 @@ export function loadCampaignStates(): Record<string, CampaignUserStatus> {
 
 export function saveCampaignStates(states: Record<string, CampaignUserStatus>): void {
   safeSetItem(STATES_KEY, JSON.stringify(states));
+}
+
+export function loadCampaignStatePeriods(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(STATE_PERIODS_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!isPlainObject(parsed)) return {};
+    const sanitized: Record<string, string> = {};
+    for (const [id, period] of Object.entries(parsed)) {
+      if (UNSAFE_OBJECT_KEYS.has(id)) continue;
+      if (typeof period === 'string' && period.trim() !== '') {
+        sanitized[id] = period;
+      }
+    }
+    return sanitized;
+  } catch {
+    return {};
+  }
+}
+
+export function saveCampaignStatePeriods(periods: Record<string, string>): void {
+  safeSetItem(STATE_PERIODS_KEY, JSON.stringify(periods));
 }
 
 function sanitizeCustomCampaign(item: unknown): Campaign | null {
