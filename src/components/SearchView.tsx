@@ -526,7 +526,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
 
       {/* #1 Top Pick */}
       {topPick ? (
-        <TopPickCard topPick={topPick} today={today} />
+        <TopPickCard topPick={topPick} today={activeToday} />
       ) : accountPaymentRecommendations.length === 0 &&
         schedulePreviewOptions.length === 0 ? (
         <div className="rounded-2xl bg-white p-6 text-center text-sm text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:ring-slate-800">
@@ -552,7 +552,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
               key={`schedule_${item.id}`}
               rank={idx + 1}
               item={item}
-              today={today}
+              today={activeToday}
               expanded={expandedId === `schedule_${item.id}`}
               onToggle={() =>
                 setExpandedId(
@@ -577,7 +577,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
               key={item.id}
               rank={idx + 2}
               item={item}
-              today={today}
+              today={activeToday}
               expanded={expandedId === item.id}
               onToggle={() =>
                 setExpandedId(expandedId === item.id ? null : item.id)
@@ -598,7 +598,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
               key={item.id}
               rank={idx + 1}
               item={item}
-              today={today}
+              today={activeToday}
               expanded={expandedId === item.id}
               onToggle={() =>
                 setExpandedId(expandedId === item.id ? null : item.id)
@@ -633,7 +633,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
                 key={item.id}
                 rank={highlightedAlternatives.length + idx + 2}
                 item={item}
-                today={today}
+                today={activeToday}
                 expanded={expandedId === item.id}
                 onToggle={() =>
                   setExpandedId(expandedId === item.id ? null : item.id)
