@@ -1,17 +1,23 @@
 import React from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
   CreditCard as CardIcon,
   Sparkles,
 } from 'lucide-react';
 import { RecommendationItem } from '../../engine/searchEngine';
+import { isCardExpired } from '../../utils/date';
 
 interface TopPickCardProps {
   topPick: RecommendationItem;
+  today: string;
 }
 
-export const TopPickCard: React.FC<TopPickCardProps> = ({ topPick }) => {
+export const TopPickCard: React.FC<TopPickCardProps> = ({ topPick, today }) => {
+  const cardExpired = topPick.card
+    ? isCardExpired(topPick.card.validUntil, today)
+    : false;
   return (
     <section className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 text-white shadow-md dark:from-slate-800 dark:via-slate-900 dark:to-slate-950 dark:ring-1 dark:ring-slate-700">
       <div className="flex items-center justify-between">
@@ -109,6 +115,15 @@ export const TopPickCard: React.FC<TopPickCardProps> = ({ topPick }) => {
           {topPick.whitelistMerchants.length > 12
             ? ` 等共 ${topPick.whitelistMerchants.length} 家`
             : ''}
+        </div>
+      )}
+
+      {cardExpired && topPick.card && (
+        <div className="mt-2.5 flex items-center gap-1.5 rounded-xl bg-amber-500/20 px-3 py-2 text-xs text-amber-200">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+          <span>
+            注意：此卡權益效期原至 {topPick.card.validUntil}，官網新期別尚待更新，刷卡前請留意最新公告。
+          </span>
         </div>
       )}
 

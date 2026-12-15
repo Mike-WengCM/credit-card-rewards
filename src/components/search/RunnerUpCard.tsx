@@ -1,10 +1,12 @@
 import React from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
 import { RecommendationItem } from '../../engine/searchEngine';
+import { isCardExpired } from '../../utils/date';
 
 interface RunnerUpCardProps {
   rank: number;
   item: RecommendationItem;
+  today: string;
   expanded: boolean;
   onToggle: () => void;
 }
@@ -12,6 +14,7 @@ interface RunnerUpCardProps {
 export const RunnerUpCard: React.FC<RunnerUpCardProps> = ({
   rank,
   item,
+  today,
   expanded,
   onToggle,
 }) => {
@@ -19,6 +22,9 @@ export const RunnerUpCard: React.FC<RunnerUpCardProps> = ({
   const shownMethods = item.paymentMethods.slice(0, maxShowMethods);
   const extraCount = item.paymentMethods.length - maxShowMethods;
   const isScheduleInactive = item.inactiveScheduleLabels.length > 0;
+  const cardExpired = item.card
+    ? isCardExpired(item.card.validUntil, today)
+    : false;
 
   return (
     <div
@@ -58,6 +64,12 @@ export const RunnerUpCard: React.FC<RunnerUpCardProps> = ({
               </span>
             )}
             <span>· {item.rewardCurrency}</span>
+            {cardExpired && item.card && (
+              <span className="inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
+                <AlertTriangle className="h-3 w-3" />
+                權益待更新（原至 {item.card.validUntil}）
+              </span>
+            )}
             {item.inactiveScheduleLabels.map((label) => (
               <span
                 key={label}

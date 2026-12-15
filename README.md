@@ -13,7 +13,7 @@
 | **Phase 1：資料結構與驗證** | `cards.json`、`merchants.json`、`campaigns.json`、`brandGroups.json`、四份 JSON Schema 與 `validate_data.py`（強制 Schema 檢查、支援 `--check-links` 並發連結檢查） | ✅ 完成 |
 | **Phase 2：前端查詢引擎與介面** | React + TypeScript + Tailwind CSS（零閃爍深色／淺色模式、店家／集團／正規化匹配、鍵盤下拉導覽、分頁狀態保留、Toast 通知、活動中心與完整備份匯出匯入） | ✅ 完成 |
 | **Phase 3：PWA 與 GitHub Pages** | `vite-plugin-pwa`（`prompt` 模式離線快取與新版更新提示）、Android PWA 圖示與 Manifest、`deploy.yml` 自動執行資料驗證、Vitest 測試與部署 | ✅ 完成 |
-| **Phase 4：半年半自動更新管線** | `update_cards.py`（預設 TLS 驗證、並發抓取與重試、依銀行分批 Gemini AI 比對 + 不可變欄位保護）與 `update-cards.yml`（每年 1/2、7/2 排程自動發 PR） | ✅ 完成 |
+| **Phase 4：效期驅動半自動更新管線** | `update_cards.py`（預設 TLS 驗證、並發抓取與重試、依銀行分批 Gemini AI 比對 + 不可變欄位與官網延遲防呆）與 `update-cards.yml`（每週一、四效期驅動檢查、自動發 PR 與逾期 Issue 提醒） | ✅ 完成 |
 | **近期精準化與架構優化** | 統一 `Asia/Taipei` 跨日同步與建置日期、低消門檻精準過濾、店家分類純淨化與預建搜尋索引、`ErrorBoundary` 異常復原、嚴格 JSON Schema (`additionalProperties: false` + `FormatChecker`) 與 Vitest 測試強化 | ✅ 完成 |
 
 ---
@@ -24,7 +24,7 @@
 .
 ├── .github/workflows/
 │   ├── deploy.yml                   # GitHub Pages 自動資料驗證、Vitest 測試、建置與部署流程（Node 22）
-│   └── update-cards.yml             # 半年排程／手動觸發信用卡資料更新 PR 流程
+│   └── update-cards.yml             # 每週效期驅動排程／手動觸發信用卡資料更新 PR 與逾期 Issue 流程
 ├── ARCHITECTURE.md                  # 系統架構、查詢引擎與更新管線設計文件
 ├── data/
 │   ├── cards.json                   # 11 張信用卡常駐回饋規則
@@ -74,7 +74,7 @@
   - **精準封頂、低消過濾與排序邏輯**：支援 `capRate` 區分無上限基本回饋與加碼上限（首選卡片亦會標示原卡封頂後實領率）；輸入金額未達 `minSpend` 時自動排除未達門檻之活動，避免誤顯示 `+0%`；多個不可疊加活動 (`stackable: false`) 僅取單一最優；同回饋率時依「無月累積低消（`monthlyMinSpend`）＞無單筆低消（`minSpend`）＞偏好幣別」排序。
   - **流暢無障礙與穩定介面**：**信用卡回饋**與**純錢包／銀行帳戶扣款優惠**分離顯示；支援鍵盤上下選單與外部點擊關閉、清除／重設店家時自動重設地區與通路、切換分頁保留查詢條件、一般 1% 保底卡自動收合、**常用店家紀錄**、零閃爍**深色／淺色模式**，以及 `ErrorBoundary` 異常復原介面。
 - **卡片總覽與活動登錄**：
-  - **卡片總覽**：顯示各卡各通路回饋、可展開之指定店家白名單、月回饋上限與對應刷卡金額上限。
+  - **卡片總覽與過期警示**：顯示各卡各通路回饋、可展開之指定店家白名單、月回饋上限與對應刷卡金額上限；若卡片已超過 `validUntil` 且官網尚待更新，將於查詢結果與卡片總覽顯示「權益待更新」警示標籤。
   - **活動登錄中心**：將「待登錄／領券」（與底部紅點數量一致）與「進行中／已登錄」（含免登錄活動）清楚分流，支援動態銀行篩選、「僅顯示需登錄／領券活動」與「顯示已過期」切換；提供官方活動頁與登錄頁連結、一鍵加入 **Google 日曆**與 **`.ics` 提醒檔下載**、10 秒快閃新增（支援消費分類、日期防呆與帳戶扣款支付過濾，含刪除二次確認）與 **JSON 完整備份匯出／匯入**（含完整欄位清洗與原型污染防護）。
 - **PWA 更新提示**：採用 `registerType: 'prompt'`，偵測到新版本部署時於畫面顯示「發現新版本」橫幅，支援一鍵套用更新並顯示建置日期。
 
@@ -105,12 +105,15 @@ python scripts/validate_data.py --check-links
 # 4. 僅檢查官網連線與卡片到期日（不呼叫 Gemini、不改檔）
 python scripts/update_cards.py --dry-run
 
-# 5. 執行完整 Gemini AI 官網比對（PowerShell 設定 API Key）
+# 5. 執行效期驅動 Gemini AI 官網比對（僅查核 14 天內到期或已過期卡片，PowerShell 設定 API Key）
 $env:GEMINI_API_KEY="你的_Gemini_API_Key"
+python scripts/update_cards.py --only-due
+
+# 6. 強制全量比對全部卡片（忽略效期篩選）
 python scripts/update_cards.py
 ```
 
-若官網權益有實際語意變動，腳本會更新 `data/cards.json` 並產出 `UPDATE_REPORT.md`（已列於 `.gitignore`，不隨程式進入版本庫）；確認無誤後可再次執行驗證並推送：
+若官網權益有實際語意變動，腳本會更新 `data/cards.json` 並產出 `UPDATE_REPORT.md`；若卡片已過期超過 5 天仍未更新，則會產出 `OVERDUE_REPORT.md`（兩者皆已列於 `.gitignore`，不隨程式進入版本庫）。確認無誤後可再次執行驗證並推送：
 
 ```powershell
 python scripts/validate_data.py
@@ -132,6 +135,7 @@ npm run build    # TypeScript 型別檢查與建置正式版 PWA
 
 ### 4. GitHub Actions 自動排程（Phase 4）
 
-- **排程**：`.github/workflows/update-cards.yml` 於每年 **1 月 2 日、7 月 2 日** 自動執行，亦可在 GitHub **Actions** 分頁手動觸發（支援 `dry_run` 選項）。
+- **效期驅動排程**：`.github/workflows/update-cards.yml` 於每週 **一、四台灣時間 09:00** 自動執行（預設帶 `--only-due`，僅針對 `validUntil` 在 14 天內到期或已過期的卡片抓取官網並呼叫 Gemini API），亦可在 GitHub **Actions** 分頁手動觸發（支援 `dry_run` 與 `check_all` 強制全檢選項）。
+- **延遲更新防呆與重試**：若銀行在 1/1 或 7/1 尚未於網頁上架新權益，AI 會保持原 JSON 不變，並在下次排程自動重試直到更新完成；若卡片過期超過 **5 天** 仍未更新，Workflow 會自動建立或更新 `⚠️ 信用卡權益逾期未更新提醒` GitHub Issue。
 - **前置設定**：請於 GitHub Repo 的 **Settings > Secrets and variables > Actions** 新增名為 `GEMINI_API_KEY` 的 Repository Secret（使用 `gemini-3.5-flash-lite` 模型）。
 - 若比對後有實際權益變動，Workflow 會自動建立 Pull Request 供人工審核合併。

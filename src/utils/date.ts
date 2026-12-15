@@ -14,3 +14,16 @@ export function getTaipeiToday(now: Date = new Date()): string {
     return new Date(taipeiMs).toISOString().slice(0, 10);
   }
 }
+
+/**
+ * Return true when a card's validUntil (YYYY-MM-DD) is strictly before today.
+ */
+export function isCardExpired(
+  validUntil: string | null | undefined,
+  today: string
+): boolean {
+  if (!validUntil || !/^\d{4}-\d{2}-\d{2}$/.test(validUntil)) {
+    return false;
+  }
+  return today > validUntil;
+}

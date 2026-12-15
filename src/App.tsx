@@ -321,7 +321,7 @@ export function App() {
           />
         )}
 
-        {activeTab === 'cards' && <CardsView cards={cards} />}
+        {activeTab === 'cards' && <CardsView cards={cards} today={today} />}
       </main>
 
       {/* Bottom Tab Navigation */}

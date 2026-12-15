@@ -1,13 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { CreditCard } from '../types';
+import { isCardExpired } from '../utils/date';
 import { sanitizeHttpUrl } from '../utils/storage';
 
 interface CardsViewProps {
   cards: CreditCard[];
+  today: string;
 }
 
-export const CardsView: React.FC<CardsViewProps> = ({ cards }) => {
+export const CardsView: React.FC<CardsViewProps> = ({ cards, today }) => {
   const [expandedId, setExpandedId] = useState<string | null>(cards[0]?.id ?? null);
   const [openWhitelists, setOpenWhitelists] = useState<Record<string, boolean>>({});
 
@@ -38,6 +40,7 @@ export const CardsView: React.FC<CardsViewProps> = ({ cards }) => {
 
           {bankCards.map((card) => {
             const isOpen = expandedId === card.id;
+            const isExpired = isCardExpired(card.validUntil, today);
             const safeSourceUrl = sanitizeHttpUrl(card.sourceUrl);
             return (
               <div
@@ -61,6 +64,12 @@ export const CardsView: React.FC<CardsViewProps> = ({ cards }) => {
                       {card.discontinued && (
                         <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
                           已停發
+                        </span>
+                      )}
+                      {isExpired && (
+                        <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
+                          <AlertTriangle className="h-3 w-3" />
+                          權益待更新（原至 {card.validUntil}）
                         </span>
                       )}
                     </div>

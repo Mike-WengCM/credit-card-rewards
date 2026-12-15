@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Campaign } from '../types';
-import { getTaipeiToday } from './date';
+import { getTaipeiToday, isCardExpired } from './date';
 import { buildCampaignIcs, buildGoogleCalendarUrl } from './ics';
 import {
   exportUserBackup,
@@ -42,6 +42,12 @@ describe('utils/date', () => {
     // 2026-12-12T20:30:00Z is 2026-12-13 04:30 in Asia/Taipei
     const utcNight = new Date('2026-12-12T20:30:00Z');
     expect(getTaipeiToday(utcNight)).toBe('2026-12-13');
+  });
+
+  it('detects expired cards accurately by ISO date comparison', () => {
+    expect(isCardExpired('2026-12-31', '2026-12-31')).toBe(false);
+    expect(isCardExpired('2026-12-31', '2027-01-01')).toBe(true);
+    expect(isCardExpired(null, '2027-01-01')).toBe(false);
   });
 });
 

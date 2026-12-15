@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CARDS_PATH = ROOT / "data" / "cards.json"
 SCHEMA_PATH = ROOT / "data" / "schemas" / "cards.schema.json"
 REPORT_PATH = ROOT / "UPDATE_REPORT.md"
+OVERDUE_REPORT_PATH = ROOT / "OVERDUE_REPORT.md"
 
 DEFAULT_HEADERS = {
     "User-Agent": (
@@ -104,13 +105,38 @@ def check_expiring_cards(cards: list[dict], today: dt.date) -> list[str]:
         days_left = (exp - today).days
         if days_left < 0:
             warnings.append(
-                f"- ⚠️ `{card['id']}` ({card['bank']} {card['name']}): 已於 `{card['validUntil']}` 到期"
+                f"- ⚠️ `{card['id']}` ({card['bank']} {card['name']}): 已於 `{card['validUntil']}` 到期（逾期 {-days_left} 天）"
             )
         elif days_left <= 30:
             warnings.append(
                 f"- ⏳ `{card['id']}` ({card['bank']} {card['name']}): 將於 `{card['validUntil']}` 到期（剩 {days_left} 天）"
             )
     return warnings
+
+
+def is_card_due(card: dict, today: dt.date, due_days: int = 14) -> bool:
+    """Return True if the card is expired or expires within due_days."""
+    try:
+        exp = dt.date.fromisoformat(card["validUntil"])
+    except ValueError:
+        return True
+    return (exp - today).days <= due_days
+
+
+def find_overdue_cards(
+    cards: list[dict], today: dt.date, alert_days: int = 5
+) -> list[tuple[dict, int]]:
+    """Return cards that have been expired for more than alert_days."""
+    overdue: list[tuple[dict, int]] = []
+    for card in cards:
+        try:
+            exp = dt.date.fromisoformat(card["validUntil"])
+        except ValueError:
+            continue
+        overdue_days = (today - exp).days
+        if overdue_days > alert_days:
+            overdue.append((card, overdue_days))
+    return overdue
 
 
 def _strip_code_fence(text: str) -> str:
@@ -152,7 +178,8 @@ def call_gemini_compare_batch(
 3. **特別核對白名單店家（`merchants` 與 `excludedMerchants`）的增減**：若官網新增或移出店家，請同步更新 `merchants` 並在 changelog 明確列出增減項目；勿將「有指定白名單的網購／通路」與「不限店家的海外／行動支付」混寫在同一條規則中。
 4. 保留原本每張卡的 `id`、`bank`、`name`、`tier`、`network`、`sourceUrl`，不可新增或刪除卡片。
 5. 若某張卡官網為 SPA 動態載入或未能抓到完整條款，請保持該卡現有規則不變，並在 changelog 標註「需人工複查」。
-6. 輸出的 `cards` 陣列必須完全符合以下 JSON Schema：
+6. **官網尚未更新防呆**：若官網頁面上的權益適用期間仍停留在該卡現有的 `validUntil`（或更早），或頁面僅顯示「新年度權益籌備中／即將公告」等尚未正式上架新權益的文字，請**務必保持該卡現有 JSON（包含 `validUntil` 與所有 `rules`）完全不變**，並在 changelog 標註「官網尚未更新，待下次重試」。
+7. 輸出的 `cards` 陣列必須完全符合以下 JSON Schema：
 {json.dumps(schema, ensure_ascii=False)}
 
 請回傳一個 JSON 物件，包含兩個欄位：
@@ -211,6 +238,23 @@ def main() -> int:
         action="store_true",
         help="Skip TLS certificate verification when fetching official pages",
     )
+    parser.add_argument(
+        "--only-due",
+        action="store_true",
+        help="Only check cards expiring within --due-days or already expired",
+    )
+    parser.add_argument(
+        "--due-days",
+        type=int,
+        default=14,
+        help="Days before validUntil to start checking when --only-due is set (default: 14)",
+    )
+    parser.add_argument(
+        "--overdue-alert-days",
+        type=int,
+        default=5,
+        help="Days past validUntil before emitting OVERDUE_REPORT.md (default: 5)",
+    )
     args = parser.parse_args()
 
     cards = json.loads(CARDS_PATH.read_text(encoding="utf-8"))
@@ -218,7 +262,20 @@ def main() -> int:
     today = dt.datetime.now(TAIPEI_TZ).date()
 
     exp_warnings = check_expiring_cards(cards, today)
-    unique_urls = sorted({c["sourceUrl"] for c in cards})
+    target_cards = (
+        [c for c in cards if is_card_due(c, today, args.due_days)]
+        if args.only_due
+        else cards
+    )
+
+    if not target_cards:
+        print(
+            f"# 信用卡權益檢查（{today.isoformat()}）\n\n"
+            f"- ℹ️ 目前無 {args.due_days} 天內到期或已過期的卡片，略過本次官網抓取與 AI 比對。"
+        )
+        return 0
+
+    unique_urls = sorted({c["sourceUrl"] for c in target_cards})
     page_texts: dict[str, str] = {}
     fetch_logs: list[str] = []
 
@@ -249,7 +306,7 @@ def main() -> int:
 
     banks_in_order: list[str] = []
     cards_by_bank: dict[str, list[dict]] = {}
-    for card in cards:
+    for card in target_cards:
         bank = card["bank"]
         if bank not in cards_by_bank:
             banks_in_order.append(bank)
@@ -257,7 +314,7 @@ def main() -> int:
         cards_by_bank[bank].append(card)
 
     changelogs: list[str] = []
-    updated_by_id: dict[str, dict] = {}
+    updated_by_id: dict[str, dict] = {c["id"]: c for c in cards}
     failed_banks: list[str] = []
 
     for bank in banks_in_order:
@@ -316,6 +373,29 @@ def main() -> int:
     else:
         print(report_content)
         print("\nℹ️ 本次比對無實質權益變動，維持原 data/cards.json 不變（不產生空白 PR）。")
+
+    overdue_cards = find_overdue_cards(new_cards, today, args.overdue_alert_days)
+    if overdue_cards:
+        overdue_lines = [
+            f"以下卡片的 `validUntil` 已過期超過 {args.overdue_alert_days} 天且尚未完成更新（截至 `{today.isoformat()}`）：",
+            "",
+        ]
+        for card, days in overdue_cards:
+            overdue_lines.append(
+                f"- ⚠️ **{card['bank']} {card['name']}** (`{card['id']}`)：原效期 `{card['validUntil']}`（已逾期 {days} 天） — [官網來源]({card['sourceUrl']})"
+            )
+        overdue_lines.extend(
+            [
+                "",
+                "### 建議檢查項目",
+                "1. 確認銀行是否已更換權益頁面網址（`sourceUrl`）或改為 PDF／動態載入。",
+                "2. 若 GitHub Actions 機房 IP 遭銀行封鎖，請於台灣本機執行 `python scripts/update_cards.py --only-due`。",
+                "3. 更新 `data/cards.json` 並合併後，可手動關閉此 Issue。",
+            ]
+        )
+        OVERDUE_REPORT_PATH.write_text("\n".join(overdue_lines) + "\n", encoding="utf-8")
+        print(f"\n⚠️ 偵測到 {len(overdue_cards)} 張卡片逾期超過 {args.overdue_alert_days} 天，已寫入 OVERDUE_REPORT.md。")
+
     return 0
 
 
