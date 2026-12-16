@@ -604,4 +604,92 @@ describe('searchEngine regression suite', () => {
     const spaced = matchIndexedMerchants('7 11', index);
     expect(spaced[0]?.name).toBe('7-ELEVEN');
   });
+
+  it('matches newly catalogued merchant aliases such as 任天堂 and 愛彼迎', () => {
+    const nintendo = findMerchant('任天堂');
+    expect(nintendo.name).toBe('Nintendo');
+    expect(nintendo.defaultRegion).toBe('海外');
+
+    const airbnb = findMerchant('愛彼迎');
+    expect(airbnb.name).toBe('Airbnb');
+  });
+
+  it('surfaces nearMinSpendHints when spending is just below a higher-rate threshold', () => {
+    const seven = findMerchant('7-ELEVEN');
+    const bundle = recommendWithSchedulePreview(cards, campaigns, {}, {
+      merchant: seven,
+      categories: seven.categories,
+      region: '台灣',
+      amount: 100,
+      includeUnregistered: true,
+      today: '2026-12-10',
+    });
+    expect(bundle.nearMinSpendHints.length).toBeGreaterThan(0);
+    const uniopenHint = bundle.nearMinSpendHints.find((h) =>
+      h.fundingLabel.includes('uniopen')
+    );
+    expect(uniopenHint?.minSpend).toBe(199);
+    expect(uniopenHint?.shortfall).toBe(99);
+  });
+
+  it('tracks mixed currency breakdowns when card and stacked campaign use different currencies', () => {
+    const cashCard: CreditCard = {
+      ...cards[0],
+      id: 'cash-test-card',
+      name: '現金測試卡',
+      rewardCurrency: '現金回饋',
+      rules: [
+        {
+          name: '一般消費',
+          region: ['台灣'],
+          categories: ['一般消費'],
+          merchants: [],
+          paymentMethods: ['LINE Pay'],
+          rate: 2,
+          monthlyCap: null,
+          requiresRegistration: false,
+          notes: [],
+        },
+      ],
+    };
+    const lpCamp: Campaign = {
+      id: 'lp-stack-camp',
+      sourceType: 'payment',
+      title: 'LINE Pay 加碼 3%',
+      bank: null,
+      applicableCardIds: [],
+      paymentMethods: ['LINE Pay'],
+      fundingRequirement: 'any',
+      activationType: 'none',
+      stackable: true,
+      spendPeriod: { start: '2026-01-01', end: '2026-12-31' },
+      registration: {
+        required: false,
+        openAt: null,
+        closeAt: null,
+        quota: null,
+        url: null,
+        appPathHint: null,
+      },
+      region: ['台灣'],
+      categories: ['一般消費'],
+      merchants: [],
+      minSpend: null,
+      rate: 3,
+      rewardCap: null,
+      rewardCurrency: 'LINE POINTS',
+      notes: [],
+    };
+    const res = recommendOptions([cashCard], [lpCamp], {}, {
+      categories: ['一般消費'],
+      region: '台灣',
+      amount: 1000,
+      includeUnregistered: true,
+      today: '2026-12-11',
+    });
+    expect(res[0]?.hasMixedCurrency).toBe(true);
+    expect(res[0]?.currencyBreakdowns).toHaveLength(2);
+    expect(res[0]?.currencyBreakdowns.find((b) => b.currency === '現金回饋')?.amount).toBe(20);
+    expect(res[0]?.currencyBreakdowns.find((b) => b.currency === 'LINE POINTS')?.amount).toBe(30);
+  });
 });

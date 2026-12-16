@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Search,
   Sun,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { registerSW } from 'virtual:pwa-register';
@@ -30,12 +31,14 @@ import {
   loadCampaignStatePeriods,
   loadCampaignStates,
   loadCustomCampaigns,
+  loadDisabledCardIds,
   saveCampaignStatePeriods,
   saveCampaignStates,
   saveCustomCampaigns,
+  saveDisabledCardIds,
 } from './utils/storage';
 import { SearchView } from './components/SearchView';
-import { CampaignHubView } from './components/CampaignHubView';
+import { CampaignHubView, ImportedBackupPayload } from './components/CampaignHubView';
 import { CardsView } from './components/CardsView';
 
 type TabKey = 'search' | 'campaigns' | 'cards';
@@ -47,13 +50,7 @@ interface ToastMessage {
 }
 
 const THEME_KEY = 'ccr_theme_v1';
-const NON_MOBILE_PAYMENTS = new Set<PaymentMethod>([
-  '實體卡',
-  '線上刷卡',
-  '一卡通自動加值',
-  'icash2.0 自動加值',
-  '悠遊卡自動加值',
-]);
+const NON_MOBILE_PAYMENTS = new Set<PaymentMethod>(['實體卡', '線上刷卡']);
 
 const cards = cardsData as CreditCard[];
 const merchants = merchantsData as Merchant[];
@@ -74,6 +71,9 @@ export function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('search');
   const [today, setToday] = useState<string>(() => getTaipeiToday());
   const [isDark, setIsDark] = useState<boolean>(() => getInitialDark());
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
   const [campaignStates, setCampaignStates] = useState<
     Record<string, CampaignUserStatus>
   >(() => loadCampaignStates());
@@ -83,23 +83,46 @@ export function App() {
   const [customCampaigns, setCustomCampaigns] = useState<Campaign[]>(() =>
     loadCustomCampaigns()
   );
+  const [disabledCardIds, setDisabledCardIds] = useState<string[]>(() =>
+    loadDisabledCardIds()
+  );
+  const [focusedCampaignId, setFocusedCampaignId] = useState<string | null>(null);
   const [backupRevision, setBackupRevision] = useState(0);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [needRefresh, setNeedRefresh] = useState(false);
+  const [needRefreshDismissed, setNeedRefreshDismissed] = useState(false);
   const updateSWRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
+  const swRegistrationRef = useRef<ServiceWorkerRegistration | undefined>(undefined);
   const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = useCallback((type: 'success' | 'error', text: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToast({ id: Date.now(), type, text });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+    }, 3500);
+  }, []);
 
   useEffect(() => {
     try {
       updateSWRef.current = registerSW({
         onNeedRefresh() {
           setNeedRefresh(true);
+          setNeedRefreshDismissed(false);
+        },
+        onOfflineReady() {
+          showToast('success', '離線快取已就緒，無網路也能查詢');
+        },
+        onRegisteredSW(_swUrl, registration) {
+          swRegistrationRef.current = registration;
         },
       });
     } catch {
       // ignore SW registration errors in unsupported environments
     }
-  }, []);
+  }, [showToast]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
@@ -115,20 +138,30 @@ export function App() {
   }, [isDark]);
 
   useEffect(() => {
-    const syncToday = () => {
+    const syncTodayAndSW = () => {
       const current = getTaipeiToday();
       setToday((prev) => (prev === current ? prev : current));
+      swRegistrationRef.current?.update().catch(() => {
+        // ignore offline update check errors
+      });
     };
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
-        syncToday();
+        syncTodayAndSW();
       }
     };
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
     document.addEventListener('visibilitychange', handleVisibility);
-    window.addEventListener('focus', syncToday);
+    window.addEventListener('focus', syncTodayAndSW);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
     return () => {
       document.removeEventListener('visibilitychange', handleVisibility);
-      window.removeEventListener('focus', syncToday);
+      window.removeEventListener('focus', syncTodayAndSW);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
     };
   }, []);
 
@@ -140,19 +173,19 @@ export function App() {
     };
   }, []);
 
-  const showToast = useCallback((type: 'success' | 'error', text: string) => {
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    setToast({ id: Date.now(), type, text });
-    toastTimerRef.current = window.setTimeout(() => {
-      setToast(null);
-    }, 3500);
-  }, []);
-
   const allCampaigns = useMemo(
     () => [...customCampaigns, ...baseCampaigns],
     [customCampaigns]
+  );
+
+  const disabledCardIdSet = useMemo(
+    () => new Set(disabledCardIds),
+    [disabledCardIds]
+  );
+
+  const activeCards = useMemo(
+    () => cards.filter((c) => !disabledCardIdSet.has(c.id)),
+    [disabledCardIdSet]
   );
 
   useEffect(() => {
@@ -220,8 +253,11 @@ export function App() {
         saveCampaignStatePeriods(next);
         return next;
       });
+      if (status === 'registered' && target) {
+        showToast('success', `已標記「${target.title}」為已登錄`);
+      }
     },
-    [allCampaigns, today]
+    [allCampaigns, showToast, today]
   );
 
   const handleAddCustomCampaign = useCallback(
@@ -232,6 +268,18 @@ export function App() {
         return next;
       });
       showToast('success', `已新增「${camp.title}」`);
+    },
+    [showToast]
+  );
+
+  const handleUpdateCustomCampaign = useCallback(
+    (camp: Campaign) => {
+      setCustomCampaigns((prev) => {
+        const next = prev.map((c) => (c.id === camp.id ? camp : c));
+        saveCustomCampaigns(next);
+        return next;
+      });
+      showToast('success', `已更新「${camp.title}」`);
     },
     [showToast]
   );
@@ -250,26 +298,68 @@ export function App() {
         saveCampaignStates(next);
         return next;
       });
+      setCampaignStatePeriods((prev) => {
+        if (!(id in prev)) return prev;
+        const next = { ...prev };
+        delete next[id];
+        saveCampaignStatePeriods(next);
+        return next;
+      });
       showToast('success', '已刪除自建活動');
     },
     [showToast]
   );
 
+  const handleToggleCardDisabled = useCallback(
+    (cardId: string) => {
+      const target = cards.find((c) => c.id === cardId);
+      setDisabledCardIds((prev) => {
+        const isDisabled = prev.includes(cardId);
+        const next = isDisabled
+          ? prev.filter((id) => id !== cardId)
+          : [...prev, cardId];
+        saveDisabledCardIds(next);
+        if (target) {
+          showToast(
+            'success',
+            isDisabled
+              ? `已啟用「${target.bank} ${target.name}」參與比價`
+              : `已隱藏「${target.bank} ${target.name}」`
+          );
+        }
+        return next;
+      });
+    },
+    [showToast]
+  );
+
+  const handleOpenCampaign = useCallback((campaignId?: string) => {
+    setFocusedCampaignId(campaignId ?? null);
+    setActiveTab('campaigns');
+  }, []);
+
   const handleImportAll = useCallback(
-    (states: Record<string, CampaignUserStatus>, customs: Campaign[]) => {
-      const merged = [...customs, ...baseCampaigns];
+    (payload: ImportedBackupPayload) => {
+      const merged = [...payload.customCampaigns, ...baseCampaigns];
       const nextPeriods: Record<string, string> = {};
-      for (const c of merged) {
-        const st = states[c.id];
-        if (st === 'registered' || st === 'skipped') {
-          const pk = getCampaignPeriodKey(c, today);
-          if (pk) nextPeriods[c.id] = pk;
+      if (payload.campaignStatePeriods) {
+        Object.assign(nextPeriods, payload.campaignStatePeriods);
+      } else {
+        for (const c of merged) {
+          const st = payload.campaignStates[c.id];
+          if (st === 'registered' || st === 'skipped') {
+            const pk = getCampaignPeriodKey(c, today);
+            if (pk) nextPeriods[c.id] = pk;
+          }
         }
       }
-      setCampaignStates(states);
+      setCampaignStates(payload.campaignStates);
       setCampaignStatePeriods(nextPeriods);
       saveCampaignStatePeriods(nextPeriods);
-      setCustomCampaigns(customs);
+      setCustomCampaigns(payload.customCampaigns);
+      if (payload.disabledCardIds) {
+        setDisabledCardIds(payload.disabledCardIds);
+      }
       setBackupRevision((r) => r + 1);
       showToast('success', '備份匯入成功！');
     },
@@ -286,14 +376,22 @@ export function App() {
               刷哪張？信用卡回饋查詢
             </h1>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {cards.length} 張卡 · {mobilePaymentCount} 種行動支付 · 更新{' '}
+              {activeCards.length}/{cards.length} 張卡 · {mobilePaymentCount} 種行動支付 · 更新{' '}
               {typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : ''}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-              離線可用
-            </span>
+            {isOnline ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                離線可用
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">
+                <WifiOff className="h-3 w-3" />
+                離線中
+              </span>
+            )}
             <button
               type="button"
               onClick={() => setIsDark((d) => !d)}
@@ -336,52 +434,77 @@ export function App() {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 px-3.5 pt-4 pb-20">
-        {needRefresh && (
+      <main className="pb-main-safe flex-1 px-3.5 pt-3.5">
+        {needRefresh && !needRefreshDismissed && (
           <div className="mb-3 flex items-center justify-between gap-2 rounded-xl bg-sky-600 px-3.5 py-2.5 text-xs font-medium text-white shadow-sm">
             <span>發現新版本信用卡／活動資料，請重新整理套用。</span>
-            <button
-              type="button"
-              onClick={() => updateSWRef.current?.(true)}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-semibold text-sky-700 hover:bg-sky-50"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              立即更新
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => updateSWRef.current?.(true)}
+                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-semibold text-sky-700 hover:bg-sky-50"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                立即更新
+              </button>
+              <button
+                type="button"
+                onClick={() => setNeedRefreshDismissed(true)}
+                aria-label="稍後更新"
+                className="rounded-lg px-1.5 py-1 text-sky-100 hover:bg-sky-500/40"
+              >
+                稍後
+              </button>
+            </div>
           </div>
         )}
 
         <div className={activeTab === 'search' ? '' : 'hidden'}>
           <SearchView
-            cards={cards}
+            cards={activeCards}
+            disabledCardCount={disabledCardIds.length}
             merchants={merchants}
             campaigns={allCampaigns}
             campaignStates={campaignStates}
             today={today}
             backupRevision={backupRevision}
+            onUpdateCampaignStatus={handleUpdateStatus}
+            onOpenCampaign={handleOpenCampaign}
+            onOpenCardsTab={() => setActiveTab('cards')}
           />
         </div>
 
         {activeTab === 'campaigns' && (
           <CampaignHubView
+            cards={cards}
             campaigns={allCampaigns}
             campaignStates={campaignStates}
             today={today}
+            focusedCampaignId={focusedCampaignId}
+            onClearFocusedCampaign={() => setFocusedCampaignId(null)}
             onUpdateStatus={handleUpdateStatus}
             onAddCustomCampaign={handleAddCustomCampaign}
+            onUpdateCustomCampaign={handleUpdateCustomCampaign}
             onDeleteCustomCampaign={handleDeleteCustomCampaign}
             onImportAll={handleImportAll}
             onNotify={showToast}
           />
         )}
 
-        {activeTab === 'cards' && <CardsView cards={cards} today={today} />}
+        {activeTab === 'cards' && (
+          <CardsView
+            cards={cards}
+            disabledCardIds={disabledCardIds}
+            today={today}
+            onToggleCardDisabled={handleToggleCardDisabled}
+          />
+        )}
       </main>
 
       {/* Bottom Tab Navigation */}
       <nav
         aria-label="主導覽列"
-        className="fixed bottom-0 left-0 right-0 z-30 mx-auto max-w-xl border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95"
+        className="pb-safe-nav fixed bottom-0 left-0 right-0 z-30 mx-auto max-w-xl border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95"
       >
         <div className="grid grid-cols-3">
           <button

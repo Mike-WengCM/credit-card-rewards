@@ -6,11 +6,21 @@ import {
   isCardExpired,
   resetStaleCampaignStates,
 } from './date';
-import { buildCampaignIcs, buildGoogleCalendarUrl } from './ics';
 import {
+  buildCampaignIcs,
+  buildGoogleCalendarUrl,
+  getNextReminderPreview,
+  resolveCampaignWindow,
+} from './ics';
+import {
+  clearMerchantHabits,
   exportUserBackup,
   importUserBackup,
+  loadDisabledCardIds,
+  recordMerchantHit,
+  removeMerchantHabit,
   sanitizeHttpUrl,
+  saveDisabledCardIds,
 } from './storage';
 
 const sampleCampaign: Campaign = {
@@ -125,6 +135,27 @@ describe('utils/ics', () => {
     expect(() => buildGoogleCalendarUrl(broken)).not.toThrow();
     expect(() => buildCampaignIcs(broken)).not.toThrow();
   });
+
+  it('resolves next upcoming occurrence and RRULE for monthly recurring campaigns', () => {
+    const monthlyRecurring: Campaign = {
+      ...sampleCampaign,
+      spendPeriod: { start: '2026-07-01', end: '2027-06-30' },
+      registration: {
+        ...sampleCampaign.registration,
+        openAt: null,
+        recurrenceRule: '每月 5 日 10:00 開放登錄',
+      },
+    };
+    // Current Taipei time: 2026-12-16 12:00 -> next 5th is 2027-01-05 10:00 Taipei (02:00 UTC)
+    const now = new Date('2026-12-16T04:00:00Z');
+    const win = resolveCampaignWindow(monthlyRecurring, now);
+    expect(win.start.toISOString()).toBe('2027-01-05T02:00:00.000Z');
+    expect(win.rrule).toContain('FREQ=MONTHLY;BYMONTHDAY=5');
+
+    const ics = buildCampaignIcs(monthlyRecurring, now);
+    expect(ics).toContain('RRULE:FREQ=MONTHLY;BYMONTHDAY=5');
+    expect(getNextReminderPreview(monthlyRecurring, now)).toBe('2027-01-05 10:00（每月重複）');
+  });
 });
 
 describe('utils/storage', () => {
@@ -235,5 +266,30 @@ describe('utils/storage', () => {
       ],
     };
     expect(() => importUserBackup(JSON.stringify(invalidPmPayload))).toThrow();
+  });
+
+  it('persists disabled cards, habit deletion, and campaignStatePeriods in backup', () => {
+    recordMerchantHit('7-ELEVEN');
+    recordMerchantHit('星巴克');
+    const afterRemove = removeMerchantHabit('7-ELEVEN');
+    expect(afterRemove['7-ELEVEN']).toBeUndefined();
+    expect(afterRemove['星巴克']?.count).toBe(1);
+    expect(clearMerchantHabits()).toEqual({});
+
+    saveDisabledCardIds(['fubon-digital']);
+    expect(loadDisabledCardIds()).toEqual(['fubon-digital']);
+
+    const exported = exportUserBackup();
+    expect(exported.disabledCardIds).toEqual(['fubon-digital']);
+
+    const restored = importUserBackup(
+      JSON.stringify({
+        ...exported,
+        campaignStatePeriods: { 'monthly-camp': '2026-12', __proto__: 'bad' },
+        disabledCardIds: ['fubon-digital', 'ubot-green'],
+      })
+    );
+    expect(restored.campaignStatePeriods).toEqual({ 'monthly-camp': '2026-12' });
+    expect(restored.disabledCardIds).toEqual(['fubon-digital', 'ubot-green']);
   });
 });

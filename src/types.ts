@@ -7,10 +7,7 @@ export type PaymentMethod =
   | 'icash Pay'
   | '悠遊付'
   | 'Google Pay'
-  | 'Samsung Pay'
-  | '一卡通自動加值'
-  | 'icash2.0 自動加值'
-  | '悠遊卡自動加值';
+  | 'Samsung Pay';
 
 export type ChannelType = 'any' | 'physical' | 'online';
 
@@ -127,7 +124,9 @@ export interface UserBackupData {
   version: 1;
   exportedAt: string;
   campaignStates: Record<string, CampaignUserStatus>;
+  campaignStatePeriods?: Record<string, string>;
   customCampaigns: Campaign[];
   merchantHabits?: Record<string, MerchantHabit>;
   rewardPreference?: RewardPreference;
+  disabledCardIds?: string[];
 }

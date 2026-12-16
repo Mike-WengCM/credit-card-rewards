@@ -8,3 +8,20 @@
     -webkit-tap-highlight-color: transparent;
   }
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe-nav {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pb-main-safe {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}

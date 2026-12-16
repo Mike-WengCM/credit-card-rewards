@@ -15,6 +15,7 @@ const STATE_PERIODS_KEY = 'ccr_campaign_state_periods_v1';
 const CUSTOM_CAMPAIGNS_KEY = 'ccr_custom_campaigns_v1';
 const MERCHANT_HABITS_KEY = 'ccr_merchant_habits_v1';
 const REWARD_PREF_KEY = 'ccr_reward_pref_v1';
+const DISABLED_CARDS_KEY = 'ccr_disabled_cards_v1';
 
 const UNSAFE_OBJECT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -41,9 +42,6 @@ const VALID_PAYMENT_METHODS = new Set<PaymentMethod>([
   '悠遊付',
   'Google Pay',
   'Samsung Pay',
-  '一卡通自動加值',
-  'icash2.0 自動加值',
-  '悠遊卡自動加值',
 ]);
 
 const VALID_CHANNELS = new Set<ChannelType>(['any', 'physical', 'online']);
@@ -93,6 +91,7 @@ export function clearUserStorageData(): void {
     localStorage.removeItem(CUSTOM_CAMPAIGNS_KEY);
     localStorage.removeItem(MERCHANT_HABITS_KEY);
     localStorage.removeItem(REWARD_PREF_KEY);
+    localStorage.removeItem(DISABLED_CARDS_KEY);
   } catch {
     // ignore storage errors
   }
@@ -165,6 +164,35 @@ export function recordMerchantHit(merchantName: string): Record<string, Merchant
   };
   saveMerchantHabits(next);
   return next;
+}
+
+export function removeMerchantHabit(merchantName: string): Record<string, MerchantHabit> {
+  const habits = loadMerchantHabits();
+  if (!(merchantName in habits)) return habits;
+  const next = { ...habits };
+  delete next[merchantName];
+  saveMerchantHabits(next);
+  return next;
+}
+
+export function clearMerchantHabits(): Record<string, MerchantHabit> {
+  saveMerchantHabits({});
+  return {};
+}
+
+export function loadDisabledCardIds(): string[] {
+  try {
+    const raw = localStorage.getItem(DISABLED_CARDS_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.from(new Set(sanitizeStringArray(parsed)));
+  } catch {
+    return [];
+  }
+}
+
+export function saveDisabledCardIds(cardIds: string[]): void {
+  safeSetItem(DISABLED_CARDS_KEY, JSON.stringify(Array.from(new Set(cardIds))));
 }
 
 export function loadRewardPreference(): RewardPreference {
@@ -349,17 +377,21 @@ export function exportUserBackup(): UserBackupData {
     version: 1,
     exportedAt: new Date().toISOString(),
     campaignStates: loadCampaignStates(),
+    campaignStatePeriods: loadCampaignStatePeriods(),
     customCampaigns: loadCustomCampaigns(),
     merchantHabits: loadMerchantHabits(),
     rewardPreference: loadRewardPreference(),
+    disabledCardIds: loadDisabledCardIds(),
   };
 }
 
 export function importUserBackup(jsonText: string): {
   campaignStates: Record<string, CampaignUserStatus>;
+  campaignStatePeriods?: Record<string, string>;
   customCampaigns: Campaign[];
   merchantHabits?: Record<string, MerchantHabit>;
   rewardPreference?: RewardPreference;
+  disabledCardIds?: string[];
 } {
   let parsed: unknown;
   try {
@@ -396,6 +428,18 @@ export function importUserBackup(jsonText: string): {
   saveCampaignStates(sanitizedStates);
   saveCustomCampaigns(sanitizedCampaigns);
 
+  let restoredPeriods: Record<string, string> | undefined;
+  if (isPlainObject(parsed.campaignStatePeriods)) {
+    restoredPeriods = {};
+    for (const [id, period] of Object.entries(parsed.campaignStatePeriods)) {
+      if (UNSAFE_OBJECT_KEYS.has(id)) continue;
+      if (typeof period === 'string' && period.trim() !== '') {
+        restoredPeriods[id] = period.trim();
+      }
+    }
+    saveCampaignStatePeriods(restoredPeriods);
+  }
+
   let restoredHabits: Record<string, MerchantHabit> | undefined;
   if (isPlainObject(parsed.merchantHabits)) {
     restoredHabits = {};
@@ -423,10 +467,18 @@ export function importUserBackup(jsonText: string): {
     saveRewardPreference(restoredPref);
   }
 
+  let restoredDisabledCards: string[] | undefined;
+  if (Array.isArray(parsed.disabledCardIds)) {
+    restoredDisabledCards = Array.from(new Set(sanitizeStringArray(parsed.disabledCardIds)));
+    saveDisabledCardIds(restoredDisabledCards);
+  }
+
   return {
     campaignStates: sanitizedStates,
+    campaignStatePeriods: restoredPeriods,
     customCampaigns: sanitizedCampaigns,
     merchantHabits: restoredHabits,
     rewardPreference: restoredPref,
+    disabledCardIds: restoredDisabledCards,
   };
 }

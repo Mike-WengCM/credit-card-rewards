@@ -4,6 +4,8 @@ import {
   ChevronDown,
   ChevronUp,
   Search,
+  SlidersHorizontal,
+  Sparkles,
   Tag,
   X,
 } from 'lucide-react';
@@ -26,9 +28,11 @@ import {
 } from '../engine/searchEngine';
 import { getTaipeiToday } from '../utils/date';
 import {
+  clearMerchantHabits,
   loadMerchantHabits,
   loadRewardPreference,
   recordMerchantHit,
+  removeMerchantHabit,
   saveRewardPreference,
 } from '../utils/storage';
 import { TopPickCard } from './search/TopPickCard';
@@ -36,11 +40,15 @@ import { RunnerUpCard } from './search/RunnerUpCard';
 
 interface SearchViewProps {
   cards: CreditCard[];
+  disabledCardCount?: number;
   merchants: Merchant[];
   campaigns: Campaign[];
   campaignStates: Record<string, CampaignUserStatus>;
   today?: string;
   backupRevision?: number;
+  onUpdateCampaignStatus?: (id: string, status: CampaignUserStatus) => void;
+  onOpenCampaign?: (campaignId?: string) => void;
+  onOpenCardsTab?: () => void;
 }
 
 const REGIONS = ['台灣', '日本', '韓國', '海外'];
@@ -60,14 +68,25 @@ const QUICK_CATEGORIES = [
   '旅遊',
   '電動車充電',
 ];
+const QUICK_AMOUNTS = [200, 500, 1000, 3000];
+const REWARD_PREF_LABELS: Record<RewardPreference, string> = {
+  none: '不限',
+  cash: '現金優先',
+  line_points: 'LINE POINTS 優先',
+  openpoint: 'OPENPOINT 優先',
+};
 
 export const SearchView: React.FC<SearchViewProps> = ({
   cards,
+  disabledCardCount = 0,
   merchants,
   campaigns,
   campaignStates,
   today,
   backupRevision = 0,
+  onUpdateCampaignStatus,
+  onOpenCampaign,
+  onOpenCardsTab,
 }) => {
   const activeToday = today ?? getTaipeiToday();
   const [query, setQuery] = useState('');
@@ -77,6 +96,8 @@ export const SearchView: React.FC<SearchViewProps> = ({
   const [channel, setChannel] = useState<ChannelType>('any');
   const [amountText, setAmountText] = useState<string>('');
   const [includeUnregistered, setIncludeUnregistered] = useState<boolean>(true);
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+  const [editingHabits, setEditingHabits] = useState<boolean>(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showBaseFallback, setShowBaseFallback] = useState<boolean>(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
@@ -156,7 +177,11 @@ export const SearchView: React.FC<SearchViewProps> = ({
   }, [amountText]);
   const deferredAmount = useDeferredValue(parsedAmount);
 
-  const { recommendations, schedulePreviewOptions } = useMemo(() => {
+  const {
+    recommendations,
+    schedulePreviewOptions,
+    nearMinSpendHints,
+  } = useMemo(() => {
     const categories = selectedMerchant
       ? selectedMerchant.categories
       : [selectedCategory];
@@ -191,6 +216,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
     setChannel(m.channel ?? 'any');
     setIsDropdownOpen(false);
     setActiveSuggestionIdx(-1);
+    setEditingHabits(false);
     setMerchantHabits(recordMerchantHit(m.name));
   };
 
@@ -260,11 +286,24 @@ export const SearchView: React.FC<SearchViewProps> = ({
   );
 
   const showDropdown = isDropdownOpen && suggestions.length > 0;
+  const showUnlistedHint =
+    !selectedMerchant &&
+    deferredQuery.trim().length > 0 &&
+    suggestions.length === 0;
+
+  const advancedSummaryChips: string[] = [];
+  if (channel !== 'any') {
+    advancedSummaryChips.push(channel === 'physical' ? '限實體' : '限線上');
+  }
+  advancedSummaryChips.push(includeUnregistered ? '含未登錄' : '僅已登錄');
+  if (rewardPreference !== 'none') {
+    advancedSummaryChips.push(REWARD_PREF_LABELS[rewardPreference]);
+  }
 
   return (
-    <div className="space-y-4 pb-6">
+    <div className="space-y-3.5 pb-6">
       {/* Search & Filter Panel */}
-      <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-800">
+      <section className="rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-800">
         <div className="relative" ref={searchBoxRef}>
           <Search className="pointer-events-none absolute left-3 top-3 h-5 w-5 text-slate-400" />
           <input
@@ -309,7 +348,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
             <div
               id="merchant-suggestions-listbox"
               role="listbox"
-              className="absolute left-0 right-0 top-12 z-20 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800"
+              className="absolute left-0 right-0 top-12 z-20 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800"
             >
               {suggestions.map((m, idx) => (
                 <button
@@ -338,7 +377,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
                       {m.categories.join(' · ')}
                     </span>
                   </div>
-                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+                  <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-700 dark:text-slate-300">
                     {m.defaultRegion}
                   </span>
                 </button>
@@ -346,6 +385,13 @@ export const SearchView: React.FC<SearchViewProps> = ({
             </div>
           )}
         </div>
+
+        {/* Unlisted merchant fallback explanation */}
+        {showUnlistedHint && (
+          <p className="mt-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
+            查無「{deferredQuery.trim()}」建檔店家，目前以「{selectedCategory} · {region}」分類試算。
+          </p>
+        )}
 
         {/* Selected Merchant Badge */}
         {selectedMerchant && (
@@ -378,37 +424,78 @@ export const SearchView: React.FC<SearchViewProps> = ({
         {/* Quick Habit Merchants (learned from usage) */}
         {!selectedMerchant && topHabitMerchants.length > 0 && (
           <div className="mt-2.5">
-            <div className="mb-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              常用店家（一鍵查詢）
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {topHabitMerchants.map((m) => (
+            <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <span>常用店家（一鍵查詢）</span>
+              <div className="flex items-center gap-2">
+                {editingHabits && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMerchantHabits(clearMerchantHabits());
+                      setEditingHabits(false);
+                    }}
+                    className="text-rose-600 hover:underline dark:text-rose-400"
+                  >
+                    全部清空
+                  </button>
+                )}
                 <button
-                  key={m.name}
                   type="button"
-                  onClick={() => handleSelectMerchant(m)}
-                  className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-800 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-300 dark:hover:bg-sky-900/60"
+                  onClick={() => setEditingHabits((v) => !v)}
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                 >
-                  {m.name}
+                  {editingHabits ? '完成' : '管理'}
                 </button>
+              </div>
+            </div>
+            <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
+              {topHabitMerchants.map((m) => (
+                <div key={m.name} className="inline-flex shrink-0 items-center">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectMerchant(m)}
+                    className={`border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-800 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-300 dark:hover:bg-sky-900/60 ${
+                      editingHabits ? 'rounded-l-full border-r-0' : 'rounded-full'
+                    }`}
+                  >
+                    {m.name}
+                  </button>
+                  {editingHabits && (
+                    <button
+                      type="button"
+                      aria-label={`移除常用店家 ${m.name}`}
+                      onClick={() =>
+                        setMerchantHabits(removeMerchantHabit(m.name))
+                      }
+                      className="rounded-r-full border border-l-0 border-sky-200 bg-sky-100 px-1.5 py-0.5 text-xs text-sky-800 hover:bg-rose-100 hover:text-rose-700 dark:border-sky-800 dark:bg-sky-900/70 dark:text-sky-200 dark:hover:bg-rose-950 dark:hover:text-rose-300"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* Quick Category Chips when no merchant selected */}
+        {/* Quick Category Chips (single-row horizontal scroll to save above-the-fold height) */}
         {!selectedMerchant && (
-          <div className="mt-3">
-            <div className="mb-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-              未指定店家・快選消費分類
+          <div className="mt-2.5">
+            <div className="mb-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              消費分類快選
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div
+              role="group"
+              aria-label="消費分類快選"
+              className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5"
+            >
               {QUICK_CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   type="button"
+                  aria-pressed={selectedCategory === cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition ${
                     selectedCategory === cat
                       ? 'bg-slate-900 text-white dark:bg-sky-500 dark:text-slate-950'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
@@ -421,17 +508,25 @@ export const SearchView: React.FC<SearchViewProps> = ({
           </div>
         )}
 
-        {/* Region + Amount + Toggle */}
-        <div className="mt-3 grid grid-cols-2 gap-2.5">
+        {/* Region + Amount */}
+        <div className="mt-2.5 grid grid-cols-2 gap-2.5">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span
+              id="region-group-label"
+              className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400"
+            >
               消費地區
-            </label>
-            <div className="flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+            </span>
+            <div
+              role="group"
+              aria-labelledby="region-group-label"
+              className="flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800"
+            >
               {REGIONS.map((r) => (
                 <button
                   key={r}
                   type="button"
+                  aria-pressed={region === r}
                   onClick={() => setRegion(r)}
                   className={`flex-1 rounded-lg py-1 text-xs font-medium transition ${
                     region === r
@@ -448,7 +543,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
           <div>
             <label
               htmlFor="search-amount-input"
-              className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400"
+              className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400"
             >
               消費金額（選填）
             </label>
@@ -464,78 +559,191 @@ export const SearchView: React.FC<SearchViewProps> = ({
                 value={amountText}
                 onChange={(e) => setAmountText(e.target.value)}
                 placeholder="試算上限"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-10 pr-3 text-base text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-sky-500"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-10 pr-7 text-base text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-sky-500"
               />
+              {amountText && (
+                <button
+                  type="button"
+                  onClick={() => setAmountText('')}
+                  aria-label="清除金額"
+                  className="absolute right-1.5 top-1.5 rounded-full p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="mt-2.5 flex items-center gap-2">
-          <span className="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">
-            消費通路
-          </span>
-          <div className="flex flex-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
-            {CHANNELS.map((c) => (
+        {/* Quick Amount Presets + Advanced Toggle Row */}
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 dark:border-slate-800">
+          <div className="flex items-center gap-1">
+            <span className="text-[11px] text-slate-400">金額快選</span>
+            {QUICK_AMOUNTS.map((amt) => (
               <button
-                key={c.value}
+                key={amt}
                 type="button"
-                onClick={() => setChannel(c.value)}
-                className={`flex-1 rounded-lg py-1 text-xs font-medium transition ${
-                  channel === c.value
-                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                onClick={() =>
+                  setAmountText((prev) =>
+                    prev === String(amt) ? '' : String(amt)
+                  )
+                }
+                className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium transition ${
+                  amountText === String(amt)
+                    ? 'bg-slate-900 text-white dark:bg-sky-500 dark:text-slate-950'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
-                {c.label}
+                {amt.toLocaleString()}
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={() => setShowAdvanced((v) => !v)}
+            aria-expanded={showAdvanced}
+            className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+          >
+            <SlidersHorizontal className="h-3 w-3" />
+            <span>進階</span>
+            <span className="text-slate-400 dark:text-slate-400">
+              · {advancedSummaryChips[0]}
+              {advancedSummaryChips.length > 1
+                ? ` +${advancedSummaryChips.length - 1}`
+                : ''}
+            </span>
+            {showAdvanced ? (
+              <ChevronUp className="h-3 w-3" />
+            ) : (
+              <ChevronDown className="h-3 w-3" />
+            )}
+          </button>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
-          <label className="flex cursor-pointer items-center gap-2">
-            <input
-              type="checkbox"
-              checked={includeUnregistered}
-              onChange={(e) => setIncludeUnregistered(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 dark:border-slate-600 dark:bg-slate-800"
-            />
-            <span>包含未登錄／未領券活動</span>
-          </label>
+        {/* Collapsible Advanced Filters */}
+        {showAdvanced && (
+          <div className="mt-2.5 space-y-2.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+            <div className="flex items-center gap-2">
+              <span
+                id="channel-group-label"
+                className="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400"
+              >
+                消費通路
+              </span>
+              <div
+                role="group"
+                aria-labelledby="channel-group-label"
+                className="flex flex-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800"
+              >
+                {CHANNELS.map((c) => (
+                  <button
+                    key={c.value}
+                    type="button"
+                    aria-pressed={channel === c.value}
+                    onClick={() => setChannel(c.value)}
+                    className={`flex-1 rounded-lg py-1 text-xs font-medium transition ${
+                      channel === c.value
+                        ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
+                        : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-          <div className="flex items-center gap-1.5">
-            <label htmlFor="reward-pref-select" className="text-[11px] text-slate-400">
-              同率優先：
-            </label>
-            <select
-              id="reward-pref-select"
-              value={rewardPreference}
-              onChange={(e) =>
-                handleChangeRewardPref(e.target.value as RewardPreference)
-              }
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-base text-slate-700 focus:outline-none sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-            >
-              <option value="none">不限</option>
-              <option value="cash">現金回饋</option>
-              <option value="line_points">LINE POINTS</option>
-              <option value="openpoint">OPENPOINT</option>
-            </select>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+              <label className="flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={includeUnregistered}
+                  onChange={(e) => setIncludeUnregistered(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 dark:border-slate-600 dark:bg-slate-800"
+                />
+                <span>包含未登錄／未領券活動</span>
+              </label>
+
+              <div className="flex items-center gap-1.5">
+                <label
+                  htmlFor="reward-pref-select"
+                  className="text-[11px] text-slate-400"
+                >
+                  同率優先：
+                </label>
+                <select
+                  id="reward-pref-select"
+                  value={rewardPreference}
+                  onChange={(e) =>
+                    handleChangeRewardPref(e.target.value as RewardPreference)
+                  }
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-base text-slate-700 focus:outline-none sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  <option value="none">不限</option>
+                  <option value="cash">現金回饋</option>
+                  <option value="line_points">LINE POINTS</option>
+                  <option value="openpoint">OPENPOINT</option>
+                </select>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* #1 Top Pick */}
       {topPick ? (
-        <TopPickCard topPick={topPick} today={activeToday} />
+        <TopPickCard
+          topPick={topPick}
+          today={activeToday}
+          onUpdateCampaignStatus={onUpdateCampaignStatus}
+          onOpenCampaign={onOpenCampaign}
+        />
       ) : accountPaymentRecommendations.length === 0 &&
         schedulePreviewOptions.length === 0 ? (
         <div className="rounded-2xl bg-white p-6 text-center text-sm text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:ring-slate-800">
-          找不到符合條件的推薦組合，請調整地區或分類試試。
+          找不到符合條件的推薦組合，請調整地區、分類或確認是否有隱藏卡片。
         </div>
       ) : (
         <div className="rounded-2xl bg-white p-4 text-center text-xs text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:ring-slate-800">
           此條件無適用信用卡回饋，請參考下方行動支付帳戶或特定日優惠。
         </div>
+      )}
+
+      {/* Near-Threshold MinSpend Hints */}
+      {nearMinSpendHints.length > 0 && (
+        <section className="rounded-xl border border-sky-200/80 bg-sky-50/80 p-3 text-xs text-sky-900 dark:border-sky-800/70 dark:bg-sky-950/40 dark:text-sky-200">
+          <div className="mb-1.5 flex items-center gap-1 font-semibold">
+            <Sparkles className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+            <span>差額解鎖更高回饋</span>
+          </div>
+          <div className="space-y-1.5">
+            {nearMinSpendHints.map((hint) => (
+              <div
+                key={hint.id}
+                className="flex flex-wrap items-center justify-between gap-2"
+              >
+                <span>
+                  再消費 <strong>NT${hint.shortfall.toLocaleString()}</strong>（滿 NT$
+                  {hint.minSpend.toLocaleString()}），改用「{hint.fundingLabel} ·{' '}
+                  {hint.paymentMethods[0]}」可享{' '}
+                  <strong className="text-emerald-700 dark:text-emerald-300">
+                    {hint.potentialRate > 0
+                      ? `${hint.potentialRate}%`
+                      : `贈 NT$${hint.fixedReward}`}
+                  </strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAmountText(String(hint.minSpend))}
+                  className="shrink-0 rounded-lg bg-sky-600 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-sky-700"
+                >
+                  試算 NT${hint.minSpend.toLocaleString()}
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       {/* Schedule-Restricted Preview (Not active today) */}
@@ -561,6 +769,8 @@ export const SearchView: React.FC<SearchViewProps> = ({
                     : `schedule_${item.id}`
                 )
               }
+              onUpdateCampaignStatus={onUpdateCampaignStatus}
+              onOpenCampaign={onOpenCampaign}
             />
           ))}
         </section>
@@ -582,6 +792,8 @@ export const SearchView: React.FC<SearchViewProps> = ({
               onToggle={() =>
                 setExpandedId(expandedId === item.id ? null : item.id)
               }
+              onUpdateCampaignStatus={onUpdateCampaignStatus}
+              onOpenCampaign={onOpenCampaign}
             />
           ))}
         </section>
@@ -603,6 +815,8 @@ export const SearchView: React.FC<SearchViewProps> = ({
               onToggle={() =>
                 setExpandedId(expandedId === item.id ? null : item.id)
               }
+              onUpdateCampaignStatus={onUpdateCampaignStatus}
+              onOpenCampaign={onOpenCampaign}
             />
           ))}
         </section>
@@ -638,9 +852,27 @@ export const SearchView: React.FC<SearchViewProps> = ({
                 onToggle={() =>
                   setExpandedId(expandedId === item.id ? null : item.id)
                 }
+                onUpdateCampaignStatus={onUpdateCampaignStatus}
+                onOpenCampaign={onOpenCampaign}
               />
             ))}
         </section>
+      )}
+
+      {/* Disabled Cards Subtle Reminder */}
+      {disabledCardCount > 0 && (
+        <div className="flex items-center justify-between rounded-xl bg-slate-100 px-3 py-2 text-[11px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+          <span>目前有 {disabledCardCount} 張卡片已隱藏，未參與比價。</span>
+          {onOpenCardsTab && (
+            <button
+              type="button"
+              onClick={onOpenCardsTab}
+              className="font-semibold text-sky-600 hover:underline dark:text-sky-400"
+            >
+              管理卡片
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

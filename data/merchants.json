@@ -1647,5 +1647,964 @@
     ],
     "defaultRegion": "台灣",
     "channel": "physical"
+  },
+  {
+    "name": "Nintendo",
+    "aliases": [
+      "任天堂",
+      "Switch",
+      "eShop"
+    ],
+    "categories": [
+      "遊戲",
+      "網購"
+    ],
+    "defaultRegion": "海外",
+    "channel": "online"
+  },
+  {
+    "name": "PlayStation",
+    "aliases": [
+      "PS5",
+      "PS4",
+      "PSN",
+      "Sony PlayStation"
+    ],
+    "categories": [
+      "遊戲",
+      "網購"
+    ],
+    "defaultRegion": "海外",
+    "channel": "online"
+  },
+  {
+    "name": "Blizzard",
+    "aliases": [
+      "暴雪",
+      "Battle.net"
+    ],
+    "categories": [
+      "遊戲",
+      "網購"
+    ],
+    "defaultRegion": "海外",
+    "channel": "online"
+  },
+  {
+    "name": "MyCard",
+    "aliases": [
+      "智冠MyCard"
+    ],
+    "categories": [
+      "遊戲",
+      "網購"
+    ],
+    "defaultRegion": "海外",
+    "channel": "online"
+  },
+  {
+    "name": "Garena",
+    "aliases": [
+      "競舞娛樂"
+    ],
+    "categories": [
+      "遊戲",
+      "網購"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "CatchPlay",
+    "aliases": [
+      "CATCHPLAY+"
+    ],
+    "categories": [
+      "影音串流"
+    ],
+    "defaultRegion": "海外",
+    "channel": "online"
+  },
+  {
+    "name": "KKBOX",
+    "aliases": [
+      "kkbox"
+    ],
+    "categories": [
+      "影音串流"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "KKTV",
+    "aliases": [
+      "kktv"
+    ],
+    "categories": [
+      "影音串流"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "LINE TV",
+    "aliases": [
+      "linetv"
+    ],
+    "categories": [
+      "影音串流"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "愛爾達 ELTA TV",
+    "aliases": [
+      "愛爾達",
+      "ELTA TV",
+      "ELTA"
+    ],
+    "categories": [
+      "影音串流"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "Airbnb",
+    "aliases": [
+      "愛彼迎",
+      "airbnb"
+    ],
+    "categories": [
+      "訂房",
+      "旅遊"
+    ],
+    "defaultRegion": "海外",
+    "channel": "online"
+  },
+  {
+    "name": "Trip.com",
+    "aliases": [
+      "攜程",
+      "Trip"
+    ],
+    "categories": [
+      "訂房",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "Hotels.com",
+    "aliases": [
+      "hotels"
+    ],
+    "categories": [
+      "訂房",
+      "旅遊"
+    ],
+    "defaultRegion": "海外",
+    "channel": "online"
+  },
+  {
+    "name": "Expedia",
+    "aliases": [
+      "智遊網"
+    ],
+    "categories": [
+      "訂房",
+      "旅遊"
+    ],
+    "defaultRegion": "海外",
+    "channel": "online"
+  },
+  {
+    "name": "AsiaYo",
+    "aliases": [
+      "asiayo"
+    ],
+    "categories": [
+      "訂房",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "ezTravel 易遊網",
+    "aliases": [
+      "易遊網",
+      "ezTravel"
+    ],
+    "categories": [
+      "旅遊",
+      "旅行社",
+      "訂房"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "台灣虎航",
+    "aliases": [
+      "虎航",
+      "Tigerair",
+      "tigerair Taiwan"
+    ],
+    "categories": [
+      "航空",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "雄獅旅遊",
+    "aliases": [
+      "雄獅",
+      "Lion Travel"
+    ],
+    "categories": [
+      "旅行社",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "可樂旅遊",
+    "aliases": [
+      "康福旅行社",
+      "Cola Tour"
+    ],
+    "categories": [
+      "旅行社",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "東南旅行社",
+    "aliases": [
+      "東南旅遊",
+      "Settour"
+    ],
+    "categories": [
+      "旅行社",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "山富旅遊",
+    "aliases": [
+      "山富旅行社",
+      "RichMond"
+    ],
+    "categories": [
+      "旅行社",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "五福旅遊",
+    "aliases": [
+      "五福旅行社",
+      "LifeTour"
+    ],
+    "categories": [
+      "旅行社",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "鳳凰旅行社",
+    "aliases": [
+      "鳳凰旅遊",
+      "Phoenix Tours"
+    ],
+    "categories": [
+      "旅行社",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "Uber",
+    "aliases": [
+      "優步",
+      "uber"
+    ],
+    "categories": [
+      "交通"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "LINE GO",
+    "aliases": [
+      "LINE TAXI",
+      "linego"
+    ],
+    "categories": [
+      "交通"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "yoxi",
+    "aliases": [
+      "和泰計程車"
+    ],
+    "categories": [
+      "交通"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "大都會計程車",
+    "aliases": [
+      "大都會車隊",
+      "55178"
+    ],
+    "categories": [
+      "交通"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "國光客運",
+    "aliases": [
+      "國光"
+    ],
+    "categories": [
+      "交通"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "統聯客運",
+    "aliases": [
+      "統聯",
+      "Ubus"
+    ],
+    "categories": [
+      "交通"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "和欣客運",
+    "aliases": [
+      "和欣"
+    ],
+    "categories": [
+      "交通"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "葛瑪蘭客運",
+    "aliases": [
+      "葛瑪蘭",
+      "Kamalan"
+    ],
+    "categories": [
+      "交通"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "和運租車",
+    "aliases": [
+      "和運"
+    ],
+    "categories": [
+      "交通",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "聯邦租車",
+    "aliases": [
+      "聯邦小客車租賃"
+    ],
+    "categories": [
+      "交通",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "萬達通",
+    "aliases": [
+      "萬達通客運"
+    ],
+    "categories": [
+      "交通"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "Gogoro",
+    "aliases": [
+      "睿能",
+      "GoStation",
+      "Gogoro Network"
+    ],
+    "categories": [
+      "電動車充電",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "GoShare",
+    "aliases": [
+      "goshare"
+    ],
+    "categories": [
+      "共享交通",
+      "交通",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "WeMo",
+    "aliases": [
+      "WeMo Scooter",
+      "威摩"
+    ],
+    "categories": [
+      "共享交通",
+      "交通",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "iRent",
+    "aliases": [
+      "和雲行動服務"
+    ],
+    "categories": [
+      "共享交通",
+      "交通",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "eMoving",
+    "aliases": [
+      "中華電動二輪"
+    ],
+    "categories": [
+      "電動車充電",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "Tesla",
+    "aliases": [
+      "特斯拉",
+      "Tesla 超充"
+    ],
+    "categories": [
+      "電動車充電",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "U-POWER",
+    "aliases": [
+      "UPOWER",
+      "旭電馳科研"
+    ],
+    "categories": [
+      "電動車充電",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "EVALUE",
+    "aliases": [
+      "華城電能"
+    ],
+    "categories": [
+      "電動車充電",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "iCharging",
+    "aliases": [
+      "中興電工充電"
+    ],
+    "categories": [
+      "電動車充電",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "NPC全國加油站",
+    "aliases": [
+      "全國加油站",
+      "NPC"
+    ],
+    "categories": [
+      "加油"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "中華電信",
+    "aliases": [
+      "CHT",
+      "中華電"
+    ],
+    "categories": [
+      "電信"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "台灣大哥大",
+    "aliases": [
+      "台哥大",
+      "TWM"
+    ],
+    "categories": [
+      "電信"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "遠傳電信",
+    "aliases": [
+      "遠傳",
+      "FET"
+    ],
+    "categories": [
+      "電信"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "神腦國際",
+    "aliases": [
+      "神腦",
+      "Senao"
+    ],
+    "categories": [
+      "電信",
+      "網購"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "宜得利家居",
+    "aliases": [
+      "宜得利",
+      "NITORI",
+      "Nitori"
+    ],
+    "categories": [
+      "居家",
+      "生活百貨"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "松本清（日本）",
+    "aliases": [
+      "日本松本清",
+      "Matsumoto Kiyoshi",
+      "マツモトキヨシ"
+    ],
+    "categories": [
+      "藥妝",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "大國藥妝（日本）",
+    "aliases": [
+      "日本大國藥妝",
+      "Daikoku Drug",
+      "ダイコクドラッグ"
+    ],
+    "categories": [
+      "藥妝",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "SUNDRUG（日本）",
+    "aliases": [
+      "日本SUNDRUG",
+      "尚都樂客",
+      "サンドラッグ"
+    ],
+    "categories": [
+      "藥妝",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "Yodobashi（日本）",
+    "aliases": [
+      "友都八喜",
+      "Yodobashi Camera",
+      "ヨドバシカメラ"
+    ],
+    "categories": [
+      "電器",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "UNIQLO（日本）",
+    "aliases": [
+      "日本UNIQLO",
+      "日本優衣庫",
+      "ユニクロ"
+    ],
+    "categories": [
+      "服飾",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "GU（日本）",
+    "aliases": [
+      "日本GU",
+      "日本極優",
+      "ジーユー"
+    ],
+    "categories": [
+      "服飾",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "無印良品（日本）",
+    "aliases": [
+      "日本無印良品",
+      "日本MUJI",
+      "無印"
+    ],
+    "categories": [
+      "生活百貨",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "里仁",
+    "aliases": [
+      "Leezen"
+    ],
+    "categories": [
+      "生機選品",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "主婦聯盟",
+    "aliases": [
+      "主婦聯盟生活消費合作社"
+    ],
+    "categories": [
+      "生機選品",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "鮮乳坊",
+    "aliases": [
+      "ilovemilk"
+    ],
+    "categories": [
+      "生機選品",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "直接跟農夫買",
+    "aliases": [
+      "BuyDirectlyFromFarmers"
+    ],
+    "categories": [
+      "生機選品",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "安永鮮物",
+    "aliases": [
+      "Anyong Fresh"
+    ],
+    "categories": [
+      "生機選品",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "Green & Safe",
+    "aliases": [
+      "永豐餘生技",
+      "Green&Safe"
+    ],
+    "categories": [
+      "生機選品",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "10/10 HOPE",
+    "aliases": [
+      "1010 HOPE"
+    ],
+    "categories": [
+      "生機選品",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "Aesop",
+    "aliases": [
+      "伊索"
+    ],
+    "categories": [
+      "生機選品",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "茶籽堂",
+    "aliases": [
+      "chatzutang"
+    ],
+    "categories": [
+      "生機選品",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "歐萊德 O'right",
+    "aliases": [
+      "歐萊德",
+      "O'right"
+    ],
+    "categories": [
+      "生機選品",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "綠藤生機",
+    "aliases": [
+      "綠藤",
+      "Greenvines"
+    ],
+    "categories": [
+      "生機選品",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "甘樂文創",
+    "aliases": [
+      "甘樂"
+    ],
+    "categories": [
+      "生機選品",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "小小樹食",
+    "aliases": [],
+    "categories": [
+      "蔬食餐廳",
+      "餐飲",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "MiaCucina",
+    "aliases": [
+      "miacucina"
+    ],
+    "categories": [
+      "蔬食餐廳",
+      "餐飲",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "寬心園",
+    "aliases": [],
+    "categories": [
+      "蔬食餐廳",
+      "餐飲",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "養心茶樓",
+    "aliases": [],
+    "categories": [
+      "蔬食餐廳",
+      "餐飲",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "原素食府",
+    "aliases": [],
+    "categories": [
+      "蔬食餐廳",
+      "餐飲",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "祥和蔬食",
+    "aliases": [],
+    "categories": [
+      "蔬食餐廳",
+      "餐飲",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "鈺善閣",
+    "aliases": [],
+    "categories": [
+      "蔬食餐廳",
+      "餐飲",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "陽明春天",
+    "aliases": [],
+    "categories": [
+      "蔬食餐廳",
+      "餐飲",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "熱浪島",
+    "aliases": [
+      "熱浪島南洋蔬食茶堂"
+    ],
+    "categories": [
+      "蔬食餐廳",
+      "餐飲",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "毛蔬",
+    "aliases": [],
+    "categories": [
+      "蔬食餐廳",
+      "餐飲",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "仙桃素",
+    "aliases": [],
+    "categories": [
+      "蔬食餐廳",
+      "餐飲",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "野菜村",
+    "aliases": [],
+    "categories": [
+      "蔬食餐廳",
+      "餐飲",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "曙光居",
+    "aliases": [],
+    "categories": [
+      "蔬食餐廳",
+      "餐飲",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
   }
 ]

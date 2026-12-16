@@ -18,9 +18,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CARDS_PATH = ROOT / "data" / "cards.json"
+CAMPAIGNS_PATH = ROOT / "data" / "campaigns.json"
 SCHEMA_PATH = ROOT / "data" / "schemas" / "cards.schema.json"
 REPORT_PATH = ROOT / "UPDATE_REPORT.md"
 OVERDUE_REPORT_PATH = ROOT / "OVERDUE_REPORT.md"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 DEFAULT_HEADERS = {
     "User-Agent": (
@@ -114,6 +116,30 @@ def check_expiring_cards(cards: list[dict], today: dt.date) -> list[str]:
     return warnings
 
 
+def check_expiring_campaigns(campaigns: list[dict], today: dt.date) -> list[str]:
+    """Return warnings for campaigns whose spendPeriod.end is expired or within 30 days."""
+    warnings: list[str] = []
+    for camp in campaigns:
+        end_str = camp.get("spendPeriod", {}).get("end", "")
+        try:
+            exp = dt.date.fromisoformat(end_str)
+        except ValueError:
+            warnings.append(
+                f"- `{camp['id']}` ({camp['title']}): `spendPeriod.end` 格式異常 (`{end_str}`)"
+            )
+            continue
+        days_left = (exp - today).days
+        if days_left < 0:
+            warnings.append(
+                f"- ⚠️ `{camp['id']}` ({camp['title']}): 已於 `{end_str}` 結束（逾期 {-days_left} 天）"
+            )
+        elif days_left <= 30:
+            warnings.append(
+                f"- ⏳ `{camp['id']}` ({camp['title']}): 將於 `{end_str}` 結束（剩 {days_left} 天）"
+            )
+    return warnings
+
+
 def is_card_due(card: dict, today: dt.date, due_days: int = 14) -> bool:
     """Return True if the card is expired or expires within due_days."""
     try:
@@ -193,8 +219,9 @@ def call_gemini_compare_batch(
 {json.dumps(bank_pages, ensure_ascii=False)}
 """
 
+    model_name = os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
     response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
+        model=model_name,
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
@@ -258,10 +285,16 @@ def main() -> int:
     args = parser.parse_args()
 
     cards = json.loads(CARDS_PATH.read_text(encoding="utf-8"))
+    campaigns = (
+        json.loads(CAMPAIGNS_PATH.read_text(encoding="utf-8"))
+        if CAMPAIGNS_PATH.exists()
+        else []
+    )
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     today = dt.datetime.now(TAIPEI_TZ).date()
 
     exp_warnings = check_expiring_cards(cards, today)
+    camp_warnings = check_expiring_campaigns(campaigns, today)
     target_cards = (
         [c for c in cards if is_card_due(c, today, args.due_days)]
         if args.only_due
@@ -269,10 +302,14 @@ def main() -> int:
     )
 
     if not target_cards:
-        print(
-            f"# 信用卡權益檢查（{today.isoformat()}）\n\n"
-            f"- ℹ️ 目前無 {args.due_days} 天內到期或已過期的卡片，略過本次官網抓取與 AI 比對。"
-        )
+        lines = [
+            f"# 信用卡權益檢查（{today.isoformat()}）",
+            "",
+            f"- ℹ️ 目前無 {args.due_days} 天內到期或已過期的卡片，略過本次官網抓取與 AI 比對。",
+        ]
+        if camp_warnings:
+            lines.extend(["", "## 活動效期提醒（30 天內到期／已結束）", *camp_warnings])
+        print("\n".join(lines))
         return 0
 
     unique_urls = sorted({c["sourceUrl"] for c in target_cards})
@@ -282,6 +319,12 @@ def main() -> int:
     def _fetch(url: str):
         try:
             status, text = fetch_page_text(url, verify_ssl=not args.insecure)
+            if len(text) < 200:
+                return (
+                    url,
+                    text,
+                    f"- ⚠️ `{status}` {url}（僅擷取 {len(text)} 字，疑似動態載入或遭擋）",
+                )
             return url, text, f"- ✅ `{status}` {url}（擷取 {len(text)} 字）"
         except Exception as exc:
             return url, f"[FETCH_ERROR: {exc}]", f"- ❌ {url}（失敗：{exc}）"
@@ -297,6 +340,9 @@ def main() -> int:
             "",
             "## 效期提醒",
             *(exp_warnings if exp_warnings else ["- 目前無 30 天內到期卡片。"]),
+            "",
+            "## 活動效期提醒",
+            *(camp_warnings if camp_warnings else ["- 目前無 30 天內到期活動。"]),
             "",
             "## 官網來源抓取狀態",
             *fetch_logs,
@@ -353,6 +399,9 @@ def main() -> int:
             "",
             "## 效期提醒",
             *(exp_warnings if exp_warnings else ["- 目前無 30 天內到期卡片。"]),
+            "",
+            "## 活動效期提醒",
+            *(camp_warnings if camp_warnings else ["- 目前無 30 天內到期活動。"]),
             "",
             "## AI 比對變更摘要",
             "\n\n".join(changelogs),
