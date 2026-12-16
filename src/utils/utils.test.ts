@@ -282,13 +282,15 @@ describe('utils/storage', () => {
     const exported = exportUserBackup();
     expect(exported.disabledCardIds).toEqual(['fubon-digital']);
 
+    const exportedJson = JSON.stringify(exported);
     const restored = importUserBackup(
-      JSON.stringify({
-        ...exported,
-        campaignStatePeriods: { 'monthly-camp': '2026-12', __proto__: 'bad' },
-        disabledCardIds: ['fubon-digital', 'ubot-green'],
-      })
+      `{"version":1,"exportedAt":"2026-12-16T00:00:00Z","campaignStates":${JSON.stringify(
+        exported.campaignStates
+      )},"campaignStatePeriods":{"monthly-camp":"2026-12","__proto__":"bad"},"customCampaigns":${JSON.stringify(
+        exported.customCampaigns
+      )},"disabledCardIds":["fubon-digital","ubot-green"]}`
     );
+    expect(exportedJson).toContain('"disabledCardIds"');
     expect(restored.campaignStatePeriods).toEqual({ 'monthly-camp': '2026-12' });
     expect(restored.disabledCardIds).toEqual(['fubon-digital', 'ubot-green']);
   });
