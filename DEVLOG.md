@@ -59,6 +59,17 @@
   - **聯邦銀行（`card.ubot.com.tw`）**：雲端全數 `net::ERR_CONNECTION_REFUSED`（`cardDetail601` 雖因效期至 `2027-07-31` 未列入本次 `--only-due`，但同網域預期亦會被擋）；台灣本機一般 Playwright 全數正常抓取（含吉鶴卡 `116/1/1-116/6/30`）。
 - **處置**：僅針對聯邦銀行建立 Windows 工作排程器任務 `CreditCardRewards-UBOT-Update`（每日 `09:10`，以 `powershell.exe -ExecutionPolicy Bypass -File ... -Banks "聯邦銀行" -LogToFile` 執行，不更改系統全域執行原則，輸出寫入 `.cache/local_update.log`）。
 
+### 聯邦吉鶴卡 2027 上半年權益更新（2026-12-25 晚間）
+- **盤點聯邦 5 張卡官網狀態**：
+  - `cardDetail202`（吉鶴卡）：已公布 `116/1/1-116/6/30`（點擊「注意事項」取得完整條款；另 `activity.ubot.com.tw/2027JiHoCard/index.htm` 的彈窗內文尚留 115 年舊文案，故以 `cardDetail202` 116 年條款為準）。
+  - `cardDetail201`（賴點卡）、`cardDetail203`（M 卡）、`cardDetail204`（綠卡）：官網仍顯示 `115` 年度（尚未更新 2027，`2027LaiDianCard/Mcard/GreenCard` 皆回 404）。
+  - `cardDetail601`（LINE Bank 聯名卡）：效期原本即涵蓋 `115/8/1-116/7/31`。
+- **更新內容**（排除新戶 4% 與 Apple Pay）：
+  - `data/cards.json`：保留 2026 年度規則不動，為 `ubot-jihe` 新增 `2027-01-01 ～ 2027-06-30` 期別（含日本日幣 2.5%、國內嚴選日系名店 23 家合計 5%／排除第三方支付、國內 1%、其他海外 1%），並更新頂層 `validUntil` 為 `2027-06-30`。
+  - `data/campaigns.json`：新增 5 項 2027 H1/Q1 活動（國內自扣登錄 1%、日本實體自扣登錄 1%、日本實體 Google Pay 滿 NT$100 登錄 2.5%、日本 11 大熱門商店免登錄 3%、國內累積滿 2 萬登錄 2%）。
+  - `data/merchants.json`：新增 28 家日本 11 大熱門商店與國內嚴選日系名店（日本超商使用 `海外超商` 分類，避免誤觸台灣 `超商` 排除規則）。
+  - `src/engine/searchEngine.test.ts`：新增吉鶴卡 2027 H1 切換回歸測試（日本 7-11 登錄 9%／未登錄 5.5%、LOPIA 6% 排除 LINE Pay）。
+
 ---
 
 ## 既有里程碑摘要（摘自 Git 歷程）

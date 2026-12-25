@@ -2606,5 +2606,339 @@
     ],
     "defaultRegion": "台灣",
     "channel": "physical"
+  },
+  {
+    "name": "7-ELEVEN（日本）",
+    "aliases": [
+      "日本7-11",
+      "日本7-ELEVEN",
+      "日本超商",
+      "SEVEN-ELEVEN",
+      "セブンイレブン"
+    ],
+    "categories": [
+      "海外超商",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "FamilyMart（日本）",
+    "aliases": [
+      "日本全家",
+      "日本超商",
+      "ファミリーマート",
+      "Japan FamilyMart"
+    ],
+    "categories": [
+      "海外超商",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "LAWSON（日本）",
+    "aliases": [
+      "日本羅森",
+      "日本超商",
+      "LAWSON",
+      "ローソン"
+    ],
+    "categories": [
+      "海外超商",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "東京迪士尼",
+    "aliases": [
+      "迪士尼",
+      "TOKYO DISNEY RESORT",
+      "DisneyLand",
+      "DisneySea"
+    ],
+    "categories": [
+      "娛樂",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "大阪環球影城",
+    "aliases": [
+      "環球影城",
+      "USJ",
+      "Universal Studios Japan"
+    ],
+    "categories": [
+      "娛樂",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "吉伊卡哇樂園",
+    "aliases": [
+      "Chiikawa Park",
+      "吉伊卡哇"
+    ],
+    "categories": [
+      "娛樂",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "東京華納兄弟哈利波特影城",
+    "aliases": [
+      "哈利波特影城",
+      "Harry Potter Studio Tour Tokyo"
+    ],
+    "categories": [
+      "娛樂",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "永旺（日本）",
+    "aliases": [
+      "AEON",
+      "日本永旺",
+      "イオン"
+    ],
+    "categories": [
+      "百貨",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "三越（日本）",
+    "aliases": [
+      "MITSUKOSHI",
+      "日本三越"
+    ],
+    "categories": [
+      "百貨",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "高島屋（日本）",
+    "aliases": [
+      "TAKASHIMAYA",
+      "日本高島屋"
+    ],
+    "categories": [
+      "百貨",
+      "海外實體"
+    ],
+    "defaultRegion": "日本",
+    "channel": "physical"
+  },
+  {
+    "name": "DAISO大創百貨",
+    "aliases": [
+      "大創",
+      "DAISO",
+      "大創百貨"
+    ],
+    "categories": [
+      "生活百貨",
+      "居家"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "三友藥妝Tomod's",
+    "aliases": [
+      "Tomod's",
+      "Tomods",
+      "三友藥妝"
+    ],
+    "categories": [
+      "藥妝"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "iColor",
+    "aliases": [
+      "icolor"
+    ],
+    "categories": [
+      "生活百貨",
+      "居家"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "Standard Products",
+    "aliases": [
+      "standard products",
+      "大創SP"
+    ],
+    "categories": [
+      "生活百貨",
+      "居家"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "THREEPPY",
+    "aliases": [
+      "threeppy"
+    ],
+    "categories": [
+      "生活百貨",
+      "居家"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "思夢樂",
+    "aliases": [
+      "Shimamura"
+    ],
+    "categories": [
+      "服飾"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "GLOBAL WORK",
+    "aliases": [
+      "global work"
+    ],
+    "categories": [
+      "服飾"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "niko and …",
+    "aliases": [
+      "niko and",
+      "niko and..."
+    ],
+    "categories": [
+      "服飾",
+      "居家"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "LOWRYS FARM",
+    "aliases": [
+      "lowrys farm"
+    ],
+    "categories": [
+      "服飾"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "LAKOLE",
+    "aliases": [
+      "lakole"
+    ],
+    "categories": [
+      "服飾",
+      "居家"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "studio CLIP",
+    "aliases": [
+      "studio clip"
+    ],
+    "categories": [
+      "服飾",
+      "居家"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "repipi armario",
+    "aliases": [
+      "repipi"
+    ],
+    "categories": [
+      "服飾"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "HARE",
+    "aliases": [
+      "hare"
+    ],
+    "categories": [
+      "服飾"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "Heather",
+    "aliases": [
+      "heather"
+    ],
+    "categories": [
+      "服飾"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "PAGEBOY",
+    "aliases": [
+      "pageboy"
+    ],
+    "categories": [
+      "服飾"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "RAGEBLUE",
+    "aliases": [
+      "rageblue"
+    ],
+    "categories": [
+      "服飾"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "LEPSIM",
+    "aliases": [
+      "lepsim"
+    ],
+    "categories": [
+      "服飾"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "JEANASIS",
+    "aliases": [
+      "jeanasis"
+    ],
+    "categories": [
+      "服飾"
+    ],
+    "defaultRegion": "台灣"
   }
 ]

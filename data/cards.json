@@ -1312,7 +1312,7 @@
     "tier": "晶緻卡",
     "network": "JCB",
     "rewardCurrency": "現金回饋",
-    "validUntil": "2026-12-31",
+    "validUntil": "2027-06-30",
     "sourceUrl": "https://card.ubot.com.tw/CardDetail/cardDetail202",
     "excludedCategories": [
       "超商",
@@ -1404,6 +1404,157 @@
             "requiresRegistration": false,
             "notes": [
               "非日幣海外消費享 1% 無上限"
+            ]
+          }
+        ]
+      },
+      {
+        "validFrom": "2027-01-01",
+        "validUntil": "2027-06-30",
+        "label": "2027 上半年權益",
+        "sourceUrl": "https://card.ubot.com.tw/CardDetail/cardDetail202",
+        "excludedCategories": [
+          "超商",
+          "全聯",
+          "繳稅",
+          "公用事業代繳"
+        ],
+        "prerequisites": [
+          "需申辦電子化帳單享免年費",
+          "綁定聯邦帳戶自扣加碼 1%（日本實體與國內一般，不含保險）及日本 Google Pay 加碼 2.5% 均需登錄（活動期間登錄一次即可，不回溯）",
+          "特約商店分期付款及部分歐洲地區國家實體商店交易不列入一般消費回饋"
+        ],
+        "rules": [
+          {
+            "name": "日本日幣消費（無上限 2.5%）",
+            "region": [
+              "日本"
+            ],
+            "categories": [
+              "一般消費",
+              "海外實體",
+              "網購"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 2.5,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "日幣請款一般消費 2.5% 現金回饋無上限",
+              "日本實體搭配登錄型「自扣加碼 1%」合計 3.5%；再綁定 Google Pay 滿 NT$100 加碼 2.5%（月上限 600 元）；日本 11 大熱門商店再加碼 3%（期間上限 600 元），既有卡友最高合計 9%"
+            ]
+          },
+          {
+            "name": "國內嚴選日系名店加碼 4%（含基本 1% 合計 5%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "服飾",
+              "藥妝",
+              "超市",
+              "生活百貨",
+              "居家"
+            ],
+            "merchants": [
+              "LOPIA",
+              "iColor",
+              "DAISO大創百貨",
+              "Standard Products",
+              "THREEPPY",
+              "日藥本舖",
+              "松本清",
+              "三友藥妝Tomod's",
+              "UNIQLO",
+              "GU",
+              "思夢樂",
+              "GLOBAL WORK",
+              "niko and …",
+              "LOWRYS FARM",
+              "LAKOLE",
+              "studio CLIP",
+              "repipi armario",
+              "HARE",
+              "Heather",
+              "PAGEBOY",
+              "RAGEBLUE",
+              "LEPSIM",
+              "JEANASIS"
+            ],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 5.0,
+            "capRate": 4.0,
+            "monthlyCap": 500,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "含國內基本 1% 無上限 + 嚴選日系名店加碼 4%（每月歸戶上限 500 元，月刷 12,500 元封頂）；搭配自扣登錄加碼 1% 最高 6%",
+              "僅適用實體卡、感應支付及 UNIQLO/GU 等官方註明之網路商店，LINE Pay／街口支付／Pi 拍錢包等第三方支付不適用",
+              "UNIQLO／GU 限網路商店及指定門市；LOPIA 排除台南新光三越小北門/西門及台北遠東 GardenCity；日藥本舖排除百貨/愛買店中店與網購；大創排除線上與店中店"
+            ]
+          },
+          {
+            "name": "國內一般消費",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "一般消費"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "LINE Pay",
+              "街口支付",
+              "Pi 拍錢包",
+              "悠遊付",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 1.0,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "國內一般消費 1% 現金回饋無上限",
+              "綁定聯邦帳戶自扣並登錄可再加碼 1%（合計 2%，不含保險）；週一至週五指定國內人氣餐廳刷實體卡另享最高現折 10%"
+            ]
+          },
+          {
+            "name": "其他海外一般消費（非日幣）",
+            "region": [
+              "韓國",
+              "海外"
+            ],
+            "categories": [
+              "一般消費"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 1.0,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "非日幣海外一般消費 1% 無上限（部分歐洲地區國家實體商店排除回饋）"
             ]
           }
         ]

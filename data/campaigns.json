@@ -876,5 +876,278 @@
     "notes": [
       "領券後結帳時可自動折抵或疊加原卡回饋（實際折抵面額依當週 App 券面為準）"
     ]
+  },
+  {
+    "id": "ubot-jihe-autopay-tw-2027h1",
+    "sourceType": "card",
+    "title": "聯邦吉鶴卡綁定自扣加碼 1%（國內一般消費）",
+    "bank": "聯邦銀行",
+    "applicableCardIds": [
+      "ubot-jihe"
+    ],
+    "paymentMethods": [
+      "實體卡",
+      "線上刷卡",
+      "LINE Pay",
+      "街口支付",
+      "Pi 拍錢包",
+      "悠遊付",
+      "Google Pay",
+      "Samsung Pay"
+    ],
+    "fundingRequirement": "credit_card",
+    "activationType": "register",
+    "stackable": true,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-06-30"
+    },
+    "registration": {
+      "required": true,
+      "openAt": null,
+      "closeAt": "2027-06-30T23:59:59+08:00",
+      "recurrenceRule": "活動期間登錄一次即可（不限名額，不回溯）",
+      "quota": "不限名額；適用消費上限為永久額度+30萬元",
+      "url": "https://card.ubot.com.tw/eCard/activity_login/register_activity.aspx",
+      "infoUrl": "https://card.ubot.com.tw/CardDetail/cardDetail202",
+      "urlType": "register",
+      "appPathHint": "聯邦銀行 eCard 登錄專區"
+    },
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "一般消費"
+    ],
+    "merchants": [],
+    "minSpend": null,
+    "rate": 1.0,
+    "fixedReward": null,
+    "rewardCap": null,
+    "rewardCurrency": "現金回饋",
+    "notes": [
+      "綁定聯邦帳戶（含 NewNewBank）自動扣繳並完成登錄，國內一般消費（不含保險）加碼 1%，可與國內基本 1%（合計 2%）或嚴選日系名店 5%（合計 6%）疊加",
+      "無法往前溯及尚未登錄之月份"
+    ]
+  },
+  {
+    "id": "ubot-jihe-autopay-jp-2027h1",
+    "sourceType": "card",
+    "title": "聯邦吉鶴卡綁定自扣加碼 1%（日本實體消費）",
+    "bank": "聯邦銀行",
+    "applicableCardIds": [
+      "ubot-jihe"
+    ],
+    "paymentMethods": [
+      "實體卡",
+      "Google Pay",
+      "Samsung Pay"
+    ],
+    "fundingRequirement": "credit_card",
+    "activationType": "register",
+    "stackable": true,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-06-30"
+    },
+    "registration": {
+      "required": true,
+      "openAt": null,
+      "closeAt": "2027-06-30T23:59:59+08:00",
+      "recurrenceRule": "活動期間登錄一次即可（不限名額，不回溯）",
+      "quota": "不限名額；適用消費上限為永久額度+30萬元",
+      "url": "https://card.ubot.com.tw/eCard/activity_login/register_activity.aspx",
+      "infoUrl": "https://card.ubot.com.tw/CardDetail/cardDetail202",
+      "urlType": "register",
+      "appPathHint": "聯邦銀行 eCard 登錄專區"
+    },
+    "region": [
+      "日本"
+    ],
+    "categories": [
+      "一般消費",
+      "海外實體"
+    ],
+    "merchants": [],
+    "channel": "physical",
+    "minSpend": null,
+    "rate": 1.0,
+    "fixedReward": null,
+    "rewardCap": null,
+    "rewardCurrency": "現金回饋",
+    "notes": [
+      "綁定聯邦帳戶自動扣繳並完成登錄，日本實體消費加碼 1%（可與日幣 2.5% 疊加合計 3.5%）",
+      "無法往前溯及尚未登錄之月份"
+    ]
+  },
+  {
+    "id": "ubot-jihe-jp-gpay-2027h1",
+    "sourceType": "card",
+    "title": "聯邦吉鶴卡日本實體 Google Pay 登錄加碼 2.5%",
+    "bank": "聯邦銀行",
+    "applicableCardIds": [
+      "ubot-jihe"
+    ],
+    "paymentMethods": [
+      "Google Pay"
+    ],
+    "fundingRequirement": "credit_card",
+    "activationType": "register",
+    "stackable": true,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-06-30"
+    },
+    "registration": {
+      "required": true,
+      "openAt": null,
+      "closeAt": "2027-06-30T23:59:59+08:00",
+      "recurrenceRule": "活動期間登錄一次即可（不限名額，不回溯）",
+      "quota": "不限名額，每月歸戶上限 600 元",
+      "url": "https://card.ubot.com.tw/eCard/activity_login/register_activity.aspx",
+      "infoUrl": "https://card.ubot.com.tw/CardDetail/cardDetail202",
+      "urlType": "register",
+      "appPathHint": "聯邦銀行 eCard 登錄專區"
+    },
+    "region": [
+      "日本"
+    ],
+    "categories": [
+      "一般消費",
+      "海外實體"
+    ],
+    "merchants": [],
+    "channel": "physical",
+    "minSpend": 100,
+    "rate": 2.5,
+    "fixedReward": null,
+    "rewardCap": 600,
+    "rewardCurrency": "現金回饋",
+    "notes": [
+      "限日本實體商店（不含網路交易、交通類交易）使用 Google Pay 單筆感應滿 NT$100（月上限 600 元，約月刷 24,000 元封頂）",
+      "可與日本基本 2.5% + 自扣 1% 疊加合計 6%（若於 11 大熱門商店最高 9%）"
+    ]
+  },
+  {
+    "id": "ubot-jihe-jp-stores-2027h1",
+    "sourceType": "card",
+    "title": "聯邦吉鶴卡日本 11 大熱門商店加碼 3%",
+    "bank": "聯邦銀行",
+    "applicableCardIds": [
+      "ubot-jihe"
+    ],
+    "paymentMethods": [
+      "實體卡",
+      "Google Pay",
+      "Samsung Pay"
+    ],
+    "fundingRequirement": "credit_card",
+    "activationType": "none",
+    "stackable": true,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-06-30"
+    },
+    "registration": {
+      "required": false,
+      "openAt": null,
+      "closeAt": null,
+      "recurrenceRule": "116/1/1-116/6/30 期間合計上限 600 元",
+      "quota": "活動期間歸戶上限 600 元",
+      "url": "https://card.ubot.com.tw/CardDetail/cardDetail202",
+      "urlType": "info",
+      "appPathHint": null
+    },
+    "region": [
+      "日本"
+    ],
+    "categories": [
+      "海外超商",
+      "百貨",
+      "電器",
+      "娛樂",
+      "海外實體"
+    ],
+    "merchants": [
+      "7-ELEVEN（日本）",
+      "FamilyMart（日本）",
+      "LAWSON（日本）",
+      "東京迪士尼",
+      "大阪環球影城",
+      "吉伊卡哇樂園",
+      "東京華納兄弟哈利波特影城",
+      "永旺（日本）",
+      "三越（日本）",
+      "高島屋（日本）",
+      "Bic Camera（日本）"
+    ],
+    "channel": "physical",
+    "minSpend": null,
+    "rate": 3.0,
+    "fixedReward": null,
+    "rewardCap": 600,
+    "rewardCurrency": "現金回饋",
+    "notes": [
+      "2027 上半年免登錄，消費幣別須為日圓或消費國別為日本（不含網路交易），期間歸戶上限 600 元（約期間刷 20,000 元封頂）",
+      "不含樂園外街邊店／附屬飯店及官網門票；既有卡友搭配日本基本 2.5% + 自扣 1% + Google Pay 2.5% 最高 9%"
+    ]
+  },
+  {
+    "id": "ubot-jihe-tw-20k-2027q1",
+    "sourceType": "card",
+    "title": "聯邦吉鶴卡國內累積滿 2 萬登錄加碼 2%",
+    "bank": "聯邦銀行",
+    "applicableCardIds": [
+      "ubot-jihe"
+    ],
+    "paymentMethods": [
+      "實體卡",
+      "線上刷卡",
+      "LINE Pay",
+      "街口支付",
+      "Pi 拍錢包",
+      "悠遊付",
+      "Google Pay",
+      "Samsung Pay"
+    ],
+    "fundingRequirement": "credit_card",
+    "activationType": "register",
+    "stackable": true,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-03-31"
+    },
+    "registration": {
+      "required": true,
+      "openAt": "2027-01-15T10:00:00+08:00",
+      "closeAt": "2027-01-31T23:59:59+08:00",
+      "recurrenceRule": "每月 15 日 10:00 開放登錄至當月月底（每月限量 20,000 名）",
+      "quota": "每月限量 20,000 名，每月歸戶上限 600 元",
+      "url": "https://card.ubot.com.tw/eCard/activity_login/register_activity.aspx",
+      "infoUrl": "https://card.ubot.com.tw/CardDetail/cardDetail202",
+      "urlType": "register",
+      "appPathHint": "聯邦銀行 eCard 登錄專區"
+    },
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "一般消費"
+    ],
+    "merchants": [],
+    "minSpend": 20000,
+    "rate": 2.0,
+    "fixedReward": null,
+    "rewardCap": 600,
+    "rewardCurrency": "現金回饋",
+    "notes": [
+      "官網門檻為「當月國內累積消費滿 NT$20,000」（非單筆）；每月 15 日 10:00 開放登錄且每月需分別登錄",
+      "搭配國內基本 1% + 自扣登錄 1% 合計最高 4%（加碼月上限 600 元，月刷 30,000 元封頂）"
+    ]
   }
 ]

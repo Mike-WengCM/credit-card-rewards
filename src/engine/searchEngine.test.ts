@@ -799,4 +799,45 @@ describe('searchEngine regression suite', () => {
     });
     expect(afterEnd[0]?.effectiveRate).toBe(3.5);
   });
+
+  it('switches 聯邦吉鶴卡 to 2027 H1 ruleset with JP 11 stores (9%) and TW JP-brands (6% excl. 3rd-party pay)', () => {
+    const jp711 = findMerchant('日本7-11');
+    expect(jp711.name).toBe('7-ELEVEN（日本）');
+
+    const jp2027Reg = recommendOptions(cards, campaigns, {}, {
+      merchant: jp711,
+      categories: jp711.categories,
+      region: '日本',
+      amount: 1000,
+      includeUnregistered: true,
+      today: '2027-01-05',
+    });
+    const jiheJpReg = jp2027Reg.find((r) => r.card?.id === 'ubot-jihe');
+    expect(jiheJpReg?.effectiveRate).toBe(9);
+    expect(jiheJpReg?.paymentMethods).toContain('Google Pay');
+
+    const jp2027Unreg = recommendOptions(cards, campaigns, {}, {
+      merchant: jp711,
+      categories: jp711.categories,
+      region: '日本',
+      amount: 1000,
+      includeUnregistered: false,
+      today: '2027-01-05',
+    });
+    const jiheJpUnreg = jp2027Unreg.find((r) => r.card?.id === 'ubot-jihe');
+    expect(jiheJpUnreg?.effectiveRate).toBe(5.5);
+
+    const lopia = findMerchant('LOPIA');
+    const lopia2027 = recommendOptions(cards, campaigns, {}, {
+      merchant: lopia,
+      categories: lopia.categories,
+      region: '台灣',
+      amount: 1000,
+      includeUnregistered: true,
+      today: '2027-01-05',
+    });
+    const jiheLopia = lopia2027.find((r) => r.card?.id === 'ubot-jihe');
+    expect(jiheLopia?.effectiveRate).toBe(6);
+    expect(jiheLopia?.paymentMethods).not.toContain('LINE Pay');
+  });
 });
