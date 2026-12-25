@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OfficialSourcesData",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "providerType",
+      "url",
+      "renderMode",
+      "enabled"
+    ],
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+      "name": { "type": "string" },
+      "providerType": { "type": "string", "enum": ["bank", "payment"] },
+      "bank": { "type": ["string", "null"] },
+      "url": { "type": "string", "format": "uri" },
+      "allowedDomains": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "renderMode": {
+        "type": "string",
+        "enum": ["auto", "requests", "playwright"]
+      },
+      "keywords": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "relatedCardIds": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "relatedCampaignIds": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "maxLinks": { "type": "integer", "minimum": 1, "maximum": 50 },
+      "enabled": { "type": "boolean" },
+      "notes": { "type": "string" }
+    },
+    "additionalProperties": false
+  }
+}

@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Campaign } from '../types';
+import { Campaign, CreditCard } from '../types';
 import {
   getCampaignPeriodKey,
+  getCardAllRules,
   getTaipeiToday,
   isCardExpired,
   resetStaleCampaignStates,
+  resolveCardRuleset,
 } from './date';
 import {
   buildCampaignIcs,
@@ -110,6 +112,83 @@ describe('utils/date', () => {
     expect(res.states['monthly-camp']).toBeUndefined();
     expect(res.states['quarterly-camp']).toBe('registered');
     expect(res.states['onetime-camp']).toBe('skipped');
+  });
+
+  it('resolves multi-period rulesets, upcoming previews, and expired fallbacks', () => {
+    const multiCard: CreditCard = {
+      id: 'multi-card',
+      bank: '測試銀行',
+      name: '多期卡',
+      tier: '御璽卡',
+      network: 'VISA',
+      rewardCurrency: '現金回饋',
+      validUntil: '2027-06-30',
+      sourceUrl: 'https://example.com/base',
+      excludedCategories: ['繳稅'],
+      rulesets: [
+        {
+          validFrom: '2027-01-01',
+          validUntil: '2027-06-30',
+          label: '2027 H1',
+          sourceUrl: 'https://example.com/2027h1',
+          rules: [
+            {
+              name: '國內一般',
+              region: ['台灣'],
+              categories: ['一般消費'],
+              merchants: [],
+              paymentMethods: ['實體卡'],
+              rate: 3,
+              monthlyCap: null,
+              requiresRegistration: false,
+              notes: [],
+            },
+          ],
+        },
+        {
+          validFrom: '2026-01-01',
+          validUntil: '2026-12-31',
+          label: '2026 年度',
+          rules: [
+            {
+              name: '國內一般',
+              region: ['台灣'],
+              categories: ['一般消費'],
+              merchants: [],
+              paymentMethods: ['實體卡'],
+              rate: 2,
+              monthlyCap: null,
+              requiresRegistration: false,
+              notes: [],
+            },
+          ],
+        },
+      ],
+    };
+
+    expect(getCardAllRules(multiCard)).toHaveLength(2);
+
+    const in2026 = resolveCardRuleset(multiCard, '2026-12-25');
+    expect(in2026.label).toBe('2026 年度');
+    expect(in2026.isExpired).toBe(false);
+    expect(in2026.upcomingRulesets).toHaveLength(1);
+    expect(in2026.upcomingRulesets[0].validFrom).toBe('2027-01-01');
+    expect(in2026.sourceUrl).toBe('https://example.com/base');
+
+    const in2027 = resolveCardRuleset(multiCard, '2027-01-01');
+    expect(in2027.label).toBe('2027 H1');
+    expect(in2027.isExpired).toBe(false);
+    expect(in2027.upcomingRulesets).toHaveLength(0);
+    expect(in2027.sourceUrl).toBe('https://example.com/2027h1');
+
+    const expired = resolveCardRuleset(multiCard, '2027-07-01');
+    expect(expired.label).toBe('2027 H1');
+    expect(expired.isExpired).toBe(true);
+
+    const futureOnly = resolveCardRuleset(multiCard, '2025-12-01');
+    expect(futureOnly.label).toBe('2026 年度');
+    expect(futureOnly.isUpcomingOnly).toBe(true);
+    expect(futureOnly.isExpired).toBe(false);
   });
 });
 

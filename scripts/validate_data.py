@@ -1,4 +1,4 @@
-"""Validate data/cards.json, data/merchants.json, data/campaigns.json, and data/brandGroups.json."""
+"""Validate data/cards.json, data/merchants.json, data/campaigns.json, data/brandGroups.json, and data/sources.json."""
 
 from __future__ import annotations
 
@@ -62,17 +62,26 @@ def _check_single_link(url: str, verify_ssl: bool) -> str | None:
 
 
 def check_links(
-    cards: list[dict], campaigns: list[dict], verify_ssl: bool = True
+    cards: list[dict],
+    campaigns: list[dict],
+    sources: list[dict] | None = None,
+    verify_ssl: bool = True,
 ) -> list[str]:
     urls: set[str] = set()
     for c in cards:
         if c.get("sourceUrl"):
             urls.add(c["sourceUrl"])
+        for rs in c.get("rulesets", []):
+            if rs.get("sourceUrl"):
+                urls.add(rs["sourceUrl"])
     for camp in campaigns:
         reg = camp.get("registration", {})
         for key in ("url", "infoUrl"):
             if reg.get(key):
                 urls.add(reg[key])
+    for src in sources or []:
+        if src.get("enabled") and src.get("url"):
+            urls.add(src["url"])
 
     failures: list[str] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
@@ -83,12 +92,66 @@ def check_links(
     return failures
 
 
+def validate_cards_semantics(cards: list[dict]) -> list[str]:
+    errors: list[str] = []
+    if not cards:
+        errors.append("[cards.json] Cards list must not be empty")
+        return errors
+
+    card_ids = {c["id"] for c in cards}
+    if len(card_ids) != len(cards):
+        errors.append("[cards.json] Duplicate card id detected")
+
+    for card in cards:
+        cid = card["id"]
+        rulesets = card.get("rulesets")
+        if rulesets:
+            sorted_rs = sorted(
+                rulesets,
+                key=lambda r: (r.get("validFrom", ""), r.get("validUntil", "")),
+            )
+            max_until = ""
+            for idx, rs in enumerate(sorted_rs):
+                vf = rs.get("validFrom", "")
+                vu = rs.get("validUntil", "")
+                if vf > vu:
+                    errors.append(
+                        f"[cards.json] Card '{cid}' ruleset #{idx} has validFrom ({vf}) > validUntil ({vu})"
+                    )
+                if vu > max_until:
+                    max_until = vu
+                rule_names = [r["name"] for r in rs.get("rules", [])]
+                if len(set(rule_names)) != len(rule_names):
+                    errors.append(
+                        f"[cards.json] Card '{cid}' ruleset ({vf}..{vu}) has duplicate rule names"
+                    )
+                if idx > 0:
+                    prev_vu = sorted_rs[idx - 1].get("validUntil", "")
+                    if vf <= prev_vu:
+                        errors.append(
+                            f"[cards.json] Card '{cid}' has overlapping rulesets: "
+                            f"prev validUntil ({prev_vu}) >= next validFrom ({vf})"
+                        )
+            if max_until and card.get("validUntil") != max_until:
+                errors.append(
+                    f"[cards.json] Card '{cid}' top-level validUntil ({card.get('validUntil')}) "
+                    f"must equal max ruleset validUntil ({max_until})"
+                )
+        else:
+            rule_names = [r["name"] for r in card.get("rules", [])]
+            if len(set(rule_names)) != len(rule_names):
+                errors.append(
+                    f"[cards.json] Card '{cid}' has duplicate rule names"
+                )
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate credit card rewards data.")
     parser.add_argument(
         "--check-links",
         action="store_true",
-        help="Also verify HTTP accessibility of all sourceUrl and campaign URLs",
+        help="Also verify HTTP accessibility of all sourceUrl, campaign, and official source URLs",
     )
     parser.add_argument(
         "--insecure",
@@ -101,11 +164,14 @@ def main() -> int:
     merchants = load_json(DATA_DIR / "merchants.json")
     campaigns = load_json(DATA_DIR / "campaigns.json")
     brand_groups = load_json(DATA_DIR / "brandGroups.json")
+    sources_path = DATA_DIR / "sources.json"
+    sources = load_json(sources_path) if sources_path.exists() else []
 
     cards_schema = load_json(SCHEMA_DIR / "cards.schema.json")
     merchants_schema = load_json(SCHEMA_DIR / "merchants.schema.json")
     campaigns_schema = load_json(SCHEMA_DIR / "campaigns.schema.json")
     brand_groups_schema = load_json(SCHEMA_DIR / "brandGroups.schema.json")
+    sources_schema_path = SCHEMA_DIR / "sources.schema.json"
 
     errors: list[str] = []
     try:
@@ -121,23 +187,18 @@ def main() -> int:
                 brand_groups, brand_groups_schema, "brandGroups.json"
             )
         )
+        if sources_path.exists() and sources_schema_path.exists():
+            errors.extend(
+                validate_with_jsonschema(
+                    sources, load_json(sources_schema_path), "sources.json"
+                )
+            )
     except RuntimeError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
-    if not cards:
-        errors.append("[cards.json] Cards list must not be empty")
-
+    errors.extend(validate_cards_semantics(cards))
     card_ids = {c["id"] for c in cards}
-    if len(card_ids) != len(cards):
-        errors.append("[cards.json] Duplicate card id detected")
-
-    for card in cards:
-        rule_names = [r["name"] for r in card.get("rules", [])]
-        if len(set(rule_names)) != len(rule_names):
-            errors.append(
-                f"[cards.json] Card '{card['id']}' has duplicate rule names"
-            )
 
     campaign_ids = {c["id"] for c in campaigns}
     if len(campaign_ids) != len(campaigns):
@@ -155,6 +216,21 @@ def main() -> int:
                     f"[campaigns.json] Campaign '{camp['id']}' references unknown cardId '{cid}'"
                 )
 
+    source_ids = {s["id"] for s in sources}
+    if len(source_ids) != len(sources):
+        errors.append("[sources.json] Duplicate source id detected")
+    for src in sources:
+        for cid in src.get("relatedCardIds", []):
+            if cid not in card_ids:
+                errors.append(
+                    f"[sources.json] Source '{src['id']}' references unknown cardId '{cid}'"
+                )
+        for camp_id in src.get("relatedCampaignIds", []):
+            if camp_id not in campaign_ids:
+                errors.append(
+                    f"[sources.json] Source '{src['id']}' references unknown campaignId '{camp_id}'"
+                )
+
     merchant_names = {m["name"] for m in merchants}
     if len(merchant_names) != len(merchants):
         errors.append("[merchants.json] Duplicate merchant name detected")
@@ -164,7 +240,9 @@ def main() -> int:
         errors.append("[brandGroups.json] Duplicate groupName detected")
 
     if args.check_links:
-        errors.extend(check_links(cards, campaigns, verify_ssl=not args.insecure))
+        errors.extend(
+            check_links(cards, campaigns, sources, verify_ssl=not args.insecure)
+        )
 
     if errors:
         print("Validation failed:", file=sys.stderr)
@@ -172,9 +250,11 @@ def main() -> int:
             print(f"  - {err}", file=sys.stderr)
         return 1
 
+    total_rulesets = sum(len(c.get("rulesets", [])) for c in cards)
     print(
-        f"Validation passed: {len(cards)} cards, {len(merchants)} merchants, "
-        f"{len(campaigns)} campaigns, {len(brand_groups)} brand groups."
+        f"Validation passed: {len(cards)} cards ({total_rulesets} rulesets), "
+        f"{len(merchants)} merchants, {len(campaigns)} campaigns, "
+        f"{len(brand_groups)} brand groups, {len(sources)} official sources."
     )
     return 0
 

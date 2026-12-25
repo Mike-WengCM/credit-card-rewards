@@ -1,4 +1,120 @@
-import { Campaign, CampaignUserStatus } from '../types';
+import {
+  Campaign,
+  CampaignUserStatus,
+  CardRule,
+  CardRuleset,
+  CreditCard,
+} from '../types';
+
+export interface ResolvedCardRuleset {
+  validFrom: string | null;
+  validUntil: string;
+  label: string | null;
+  sourceUrl: string;
+  excludedCategories: string[];
+  prerequisites: string[];
+  rules: CardRule[];
+  isExpired: boolean;
+  isUpcomingOnly: boolean;
+  upcomingRulesets: CardRuleset[];
+  allRulesets: CardRuleset[];
+  activeRulesetIndex: number;
+}
+
+/**
+ * Return every rule across all periods of a card (or legacy top-level rules).
+ */
+export function getCardAllRules(card: CreditCard): CardRule[] {
+  if (card.rulesets && card.rulesets.length > 0) {
+    return card.rulesets.flatMap((rs) => rs.rules);
+  }
+  return card.rules ?? [];
+}
+
+/**
+ * Resolve the effective CardRuleset for a given YYYY-MM-DD date.
+ * - Prefers an active ruleset where validFrom <= today <= validUntil (latest validFrom wins).
+ * - If none is active and past rulesets exist, falls back to the most recent past ruleset with isExpired=true.
+ * - If only future rulesets exist, picks the earliest future ruleset with isUpcomingOnly=true.
+ * - Falls back seamlessly to legacy card.rules when card.rulesets is omitted.
+ */
+export function resolveCardRuleset(
+  card: CreditCard,
+  today: string
+): ResolvedCardRuleset {
+  if (!card.rulesets || card.rulesets.length === 0) {
+    return {
+      validFrom: null,
+      validUntil: card.validUntil,
+      label: null,
+      sourceUrl: card.sourceUrl,
+      excludedCategories: card.excludedCategories,
+      prerequisites: card.prerequisites ?? [],
+      rules: card.rules ?? [],
+      isExpired: isCardExpired(card.validUntil, today),
+      isUpcomingOnly: false,
+      upcomingRulesets: [],
+      allRulesets: [],
+      activeRulesetIndex: -1,
+    };
+  }
+
+  const sorted = [...card.rulesets].sort((a, b) => {
+    const fromCmp = a.validFrom.localeCompare(b.validFrom);
+    if (fromCmp !== 0) return fromCmp;
+    return a.validUntil.localeCompare(b.validUntil);
+  });
+
+  const upcomingRulesets = sorted.filter((rs) => rs.validFrom > today);
+
+  let selectedIndex = -1;
+  for (let i = 0; i < sorted.length; i += 1) {
+    const rs = sorted[i];
+    if (today >= rs.validFrom && today <= rs.validUntil) {
+      selectedIndex = i;
+    }
+  }
+
+  let isExpired = false;
+  let isUpcomingOnly = false;
+
+  if (selectedIndex === -1) {
+    let latestPastIdx = -1;
+    for (let i = 0; i < sorted.length; i += 1) {
+      if (sorted[i].validUntil < today) {
+        if (
+          latestPastIdx === -1 ||
+          sorted[i].validUntil >= sorted[latestPastIdx].validUntil
+        ) {
+          latestPastIdx = i;
+        }
+      }
+    }
+    if (latestPastIdx !== -1) {
+      selectedIndex = latestPastIdx;
+      isExpired = true;
+    } else {
+      selectedIndex = 0;
+      isUpcomingOnly = true;
+    }
+  }
+
+  const selected = sorted[selectedIndex];
+  return {
+    validFrom: selected.validFrom,
+    validUntil: selected.validUntil,
+    label: selected.label ?? null,
+    sourceUrl: selected.sourceUrl ?? card.sourceUrl,
+    excludedCategories: selected.excludedCategories ?? card.excludedCategories,
+    prerequisites: selected.prerequisites ?? card.prerequisites ?? [],
+    rules: selected.rules,
+    isExpired,
+    isUpcomingOnly,
+    upcomingRulesets,
+    allRulesets: sorted,
+    activeRulesetIndex: selectedIndex,
+  };
+}
 
 /**
  * Return today's date string (YYYY-MM-DD) in Asia/Taipei timezone.

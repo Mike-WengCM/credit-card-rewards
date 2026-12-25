@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { CreditCard } from '../types';
-import { isCardExpired } from '../utils/date';
+import { getCardAllRules, resolveCardRuleset } from '../utils/date';
 import { sanitizeHttpUrl } from '../utils/storage';
 
 interface CardsViewProps {
@@ -36,6 +36,7 @@ export const CardsView: React.FC<CardsViewProps> = ({
     cards[0]?.id ? { [cards[0].id]: true } : {}
   );
   const [openWhitelists, setOpenWhitelists] = useState<Record<string, boolean>>({});
+  const [selectedPeriodMap, setSelectedPeriodMap] = useState<Record<string, number>>({});
   const [searchQuery, setSearchQuery] = useState('');
 
   const disabledSet = useMemo(
@@ -61,7 +62,12 @@ export const CardsView: React.FC<CardsViewProps> = ({
         card.network,
         card.tier,
         card.rewardCurrency,
-        ...card.rules.flatMap((r) => [
+        ...(card.rulesets?.flatMap((rs) => [
+          rs.label ?? '',
+          rs.validFrom,
+          rs.validUntil,
+        ]) ?? []),
+        ...getCardAllRules(card).flatMap((r) => [
           r.name,
           ...r.categories,
           ...r.merchants,
@@ -146,9 +152,34 @@ export const CardsView: React.FC<CardsViewProps> = ({
 
             {bankCards.map((card) => {
               const isOpen = Boolean(expandedMap[card.id]);
-              const isExpired = isCardExpired(card.validUntil, today);
+              const resolved = resolveCardRuleset(card, today);
+              const isExpired = resolved.isExpired;
               const isDisabled = disabledSet.has(card.id);
-              const safeSourceUrl = sanitizeHttpUrl(card.sourceUrl);
+              const hasMultiplePeriods = resolved.allRulesets.length > 1;
+              const rawSelectedIdx = selectedPeriodMap[card.id];
+              const selectedIdx =
+                hasMultiplePeriods &&
+                rawSelectedIdx !== undefined &&
+                rawSelectedIdx >= 0 &&
+                rawSelectedIdx < resolved.allRulesets.length
+                  ? rawSelectedIdx
+                  : resolved.activeRulesetIndex;
+              const activeSelectedRs =
+                selectedIdx >= 0 ? resolved.allRulesets[selectedIdx] : null;
+              const displayRules = activeSelectedRs
+                ? activeSelectedRs.rules
+                : resolved.rules;
+              const displayExcluded = activeSelectedRs
+                ? (activeSelectedRs.excludedCategories ?? card.excludedCategories)
+                : resolved.excludedCategories;
+              const displayPrerequisites = activeSelectedRs
+                ? (activeSelectedRs.prerequisites ?? card.prerequisites ?? [])
+                : resolved.prerequisites;
+              const displaySourceUrl = activeSelectedRs
+                ? (activeSelectedRs.sourceUrl ?? card.sourceUrl)
+                : resolved.sourceUrl;
+              const safeSourceUrl = sanitizeHttpUrl(displaySourceUrl);
+              const nextUpcoming = resolved.upcomingRulesets[0] ?? null;
               const accentClass = BANK_ACCENT[card.bank] ?? '';
 
               return (
@@ -182,15 +213,28 @@ export const CardsView: React.FC<CardsViewProps> = ({
                             已隱藏（不比價）
                           </span>
                         )}
+                        {nextUpcoming && (
+                          <span className="rounded bg-sky-100 px-1.5 py-0.5 text-[11px] font-medium text-sky-800 dark:bg-sky-900/50 dark:text-sky-300">
+                            已排入下期（{nextUpcoming.validFrom} 起）
+                          </span>
+                        )}
+                        {resolved.isUpcomingOnly && (
+                          <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[11px] font-medium text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300">
+                            尚未生效（{resolved.validFrom} 起）
+                          </span>
+                        )}
                         {isExpired && (
                           <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
                             <AlertTriangle className="h-3 w-3" />
-                            權益待更新（原至 {card.validUntil}）
+                            權益待更新（原至 {resolved.validUntil}）
                           </span>
                         )}
                       </div>
                       <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        回饋幣別：{card.rewardCurrency} ｜ 效期至 {card.validUntil}
+                        回饋幣別：{card.rewardCurrency} ｜ 效期：
+                        {resolved.validFrom
+                          ? `${resolved.validFrom} ～ ${resolved.validUntil}`
+                          : `至 ${resolved.validUntil}`}
                       </div>
                     </div>
 
@@ -203,6 +247,44 @@ export const CardsView: React.FC<CardsViewProps> = ({
 
                   {isOpen && (
                     <div className="space-y-3 border-t border-slate-100 bg-slate-50/60 p-4 text-xs dark:border-slate-800 dark:bg-slate-950/40">
+                      {hasMultiplePeriods && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {resolved.allRulesets.map((rs, idx) => {
+                            const isCurrentActive =
+                              idx === resolved.activeRulesetIndex &&
+                              !resolved.isExpired &&
+                              !resolved.isUpcomingOnly;
+                            const isFuture = rs.validFrom > today;
+                            const statusLabel = isCurrentActive
+                              ? '目前'
+                              : isFuture
+                              ? '預告'
+                              : '歷史';
+                            const isSelected = idx === selectedIdx;
+                            return (
+                              <button
+                                key={`${rs.validFrom}_${rs.validUntil}`}
+                                type="button"
+                                onClick={() =>
+                                  setSelectedPeriodMap((prev) => ({
+                                    ...prev,
+                                    [card.id]: idx,
+                                  }))
+                                }
+                                className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
+                                  isSelected
+                                    ? 'bg-slate-900 text-white dark:bg-sky-600 dark:text-white'
+                                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-800'
+                                }`}
+                              >
+                                [{statusLabel}]{' '}
+                                {rs.label ?? `${rs.validFrom}～${rs.validUntil}`}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+
                       {onToggleCardDisabled && (
                         <div className="flex items-center justify-between rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-slate-800">
                           <span className="text-slate-600 dark:text-slate-300">
@@ -234,15 +316,15 @@ export const CardsView: React.FC<CardsViewProps> = ({
                         </div>
                       )}
 
-                      {card.prerequisites && card.prerequisites.length > 0 && (
+                      {displayPrerequisites.length > 0 && (
                         <div className="rounded-xl bg-amber-50 p-2.5 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
                           <strong>門檻／注意事項：</strong>
-                          {card.prerequisites.join('；')}
+                          {displayPrerequisites.join('；')}
                         </div>
                       )}
 
                       <div className="space-y-2">
-                        {card.rules
+                        {displayRules
                           .filter((r) => !r.newUserOnly)
                           .map((rule) => (
                             <div
@@ -336,7 +418,7 @@ export const CardsView: React.FC<CardsViewProps> = ({
                               ))}
                               {rule.merchants.length > 0 &&
                                 (() => {
-                                  const wlKey = `${card.id}__${rule.name}`;
+                                  const wlKey = `${card.id}__${selectedIdx}__${rule.name}`;
                                   const isWlOpen = Boolean(openWhitelists[wlKey]);
                                   return (
                                     <div className="mt-2 border-t border-slate-100 pt-1.5 dark:border-slate-800">
@@ -362,7 +444,7 @@ export const CardsView: React.FC<CardsViewProps> = ({
 
                       <div className="flex items-center justify-between gap-2 pt-1 text-slate-500 dark:text-slate-400">
                         <span>
-                          排除項目：{card.excludedCategories.join('、')}
+                          排除項目：{displayExcluded.join('、')}
                         </span>
                         {safeSourceUrl && (
                           <a

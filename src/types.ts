@@ -37,6 +37,16 @@ export interface CardRule {
   notes: string[];
 }
 
+export interface CardRuleset {
+  validFrom: string;
+  validUntil: string;
+  label?: string;
+  sourceUrl?: string;
+  excludedCategories?: string[];
+  prerequisites?: string[];
+  rules: CardRule[];
+}
+
 export interface CreditCard {
   id: string;
   bank: string;
@@ -49,7 +59,8 @@ export interface CreditCard {
   discontinued?: boolean;
   excludedCategories: string[];
   prerequisites?: string[];
-  rules: CardRule[];
+  rulesets?: CardRuleset[];
+  rules?: CardRule[];
 }
 
 export interface Merchant {

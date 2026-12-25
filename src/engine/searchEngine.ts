@@ -10,7 +10,11 @@ import {
   PaymentMethod,
   RewardPreference,
 } from '../types';
-import { getTaipeiToday } from '../utils/date';
+import {
+  getCardAllRules,
+  getTaipeiToday,
+  resolveCardRuleset,
+} from '../utils/date';
 
 export interface SearchQueryInput {
   merchant?: Merchant | null;
@@ -96,6 +100,15 @@ export function buildSearchableMerchants(
     for (const ex of card.excludedCategories) {
       excludedCategories.add(ex);
     }
+    if (card.rulesets) {
+      for (const rs of card.rulesets) {
+        if (rs.excludedCategories) {
+          for (const ex of rs.excludedCategories) {
+            excludedCategories.add(ex);
+          }
+        }
+      }
+    }
   }
 
   for (const m of merchants) {
@@ -148,7 +161,7 @@ export function buildSearchableMerchants(
   };
 
   for (const card of cards) {
-    for (const rule of card.rules) {
+    for (const rule of getCardAllRules(card)) {
       if (rule.newUserOnly) continue;
       const defaultRegion = rule.region[0] ?? '台灣';
       for (const mName of rule.merchants) {
@@ -922,12 +935,14 @@ export function recommendOptions(
 
   // 1. Evaluate all (Card x PaymentMethod) combinations
   for (const card of cards) {
-    const isExcluded = card.excludedCategories.some((ex) =>
+    const resolvedCard = resolveCardRuleset(card, today);
+    const cardRules = resolvedCard.rules;
+    const isExcluded = resolvedCard.excludedCategories.some((ex) =>
       targetCategories.includes(ex)
     );
 
     const paymentSet = new Set<PaymentMethod>();
-    for (const rule of card.rules) {
+    for (const rule of cardRules) {
       if (rule.newUserOnly) continue;
       for (const pm of rule.paymentMethods) {
         paymentSet.add(pm);
@@ -951,7 +966,7 @@ export function recommendOptions(
       let bestEffRate = -1;
       let bestBaseCalc: { effectiveRate: number; rewardAmount: number | null } | null = null;
 
-      for (const rule of card.rules) {
+      for (const rule of cardRules) {
         if (rule.newUserOnly) continue;
         if (rule.requiresRegistration && !input.includeUnregistered) continue;
         if (!input.ignoreSchedule && !isScheduleActive(rule.activeSchedule, today)) {
@@ -1151,10 +1166,11 @@ function findNearMinSpendHints(
   const seen = new Set<string>();
 
   for (const card of cards) {
-    const isExcluded = card.excludedCategories.some((ex) =>
+    const resolvedCard = resolveCardRuleset(card, ctx.today);
+    const isExcluded = resolvedCard.excludedCategories.some((ex) =>
       ctx.targetCategories.includes(ex)
     );
-    for (const rule of card.rules) {
+    for (const rule of resolvedCard.rules) {
       if (rule.newUserOnly) continue;
       if (!rule.minSpend || rule.minSpend <= amount) continue;
       if (rule.requiresRegistration && !input.includeUnregistered) continue;
@@ -1261,7 +1277,7 @@ function findNearMinSpendHints(
       const targetCard = cards.find((c) => c.id === camp.applicableCardIds[0]);
       if (!targetCard) continue;
       const pm = allowedPms[0];
-      const bestBaseAtMin = targetCard.rules
+      const bestBaseAtMin = resolveCardRuleset(targetCard, ctx.today).rules
         .filter((r) => {
           if (r.newUserOnly) return false;
           if (r.requiresRegistration && !input.includeUnregistered) return false;
@@ -1374,10 +1390,11 @@ export function recommendWithSchedulePreview(
   );
 
   const hasRelevantInactiveRule = cards.some((card) => {
-    const isExcluded = card.excludedCategories.some((ex) =>
+    const resolvedCard = resolveCardRuleset(card, ctx.today);
+    const isExcluded = resolvedCard.excludedCategories.some((ex) =>
       ctx.targetCategories.includes(ex)
     );
-    return card.rules.some((rule) => {
+    return resolvedCard.rules.some((rule) => {
       if (rule.newUserOnly || !rule.activeSchedule) return false;
       if (isScheduleActive(rule.activeSchedule, ctx.today)) return false;
       if (rule.requiresRegistration && !input.includeUnregistered) return false;

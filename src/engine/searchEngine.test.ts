@@ -692,4 +692,105 @@ describe('searchEngine regression suite', () => {
     expect(res[0]?.currencyBreakdowns.find((b) => b.currency === '現金回饋')?.amount).toBe(20);
     expect(res[0]?.currencyBreakdowns.find((b) => b.currency === 'LINE POINTS')?.amount).toBe(30);
   });
+
+  it('switches automatically between multi-period rulesets by query date', () => {
+    const versionedCard: CreditCard = {
+      id: 'versioned-test-card',
+      bank: '測試銀行',
+      name: '分期權益測試卡',
+      tier: '御璽卡',
+      network: 'VISA',
+      rewardCurrency: '現金回饋',
+      validUntil: '2027-06-30',
+      sourceUrl: 'https://example.com/2026',
+      excludedCategories: ['繳稅'],
+      rulesets: [
+        {
+          validFrom: '2026-01-01',
+          validUntil: '2026-12-31',
+          label: '2026 年度',
+          excludedCategories: ['繳稅'],
+          rules: [
+            {
+              name: '國內一般消費',
+              region: ['台灣'],
+              categories: ['一般消費'],
+              merchants: [],
+              paymentMethods: ['實體卡'],
+              rate: 2,
+              monthlyCap: null,
+              requiresRegistration: false,
+              notes: ['2026 規則'],
+            },
+          ],
+        },
+        {
+          validFrom: '2027-01-01',
+          validUntil: '2027-06-30',
+          label: '2027 上半年',
+          sourceUrl: 'https://example.com/2027',
+          excludedCategories: ['繳稅', '超商'],
+          rules: [
+            {
+              name: '國內一般消費',
+              region: ['台灣'],
+              categories: ['一般消費'],
+              merchants: [],
+              paymentMethods: ['實體卡'],
+              rate: 3.5,
+              monthlyCap: null,
+              requiresRegistration: false,
+              notes: ['2027 新規則'],
+            },
+          ],
+        },
+      ],
+    };
+
+    const res2026 = recommendOptions([versionedCard], [], {}, {
+      categories: ['一般消費'],
+      region: '台灣',
+      amount: 1000,
+      includeUnregistered: true,
+      today: '2026-12-31',
+    });
+    expect(res2026[0]?.effectiveRate).toBe(2);
+
+    const res2027 = recommendOptions([versionedCard], [], {}, {
+      categories: ['一般消費'],
+      region: '台灣',
+      amount: 1000,
+      includeUnregistered: true,
+      today: '2027-01-01',
+    });
+    expect(res2027[0]?.effectiveRate).toBe(3.5);
+
+    // 2027 excludes 超商 while 2026 did not
+    const conv2026 = recommendOptions([versionedCard], [], {}, {
+      categories: ['超商'],
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: true,
+      today: '2026-12-31',
+    });
+    expect(conv2026).toHaveLength(1);
+    const conv2027 = recommendOptions([versionedCard], [], {}, {
+      categories: ['超商'],
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: true,
+      today: '2027-01-01',
+    });
+    expect(conv2027).toHaveLength(0);
+
+    // Past all rulesets: falls back to latest past ruleset (2027 H1)
+    const afterEnd = recommendOptions([versionedCard], [], {}, {
+      categories: ['一般消費'],
+      region: '台灣',
+      amount: 1000,
+      includeUnregistered: true,
+      today: '2027-07-05',
+    });
+    expect(afterEnd[0]?.effectiveRate).toBe(3.5);
+  });
 });

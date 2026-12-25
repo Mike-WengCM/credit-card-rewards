@@ -16,6 +16,7 @@
 | **Phase 4：效期驅動半自動更新管線** | `update_cards.py`（預設 TLS 驗證、並發抓取與重試、依銀行分批 Gemini AI 比對 + 不可變欄位與官網延遲防呆）與 `update-cards.yml`（每週一、四效期驅動檢查、自動發 PR 與逾期 Issue 提醒） | ✅ 完成 |
 | **近期精準化與架構優化** | 統一 `Asia/Taipei` 跨日同步與建置日期、低消門檻精準過濾、店家分類純淨化與預建搜尋索引、`ErrorBoundary` 異常復原、嚴格 JSON Schema (`additionalProperties: false` + `FormatChecker`) 與 Vitest 測試強化 | ✅ 完成 |
 | **UI／功能／PWA 全面優化（2026-12）** | 首頁精簡版面與「進階條件」收合、金額快選與「差額解鎖低消」提示、跨幣別明細拆解、首頁一鍵登錄／跳轉活動、週期日曆推算與 `RRULE` 重複提醒、自建活動編輯與固定金額/卡片/地區擴充、卡片搜尋／全部展開／個人隱藏比價、193 家店家完整收錄與全備份還原、`Safe Area` 與離線狀態即時監測 | ✅ 完成 |
+| **多期 `rulesets` 與抓取管線全面升級（2026-12-25）** | `cards.json` 改採多期 `rulesets` 自動切換（可預先排入明年規則並於 `CardsView` 切換檢視）；升級為 `gemini-3.6-flash`（免費額度搭配 SHA-256 雜湊快取與 13s 節流，並移除已棄用 `temperature` 參數）；新增純官方 `data/sources.json` 公告發現層、PDF 解析、一般無頭 Playwright SPA 渲染、Bot/WAF 防護偵測不繞過、關鍵字段落擷取與 `evidence_quote` 原文核對補丁；排程改為每日 09:00，雲端遭擋時改開 Issue 並附本機 `run_local_update.ps1` | ✅ 完成 |
 
 ---
 
@@ -27,21 +28,26 @@
 │   ├── deploy.yml                   # GitHub Pages 自動資料驗證、Vitest 測試、建置與部署流程（Node 22）
 │   └── update-cards.yml             # 每週效期驅動排程／手動觸發信用卡資料更新 PR 與逾期 Issue 流程
 ├── ARCHITECTURE.md                  # 系統架構、查詢引擎與更新管線設計文件
+├── DEVLOG.md                        # 開發紀錄與關鍵決策歷程
 ├── data/
-│   ├── cards.json                   # 11 張信用卡常駐回饋規則
+│   ├── cards.json                   # 11 張信用卡多期 rulesets 回饋規則
 │   ├── merchants.json               # 193 家常用店家別名、分類與支付限制（完整覆蓋規則與活動白名單）
 │   ├── brandGroups.json             # 4 個餐飲集團子品牌對應（王品／三商／輕井澤／欣葉集團）
 │   ├── campaigns.json               # 15 項銀行登錄與行動支付活動（非新戶，排除電子票證自動加值）
+│   ├── sources.json                 # 12 個純官方銀行／行動支付公告發現來源（無第三方新聞或論壇）
 │   └── schemas/                     # JSON Schema 定義檔（嚴格欄位與格式驗證，供前端與 AI 更新使用）
 │       ├── cards.schema.json
 │       ├── merchants.schema.json
 │       ├── campaigns.schema.json
-│       └── brandGroups.schema.json
+│       ├── brandGroups.schema.json
+│       └── sources.schema.json
 ├── public/                          # PWA 圖示（icon.svg、pwa-192x192.png、pwa-512x512.png）
 ├── scripts/
-│   ├── requirements.txt             # Python 更新與驗證腳本相依套件
-│   ├── update_cards.py              # 官網並發抓取、卡片／活動到期檢查與分銀行 Gemini AI 比對更新腳本（支援 GEMINI_MODEL 環境變數）
-│   └── validate_data.py             # 資料格式（FormatChecker）、嚴格 Schema、關聯一致性與連結檢查腳本
+│   ├── requirements.txt             # Python 核心更新、PDF 解析、Pydantic 與驗證套件
+│   ├── requirements-playwright.txt  # 選用 Playwright SPA 渲染相依套件
+│   ├── run_local_update.ps1         # 雲端遭擋時供台灣本機執行的 PowerShell 輔助腳本
+│   ├── update_cards.py              # 官方公告發現層、SHA-256 快取、PDF/SPA 抓取、原文核對補丁更新腳本
+│   └── validate_data.py             # 資料格式（FormatChecker）、多期 rulesets 不重疊檢查、嚴格 Schema 與連結檢查腳本
 └── src/
     ├── engine/
     │   ├── searchEngine.ts          # 預建索引匹配、白名單／排除清單、上限切換、低消過濾、差額解鎖提示、跨幣別明細與活動疊加引擎
@@ -75,7 +81,8 @@
   - **精準封頂、低消過濾、差額解鎖與跨幣別明細**：支援 `capRate` 區分無上限基本回饋與加碼上限（首選卡片亦會標示原卡封頂後實領率）；輸入金額未達 `minSpend` 時自動排除未達門檻之活動並顯示**「差額解鎖高回饋」**提示（可一鍵套用門檻金額試算）；跨幣別疊加時會於首選卡片與備選卡片拆解顯示各幣別與單位；多個不可疊加活動 (`stackable: false`) 僅取單一最優；同回饋率時依「無月累積低消（`monthlyMinSpend`）＞無單筆低消（`minSpend`）＞偏好幣別」排序。
   - **流暢無障礙與行動優先介面**：首頁採單行橫向滑動分類快選、金額快選／清除與可收合「進階條件」，大幅提升手機首屏可視空間；**信用卡回饋**與**純錢包／銀行帳戶扣款優惠**分離顯示；支援鍵盤上下選單與外部點擊關閉、常用店家管理（單筆移除／清空）、首頁未登錄活動一鍵標記或跳轉定位、即時計時線上／離線狀態顯示、`viewport-fit=cover` 與 `Safe Area` 底部留白、零閃爍**深色／淺色模式**，以及 `ErrorBoundary` 異常復原介面。
 - **卡片總覽與活動登錄**：
-  - **卡片總覽與個人隱藏開關**：支援搜尋銀行／卡名／通路／白名單、一鍵全部展開／收合，顯示各卡各通路完整標籤（需登錄、實體／線上、特定日、單筆／月累積低消、排除店家、月回饋上限與封頂刷卡額）與各銀行色彩辨識條；支援**暫時隱藏特定卡片**不參與首頁比價，並提供「權益待更新」過期警示標籤。
+  - **多期權益 `rulesets` 自動切換與預告**：每張卡支援多段互不重疊的 `[validFrom, validUntil]` 規則期別，前端查詢引擎與過期提醒皆依台灣時間自動挑選當期規則；已排入下期規則時於卡片標題顯示「已排入下期」徽章，展開後可點擊切換檢視「目前／預告／歷史」期別（保留對舊版 `rules` 欄位之相容）。
+  - **卡片總覽與個人隱藏開關**：支援搜尋銀行／卡名／通路／白名單（涵蓋全期別）、一鍵全部展開／收合，顯示各卡各通路完整標籤（需登錄、實體／線上、特定日、單筆／月累積低消、排除店家、月回饋上限與封頂刷卡額）與各銀行色彩辨識條；支援**暫時隱藏特定卡片**不參與首頁比價，並提供「權益待更新」過期警示標籤。
   - **活動登錄中心**：支援關鍵字搜尋、依期限與自建優先智慧排序、動態銀行篩選、「僅顯示需登錄／領券」與「顯示已過期」切換；**每週／每月／每季循環登錄活動**於跨週、跨月、跨季時會自動重設回「待登錄」；**Google 日曆／`.ics` 匯出**支援依 `recurrenceRule` 自動推算下次登錄日期並產生 `RRULE` 重複提醒（卡片上亦預覽下次提醒時間）；10 秒快閃支援**新增／編輯**、百分比與固定金額回饋、消費地區、限定信用卡、需登錄提醒與帳戶扣款防呆；提供含 `campaignStatePeriods` 與 `disabledCardIds` 的 **JSON 完整備份匯出／匯入**。
 - **PWA 更新提示**：採用 `registerType: 'prompt'`，偵測到新版本部署時於畫面顯示「發現新版本」橫幅（支援「立即更新」與「稍後」關閉），離線快取就緒時主動 Toast 提醒並顯示建置日期。
 
@@ -94,27 +101,32 @@
 > **說明**：部分銀行官網（例如中國信託、聯邦銀行）會封鎖 GitHub Actions 美國機房 IP，因此建議於**台灣本機環境**執行完整官網比對。
 
 ```powershell
-# 1. 安裝 Python 相依套件（首次執行）
+# 1. 安裝 Python 相依套件（首次執行；若需渲染 SPA 再安裝 Playwright）
 pip install -r scripts/requirements.txt
+pip install -r scripts/requirements-playwright.txt
+playwright install chromium
 
-# 2. 驗證現有 JSON 資料與 Schema 一致性
+# 2. 驗證現有 JSON 資料與 Schema 一致性（含 rulesets 期別不重疊檢查）
 python scripts/validate_data.py
 
-# 3. 連同活動／卡片官方連結進行可達性檢查（選用）
+# 3. 連同活動／卡片／官方來源連結進行可達性檢查（選用）
 python scripts/validate_data.py --check-links
 
-# 4. 僅檢查官網連線與卡片到期日（不呼叫 Gemini、不改檔）
-python scripts/update_cards.py --dry-run
+# 4. 僅檢查官網連線、SPA 渲染、官方公告發現層與到期日（不呼叫 Gemini、不改檔）
+python scripts/update_cards.py --dry-run --use-playwright
 
-# 5. 執行效期驅動 Gemini AI 官網比對（僅查核 14 天內到期或已過期卡片，PowerShell 設定 API Key）
+# 5. 執行 Gemini AI 差異補丁與原文核對更新（PowerShell 設定 API Key）
 $env:GEMINI_API_KEY="你的_Gemini_API_Key"
-python scripts/update_cards.py --only-due
+python scripts/update_cards.py --only-due --use-playwright
 
-# 6. 強制全量比對全部卡片（忽略效期篩選）
-python scripts/update_cards.py
+# 6. 針對 GitHub Actions 無法抓取的銀行於本機單獨執行（可選）
+.\scripts\run_local_update.ps1 -Banks "中國信託,聯邦銀行"
+
+# 7. 強制全量比對全部卡片（加上 --force-ai 可忽略 SHA-256 快取）
+python scripts/update_cards.py --check-all --use-playwright
 ```
 
-若官網權益有實際語意變動，腳本會更新 `data/cards.json` 並產出 `UPDATE_REPORT.md`；若卡片已過期超過 5 天仍未更新，則會產出 `OVERDUE_REPORT.md`（兩者皆已列於 `.gitignore`，不隨程式進入版本庫）。確認無誤後可再次執行驗證並推送：
+若官網權益有**通過程式原文證據核對（`evidence_quote`）**的實際變動，腳本會更新 `data/cards.json`（可新增下期 `rulesets` 而不覆蓋現行規則）並產出 `UPDATE_REPORT.md`；其餘狀態則分別產出 `DISCOVERY_REPORT.md`（官方新公告／未通過證據核對之提案／即將結束活動）、`BLOCKED_REPORT.md`（遭 WAF／Bot 防護或雲端 IP 擋下的來源）與 `OVERDUE_REPORT.md`（逾期超過 5 天未更新的卡片）。上述暫存檔與 `.cache/` 皆已列於 `.gitignore`。確認無誤後可再次執行驗證並推送：
 
 ```powershell
 python scripts/validate_data.py
@@ -134,9 +146,11 @@ npm run build    # TypeScript 型別檢查與建置正式版 PWA
 
 > 若本機未安裝 Node.js，可僅編輯 `data/*.json` 並用 Python 驗證後 `git push`，交由 GitHub Actions 自動執行資料驗證、`npm test`、建置與部署。
 
-### 4. GitHub Actions 自動排程（Phase 4）
+### 4. GitHub Actions 自動排程（Phase 4 升級版）
 
-- **效期驅動排程**：`.github/workflows/update-cards.yml` 於每週 **一、四台灣時間 09:00** 自動執行（預設帶 `--only-due`，僅針對 `validUntil` 在 14 天內到期或已過期的卡片抓取官網並呼叫 Gemini API），亦可在 GitHub **Actions** 分頁手動觸發（支援 `dry_run` 與 `check_all` 強制全檢選項）。
-- **延遲更新防呆與重試**：若銀行在 1/1 或 7/1 尚未於網頁上架新權益，AI 會保持原 JSON 不變，並在下次排程自動重試直到更新完成；若卡片過期超過 **5 天** 仍未更新，Workflow 會自動建立或更新 `⚠️ 信用卡權益逾期未更新提醒` GitHub Issue。
-- **前置設定**：請於 GitHub Repo 的 **Settings > Secrets and variables > Actions** 新增名為 `GEMINI_API_KEY` 的 Repository Secret（預設使用 `gemini-3.5-flash-lite` 模型，可透過環境變數 `GEMINI_MODEL` 覆蓋）；腳本亦同步監控 `data/campaigns.json` 30 天內即將結束的活動並警示疑似動態載入／遭擋之低字數網頁。
-- 若比對後有實際權益變動，Workflow 會自動建立 Pull Request 供人工審核合併。
+- **每日官方發現與雜湊快取**：`.github/workflows/update-cards.yml` 於**每日台灣時間 09:00** 自動執行（使用 `actions/cache` 保存 `.cache/fetch_cache.json` SHA-256 內容雜湊與 Playwright Chromium），掃描 `data/sources.json` **純官方**公告／活動來源（不納入第三方新聞或論壇），並檢查到期卡片或內容有異動的銀行官網。網頁未變動時**不呼叫 Gemini API**（平常為 0 次）。
+- **模型與免費額度策略**：預設模型已由舊版升級為 **`gemini-3.6-flash`**（官方定價頁確認提供 Free Tier；搭配內容雜湊快取與預設 `13` 秒呼叫間隔，日常 0 次、換季期僅個位數次，符合免費額度；可於 Repo Variable `GEMINI_MODEL` 改寫，若遇 429 配額限制可暫切 `gemini-3.5-flash-lite`）。同時已依 Gemini 3.6 規範移除已棄用的 `temperature` 參數，改用 `system_instruction` 與 Pydantic JSON Schema 結構化輸出。
+- **補丁＋原文證據驗證與延遲防呆**：AI 改為輸出結構化 `add_ruleset`／`update_ruleset` 補丁與逐字 `evidence_quote`，腳本會以程式驗證原文確實出現在抓到的官網文字中，未通過核對或期別重疊時**不會自動寫入 `cards.json`**，改於 Issue 提醒人工核對。
+- **雲端優先、本機備援（無自動註冊排程）**：GitHub Actions 搭配一般無頭 Playwright 可直接渲染聯邦銀行與街口支付等公開 SPA 頁面；遇 WAF／Bot 防護（如 icash Pay 的 Radware 或中信 HTTP 202）時**絕不嘗試繞過**，會自動整理於 `🚧 雲端無法抓取需本機協助的官網來源` Issue。只有確認雲端持續無法抓取的銀行，才需要搭配本機 `scripts/run_local_update.ps1`（或自行設定 Windows 工作排程器）執行。
+- **前置設定**：請於 GitHub Repo 的 **Settings > Secrets and variables > Actions** 新增名為 `GEMINI_API_KEY` 的 Repository Secret（可選 Repository Variable `GEMINI_MODEL` 覆蓋預設模型）。手動觸發支援 `dry_run`、`check_all`、`force_ai` 三種選項。
+- 若比對後有通過證據驗證的變更，Workflow 會自動建立 Pull Request 供人工審核合併；官方新公告／到期活動／遭擋來源／逾期卡片則各自自動建立或更新對應 GitHub Issue。

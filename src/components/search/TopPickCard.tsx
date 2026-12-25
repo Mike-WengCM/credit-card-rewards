@@ -13,7 +13,7 @@ import {
   RecommendationItem,
 } from '../../engine/searchEngine';
 import { CampaignUserStatus } from '../../types';
-import { isCardExpired } from '../../utils/date';
+import { resolveCardRuleset } from '../../utils/date';
 
 interface TopPickCardProps {
   topPick: RecommendationItem;
@@ -63,9 +63,10 @@ export const TopPickCard: React.FC<TopPickCardProps> = ({
   onUpdateCampaignStatus,
   onOpenCampaign,
 }) => {
-  const cardExpired = topPick.card
-    ? isCardExpired(topPick.card.validUntil, today)
-    : false;
+  const resolvedCard = topPick.card
+    ? resolveCardRuleset(topPick.card, today)
+    : null;
+  const cardExpired = resolvedCard ? resolvedCard.isExpired : false;
   const pendingCampaigns = topPick.appliedCampaigns.filter(
     (ac) => ac.needsActivation
   );
@@ -180,11 +181,11 @@ export const TopPickCard: React.FC<TopPickCardProps> = ({
         </div>
       )}
 
-      {cardExpired && topPick.card && (
+      {cardExpired && resolvedCard && (
         <div className="mt-2.5 flex items-center gap-1.5 rounded-xl bg-amber-500/20 px-3 py-2 text-xs text-amber-200">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
           <span>
-            注意：此卡權益效期原至 {topPick.card.validUntil}，官網新期別尚待更新，刷卡前請留意最新公告。
+            注意：此卡權益效期原至 {resolvedCard.validUntil}，官網新期別尚待更新，刷卡前請留意最新公告。
           </span>
         </div>
       )}

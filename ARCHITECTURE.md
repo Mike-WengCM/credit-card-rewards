@@ -214,11 +214,12 @@ flowchart TD
 
 由於卡片常駐權益、固定週期活動與 App 內快閃券的變動頻率截然不同，採分層維護以兼顧準確度與低維運成本：
 
-1. **卡片常駐權益（`cards.json`）— 半年半自動更新**
-   * 在 `cards.json` 記錄每張卡的官方權益頁網址。
-   * 透過 GitHub Actions 於每年 **1 月 2 日與 7 月 2 日** 自動執行（並保留手動觸發），抓取最新網頁／PDF 交由 Gemini API 與舊版比對，產出新版 JSON 與變更摘要（Changelog），自動發 PR；人工核對 5 分鐘 Merge 即自動部署。
-2. **固定週期登錄與支付活動（`campaigns.json`）— 按月檢視更新**
-   * 僅收錄與 11 張卡及 7 種常用支付高度相關、週期較穩定的活動（例如聯邦／富邦固定月登、JCB 悠遊卡每月 1 日 10%、icash Pay / 悠遊付 / 街口常駐月度活動），由 Repo 管理。
+1. **卡片多期權益（`cards.json` `rulesets`）— 每日雜湊快取 + 差異補丁更新**
+   * 每張卡改採多期互不重疊的 `rulesets`（`validFrom` ～ `validUntil`），可在年底提前排入新年度規則，跨年當日自動生效。
+   * GitHub Actions 每日台灣時間 09:00 執行，透過 `.cache/fetch_cache.json` SHA-256 雜湊比對；網頁未異動時不呼叫 Gemini API，有異動時以 `gemini-3.6-flash` 產出結構化補丁並經程式驗證 `evidence_quote` 原文後才自動發 PR。
+   * 支援 `pypdf` PDF 解析與一般無頭 Playwright SPA 渲染；遇 WAF／Bot 防護則誠實標記 `blocked`（絕不繞過），並開立 Issue 建議改以台灣本機 `scripts/run_local_update.ps1` 或人工查閱。
+2. **固定週期登錄與支付活動（`campaigns.json`）— 純官方發現層監控 + 人工審核**
+   * 透過 `data/sources.json` 僅監控官方銀行與行動支付公告頁（無第三方新聞或論壇），偵測新增官方公告／PDF 與內容異動時自動更新 `📢 官方權益與活動新公告偵測` Issue，由人工確認後再合入 `campaigns.json`。
 3. **臨時檔期與 App 內快閃券 — PWA 內自助新增**
    * 如 LINE Pay 每日小店優惠券、街口單日券、百貨臨時滿額，不寫爬蟲硬抓，看到自己會消費的活動再於 PWA 內快速建檔（存於 `localStorage`）。
 

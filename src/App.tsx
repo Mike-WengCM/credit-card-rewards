@@ -24,6 +24,7 @@ import {
 } from './types';
 import {
   getCampaignPeriodKey,
+  getCardAllRules,
   getTaipeiToday,
   resetStaleCampaignStates,
 } from './utils/date';
@@ -208,7 +209,7 @@ export function App() {
   const mobilePaymentCount = useMemo(() => {
     const pms = new Set<PaymentMethod>();
     for (const card of cards) {
-      for (const rule of card.rules) {
+      for (const rule of getCardAllRules(card)) {
         for (const pm of rule.paymentMethods) {
           if (!NON_MOBILE_PAYMENTS.has(pm)) pms.add(pm);
         }

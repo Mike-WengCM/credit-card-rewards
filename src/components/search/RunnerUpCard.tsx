@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { RecommendationItem } from '../../engine/searchEngine';
 import { CampaignUserStatus } from '../../types';
-import { isCardExpired } from '../../utils/date';
+import { resolveCardRuleset } from '../../utils/date';
 import { formatRewardSummary } from './TopPickCard';
 
 interface RunnerUpCardProps {
@@ -34,9 +34,10 @@ export const RunnerUpCard: React.FC<RunnerUpCardProps> = ({
   const shownMethods = item.paymentMethods.slice(0, maxShowMethods);
   const extraCount = item.paymentMethods.length - maxShowMethods;
   const isScheduleInactive = item.inactiveScheduleLabels.length > 0;
-  const cardExpired = item.card
-    ? isCardExpired(item.card.validUntil, today)
-    : false;
+  const resolvedCard = item.card
+    ? resolveCardRuleset(item.card, today)
+    : null;
+  const cardExpired = resolvedCard ? resolvedCard.isExpired : false;
   const rewardSummary = formatRewardSummary(
     item.totalRewardAmount,
     item.rewardCurrency,
@@ -86,10 +87,10 @@ export const RunnerUpCard: React.FC<RunnerUpCardProps> = ({
               </span>
             )}
             <span>· {currencyLabel}</span>
-            {cardExpired && item.card && (
+            {cardExpired && resolvedCard && (
               <span className="inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
                 <AlertTriangle className="h-3 w-3" />
-                權益待更新（原至 {item.card.validUntil}）
+                權益待更新（原至 {resolvedCard.validUntil}）
               </span>
             )}
             {item.inactiveScheduleLabels.map((label) => (
