@@ -49,6 +49,16 @@
   - 官方公告發現層 **10/12 成功**（含街口支付 SPA）；中信登錄總覽（HTTP 202）與 icash Pay（Radware Bot Manager 重導）已正確標記 `blocked` 且不繞過。
 - 前端 TypeScript／Vitest／Vite 建置：本機未安裝 Node.js，交由推送後 GitHub Actions `deploy.yml` 自動驗證與部署。
 
+### 雲端實際執行與本機備援確認（2026-12-25 晚間）
+- `6b83d25` 修正 `searchEngine.test.ts` 中 6 處 mock 卡片未清除繼承 `rulesets` 的問題後，`Deploy PWA to GitHub Pages` 建置與 36 項測試全數通過。
+- 手動觸發 `Card Rules Update`（Run `51774076649`）成功並自動建立 Issue #2（官方公告發現層）與 Issue #3（雲端遭擋來源）。
+- **雲端 vs 台灣本機可達性盤點**：
+  - **台北富邦**（`omiyage.htm`、`all_card.htm`、`benefits.htm`、`cardpromote`）：雲端皆正常抓取。
+  - **行動支付**（悠遊付、Pi 拍錢包、LINE Pay、街口支付 SPA、icash Pay）：雲端皆正常抓取（`icashpay.com.tw` 亦在雲端抓到公告連結）。
+  - **中國信託**：`C_uniopen.html`、`C_LINEPay.html`、LINE Pay minisite 雲端皆正常；`C_AllMe.html` 與 `cc_service_register.html` 在**雲端與本機一般 Playwright 皆回 HTTP 202 `APP-1053`**，不繞過、採人工查閱。
+  - **聯邦銀行（`card.ubot.com.tw`）**：雲端全數 `net::ERR_CONNECTION_REFUSED`（`cardDetail601` 雖因效期至 `2027-07-31` 未列入本次 `--only-due`，但同網域預期亦會被擋）；台灣本機一般 Playwright 全數正常抓取（含吉鶴卡 `116/1/1-116/6/30`）。
+- **處置**：僅針對聯邦銀行建立 Windows 工作排程器任務 `CreditCardRewards-UBOT-Update`（每日 `09:10`，以 `powershell.exe -ExecutionPolicy Bypass -File ... -Banks "聯邦銀行" -LogToFile` 執行，不更改系統全域執行原則，輸出寫入 `.cache/local_update.log`）。
+
 ---
 
 ## 既有里程碑摘要（摘自 Git 歷程）

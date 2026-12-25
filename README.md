@@ -119,8 +119,8 @@ python scripts/update_cards.py --dry-run --use-playwright
 $env:GEMINI_API_KEY="你的_Gemini_API_Key"
 python scripts/update_cards.py --only-due --use-playwright
 
-# 6. 針對 GitHub Actions 無法抓取的銀行於本機單獨執行（可選）
-.\scripts\run_local_update.ps1 -Banks "中國信託,聯邦銀行"
+# 6. 針對 GitHub Actions 無法抓取的聯邦銀行於本機單獨執行（避開預設指令碼執行原則限制）
+powershell -ExecutionPolicy Bypass -File .\scripts\run_local_update.ps1 -Banks "聯邦銀行"
 
 # 7. 強制全量比對全部卡片（加上 --force-ai 可忽略 SHA-256 快取）
 python scripts/update_cards.py --check-all --use-playwright
@@ -151,6 +151,6 @@ npm run build    # TypeScript 型別檢查與建置正式版 PWA
 - **每日官方發現與雜湊快取**：`.github/workflows/update-cards.yml` 於**每日台灣時間 09:00** 自動執行（使用 `actions/cache` 保存 `.cache/fetch_cache.json` SHA-256 內容雜湊與 Playwright Chromium），掃描 `data/sources.json` **純官方**公告／活動來源（不納入第三方新聞或論壇），並檢查到期卡片或內容有異動的銀行官網。網頁未變動時**不呼叫 Gemini API**（平常為 0 次）。
 - **模型與免費額度策略**：預設模型已由舊版升級為 **`gemini-3.6-flash`**（官方定價頁確認提供 Free Tier；搭配內容雜湊快取與預設 `13` 秒呼叫間隔，日常 0 次、換季期僅個位數次，符合免費額度；可於 Repo Variable `GEMINI_MODEL` 改寫，若遇 429 配額限制可暫切 `gemini-3.5-flash-lite`）。同時已依 Gemini 3.6 規範移除已棄用的 `temperature` 參數，改用 `system_instruction` 與 Pydantic JSON Schema 結構化輸出。
 - **補丁＋原文證據驗證與延遲防呆**：AI 改為輸出結構化 `add_ruleset`／`update_ruleset` 補丁與逐字 `evidence_quote`，腳本會以程式驗證原文確實出現在抓到的官網文字中，未通過核對或期別重疊時**不會自動寫入 `cards.json`**，改於 Issue 提醒人工核對。
-- **雲端優先、本機備援（無自動註冊排程）**：GitHub Actions 搭配一般無頭 Playwright 可直接渲染聯邦銀行與街口支付等公開 SPA 頁面；遇 WAF／Bot 防護（如 icash Pay 的 Radware 或中信 HTTP 202）時**絕不嘗試繞過**，會自動整理於 `🚧 雲端無法抓取需本機協助的官網來源` Issue。只有確認雲端持續無法抓取的銀行，才需要搭配本機 `scripts/run_local_update.ps1`（或自行設定 Windows 工作排程器）執行。
+- **雲端優先、本機備援**：GitHub Actions 搭配一般無頭 Playwright 可正常抓取台北富邦、中信 `uniopen`/`LINE Pay`、悠遊付、Pi 拍錢包、LINE Pay、街口支付 SPA 與 icash Pay；實測僅**聯邦銀行（`card.ubot.com.tw`）**會被雲端拒絕連線（`ERR_CONNECTION_REFUSED`），故於本機以 Windows 工作排程器執行 `scripts/run_local_update.ps1 -Banks "聯邦銀行"`（中信 `C_AllMe.html` 與登錄總覽則在雲端與本機皆回 HTTP 202 `APP-1053`，不繞過、採人工查閱）。
 - **前置設定**：請於 GitHub Repo 的 **Settings > Secrets and variables > Actions** 新增名為 `GEMINI_API_KEY` 的 Repository Secret（可選 Repository Variable `GEMINI_MODEL` 覆蓋預設模型）。手動觸發支援 `dry_run`、`check_all`、`force_ai` 三種選項。
 - 若比對後有通過證據驗證的變更，Workflow 會自動建立 Pull Request 供人工審核合併；官方新公告／到期活動／遭擋來源／逾期卡片則各自自動建立或更新對應 GitHub Issue。

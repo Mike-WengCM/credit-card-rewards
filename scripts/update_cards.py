@@ -1369,7 +1369,7 @@ def main() -> int:
                 "### 建議處理方式",
                 "1. 若僅因 GitHub Actions 機房 IP 被擋或為 SPA，可於台灣本機執行：",
                 "   ```powershell",
-                "   .\\scripts\\run_local_update.ps1 -Banks \"中國信託,聯邦銀行\"",
+                "   powershell -ExecutionPolicy Bypass -File .\\scripts\\run_local_update.ps1 -Banks \"聯邦銀行\"",
                 "   ```",
                 "2. 若該網站受 Radware / WAF / CAPTCHA 防護（如 icash Pay），請直接以瀏覽器手動查閱公告。",
             ]
@@ -1391,7 +1391,7 @@ def main() -> int:
                 "",
                 "### 建議檢查項目",
                 "1. 確認銀行是否已更換權益頁面網址或改為 PDF 公告。",
-                "2. 若雲端機房 IP 遭封鎖，請於台灣本機執行 `.\\scripts\\run_local_update.ps1`。",
+                "2. 若雲端機房 IP 遭封鎖，請於台灣本機執行 `powershell -ExecutionPolicy Bypass -File .\\scripts\\run_local_update.ps1 -Banks \"聯邦銀行\"`。",
                 "3. 新增新一期 `rulesets` 至 `data/cards.json` 並合併後，可手動關閉此 Issue。",
             ]
         )
