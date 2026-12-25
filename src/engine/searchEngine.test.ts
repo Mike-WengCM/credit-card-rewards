@@ -179,6 +179,7 @@ describe('searchEngine regression suite', () => {
         ...cards[0],
         id: 'test-with-min',
         name: '有低消卡',
+        rulesets: undefined,
         rules: [
           {
             name: '一般消費',
@@ -198,6 +199,7 @@ describe('searchEngine regression suite', () => {
         ...cards[0],
         id: 'test-no-min',
         name: '無低消卡',
+        rulesets: undefined,
         rules: [
           {
             name: '一般消費',
@@ -353,6 +355,7 @@ describe('searchEngine regression suite', () => {
         ...cards[0],
         id: 'cap-vs-unlimited',
         name: '上限切換測試卡',
+        rulesets: undefined,
         rules: [
           {
             name: '高率低上限',
@@ -404,6 +407,7 @@ describe('searchEngine regression suite', () => {
       ...cards[0],
       id: 'nonstack-test-card',
       name: '非疊加測試卡',
+      rulesets: undefined,
       rules: [
         {
           name: '一般消費',
@@ -548,6 +552,7 @@ describe('searchEngine regression suite', () => {
       {
         ...cards[0],
         excludedCategories: ['超商'],
+        rulesets: undefined,
         rules: [
           {
             name: 'mixed',
@@ -638,6 +643,7 @@ describe('searchEngine regression suite', () => {
       id: 'cash-test-card',
       name: '現金測試卡',
       rewardCurrency: '現金回饋',
+      rulesets: undefined,
       rules: [
         {
           name: '一般消費',
