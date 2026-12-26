@@ -16,6 +16,7 @@ const CUSTOM_CAMPAIGNS_KEY = 'ccr_custom_campaigns_v1';
 const MERCHANT_HABITS_KEY = 'ccr_merchant_habits_v1';
 const REWARD_PREF_KEY = 'ccr_reward_pref_v1';
 const DISABLED_CARDS_KEY = 'ccr_disabled_cards_v1';
+const ONBOARDING_DONE_KEY = 'ccr_onboarding_done_v1';
 
 const UNSAFE_OBJECT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -92,6 +93,7 @@ export function clearUserStorageData(): void {
     localStorage.removeItem(MERCHANT_HABITS_KEY);
     localStorage.removeItem(REWARD_PREF_KEY);
     localStorage.removeItem(DISABLED_CARDS_KEY);
+    localStorage.removeItem(ONBOARDING_DONE_KEY);
   } catch {
     // ignore storage errors
   }
@@ -193,6 +195,18 @@ export function loadDisabledCardIds(): string[] {
 
 export function saveDisabledCardIds(cardIds: string[]): void {
   safeSetItem(DISABLED_CARDS_KEY, JSON.stringify(Array.from(new Set(cardIds))));
+}
+
+export function loadOnboardingDone(): boolean {
+  try {
+    return localStorage.getItem(ONBOARDING_DONE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function saveOnboardingDone(done: boolean): void {
+  safeSetItem(ONBOARDING_DONE_KEY, done ? '1' : '0');
 }
 
 export function loadRewardPreference(): RewardPreference {
@@ -382,6 +396,65 @@ export function exportUserBackup(): UserBackupData {
     merchantHabits: loadMerchantHabits(),
     rewardPreference: loadRewardPreference(),
     disabledCardIds: loadDisabledCardIds(),
+  };
+}
+
+export interface BackupPreviewSummary {
+  campaignStateCount: number;
+  customCampaignCount: number;
+  disabledCardCount: number | null;
+  hasMerchantHabits: boolean;
+  hasRewardPreference: boolean;
+}
+
+/**
+ * Validate backup JSON without mutating localStorage so users can confirm before overwriting.
+ */
+export function previewUserBackup(jsonText: string): BackupPreviewSummary {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch {
+    throw new Error('備份檔案不是有效的 JSON 格式');
+  }
+
+  if (
+    !isPlainObject(parsed) ||
+    parsed.version !== 1 ||
+    !isPlainObject(parsed.campaignStates) ||
+    !Array.isArray(parsed.customCampaigns)
+  ) {
+    throw new Error('備份檔案格式不正確');
+  }
+
+  let campaignStateCount = 0;
+  for (const [id, status] of Object.entries(parsed.campaignStates)) {
+    if (UNSAFE_OBJECT_KEYS.has(id)) continue;
+    if (typeof status === 'string' && VALID_STATUSES.has(status as CampaignUserStatus)) {
+      campaignStateCount += 1;
+    }
+  }
+
+  const sanitizedCampaigns = parsed.customCampaigns
+    .map(sanitizeCustomCampaign)
+    .filter((c): c is Campaign => c !== null);
+
+  if (sanitizedCampaigns.length !== parsed.customCampaigns.length) {
+    throw new Error('備份檔案包含格式不正確的自建活動資料');
+  }
+
+  const disabledCardCount = Array.isArray(parsed.disabledCardIds)
+    ? new Set(sanitizeStringArray(parsed.disabledCardIds)).size
+    : null;
+
+  return {
+    campaignStateCount,
+    customCampaignCount: sanitizedCampaigns.length,
+    disabledCardCount,
+    hasMerchantHabits: isPlainObject(parsed.merchantHabits),
+    hasRewardPreference:
+      typeof parsed.rewardPreference === 'string' &&
+      VALID_REWARD_PREFS.has(parsed.rewardPreference as RewardPreference),
   };
 }
 

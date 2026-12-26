@@ -4,6 +4,41 @@
 
 ---
 
+## 2026-12-26：Google Stitch UI/UX 審查與 1A 全面改版
+
+### 背景與設計流程
+使用 Google Stitch（[專案連結](https://stitch.google.com/projects/13334419994570618228)）還原 5 個現況手機畫面（`390×884`），完成 UX／視覺層級／無障礙／邊界狀態審查並核對真實 `.tsx` 程式碼排除靜態快照誤報後，產出 6 張 v2 改版畫面；針對首頁淺色 `#1` 首選卡另外比較原深色黑卡、`1A`（淺翠綠微漸層＋`emerald-500` 外框）與 `1B`（純白＋頂部色條），最終選定 **`1A`** 全面實作。
+
+### 實作內容（涵蓋 11 項改進）
+- **[storage.ts](src/utils/storage.ts) & [utils.test.ts](src/utils/utils.test.ts)**：新增 `ccr_onboarding_done_v1`（`loadOnboardingDone` / `saveOnboardingDone`，並納入 `clearUserStorageData`），以及不寫入 `localStorage` 的純預覽驗證函式 `previewUserBackup(jsonText)`，同步補上對應 Vitest 測試。
+- **[CardPickerModal.tsx](src/components/CardPickerModal.tsx)**（新增）：依銀行分組的批量選卡彈窗（`全選`／`取消全選`、≥48px 核取列、支援 ESC／遮罩關閉），同時供首次使用引導與 `CardsView` 批量管理重用。
+- **[App.tsx](src/App.tsx)**：
+  - 頂部副標卡片數改為可點擊膠囊（有隱藏時顯示 `X 已隱藏`），直連卡片總覽。
+  - Toast 移至底部導覽上方（方便單手點擊），活動狀態變更（`registered` / `skipped` / `pending`）統一顯示 Toast 並附 **「復原」** 按鈕，完整還原狀態與 `campaignStatePeriods`。
+  - 擴大深色模式切換鈕與底部導覽熱區、提升未選中分頁對比度（`dark:text-slate-400`）與徽章字級（`11px`）。
+- **[TopPickCard.tsx](src/components/search/TopPickCard.tsx) & [RunnerUpCard.tsx](src/components/search/RunnerUpCard.tsx)**：
+  - 淺色模式套用 **1A 淺翠綠微漸層＋`ring-2 ring-emerald-500`**；深色模式補強為深翠綠漸層＋`ring-2 ring-emerald-400/50`，拉開與背景及次要卡片的層級。
+  - 白名單清單與條列備註改為預設收合折疊列（≥44px），過期卡片明確標示「依原公告試算，建議核對」。
+- **[SearchView.tsx](src/components/SearchView.tsx)**：
+  - 搜尋條件（分類／地區／金額／通路／進階）預設收合為單行摘要膠囊（`調整條件 ▾`）；已選店家時移除重複店名膠囊並標註「已自動套用分類」；常用店家旁標示「常用店家・或依分類查詢」；移除頁尾低能見度的隱藏卡提示列。
+  - 加入非阻塞式首次使用選卡橫幅（已有舊資料者自動不顯示），以及附 `重設篩選條件` 按鈕的空狀態。
+- **[CampaignHubView.tsx](src/components/CampaignHubView.tsx) & [CampaignCard.tsx](src/components/campaigns/CampaignCard.tsx)**：
+  - 狀態分頁補齊 `role="tablist"`／`role="tab"`／`aria-selected` 與 ≥44px 高度；匯入備份檔先透過 `previewUserBackup` 顯示覆蓋筆數確認對話框；補上空狀態 `重設篩選` CTA。
+  - `CampaignCard` 改採緊湊雙欄資訊格；操作列精簡為 **1 主（`標記已登錄`）＋ 1 次（`前往登錄`／`活動網站`）＋ `⋯` 更多選單**（收納略過／額滿、重設、活動網站、Google 日曆、`.ics`），保留自建活動編輯與兩段式刪除確認。
+- **[QuickAddCampaignModal.tsx](src/components/campaigns/QuickAddCampaignModal.tsx)**：
+  - 首屏僅保留高頻欄位（名稱、支付、分類、回饋方式與數值／上限、截止日、需登錄核取列），地區／低消／限定卡／指定店家／僅帳戶扣款收合進「進階條件」折疊區（編輯既有含進階條件活動時自動展開）。
+  - 改採 `noValidate` 搭配內嵌欄位級錯誤訊息（不再靜默修正早於起始日的截止日），補上 `% / NT$` 的 `aria-pressed` 與數字欄位 `inputMode="decimal" / "numeric"`。
+- **[CardsView.tsx](src/components/CardsView.tsx)**：
+  - 頂部新增「快速勾選持有卡片」入口；展開詳情改以扁平 `divide-y` 移除白框包灰底包白卡的多層嵌套；`效期` 與幣別加上 `whitespace-nowrap` 防止斷詞；提高隱藏卡片對比度（`opacity-75`）與補上空狀態 `清除搜尋` 按鈕。
+
+### 驗證紀錄
+- `python scripts/validate_data.py`：通過（11 cards / 12 rulesets / 221 merchants / 20 campaigns / 4 brand groups / 12 official sources）。
+- 靜態檢查：11 個改動／新增 TS/TSX 檔案之匯入使用、括號配對、元件 props 配線與字級（僅通知徽章保留 `11px`）皆確認無誤。
+- 本機未安裝 Node.js，`npm test`／`tsc --noEmit`／`vite build` 交由推送後 GitHub Actions `deploy.yml` 驗證部署。
+- **備註**：工作區原有的未提交 `data/cards.json` 變更（非本次 UI/UX 任務）已刻意保留未納入本次 commit。
+
+---
+
 ## 2026-12-25：多期 `rulesets` 架構與回饋活動抓取管線升級
 
 ### 背景與評估發現

@@ -19,10 +19,13 @@ import {
   exportUserBackup,
   importUserBackup,
   loadDisabledCardIds,
+  loadOnboardingDone,
+  previewUserBackup,
   recordMerchantHit,
   removeMerchantHabit,
   sanitizeHttpUrl,
   saveDisabledCardIds,
+  saveOnboardingDone,
 } from './storage';
 
 const sampleCampaign: Campaign = {
@@ -372,5 +375,27 @@ describe('utils/storage', () => {
     expect(exportedJson).toContain('"disabledCardIds"');
     expect(restored.campaignStatePeriods).toEqual({ 'monthly-camp': '2026-12' });
     expect(restored.disabledCardIds).toEqual(['fubon-digital', 'ubot-green']);
+  });
+
+  it('previews backup counts without mutating localStorage and persists onboarding flag', () => {
+    saveDisabledCardIds(['fubon-digital']);
+    const payload = JSON.stringify({
+      version: 1,
+      exportedAt: '2026-12-26T00:00:00Z',
+      campaignStates: { 'c-1': 'registered', 'c-2': 'skipped', 'c-bad': 'unknown' },
+      customCampaigns: [{ ...sampleCampaign, id: 'custom-preview-1' }],
+      disabledCardIds: ['ubot-green', 'ctbc-allme'],
+    });
+
+    const summary = previewUserBackup(payload);
+    expect(summary.campaignStateCount).toBe(2);
+    expect(summary.customCampaignCount).toBe(1);
+    expect(summary.disabledCardCount).toBe(2);
+    // localStorage must remain unchanged after preview
+    expect(loadDisabledCardIds()).toEqual(['fubon-digital']);
+
+    expect(loadOnboardingDone()).toBe(false);
+    saveOnboardingDone(true);
+    expect(loadOnboardingDone()).toBe(true);
   });
 });
