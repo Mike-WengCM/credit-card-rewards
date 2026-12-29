@@ -2940,5 +2940,563 @@
       "服飾"
     ],
     "defaultRegion": "台灣"
+  },
+  {
+    "name": "肯德基",
+    "aliases": [
+      "KFC",
+      "kfc"
+    ],
+    "categories": [
+      "餐飲",
+      "速食"
+    ],
+    "defaultRegion": "台灣",
+    "supportedPayments": [
+      "LINE Pay",
+      "街口支付",
+      "悠遊付",
+      "Google Pay",
+      "Samsung Pay",
+      "實體卡"
+    ],
+    "channel": "physical"
+  },
+  {
+    "name": "春水堂",
+    "aliases": [
+      "Chun Shui Tang"
+    ],
+    "categories": [
+      "餐飲",
+      "咖啡"
+    ],
+    "defaultRegion": "台灣",
+    "supportedPayments": [
+      "LINE Pay",
+      "Google Pay",
+      "Samsung Pay",
+      "實體卡"
+    ],
+    "channel": "physical"
+  },
+  {
+    "name": "杏一",
+    "aliases": [
+      "杏一醫療用品",
+      "MedFirst"
+    ],
+    "categories": [
+      "藥妝"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "佑全",
+    "aliases": [
+      "佑全保健藥妝",
+      "YourChance"
+    ],
+    "categories": [
+      "藥妝"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "躍獅",
+    "aliases": [
+      "躍獅藥局",
+      "YesChain"
+    ],
+    "categories": [
+      "藥妝"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "摩曼頓",
+    "aliases": [
+      "Momentum"
+    ],
+    "categories": [
+      "運動",
+      "服飾"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "鞋全家福",
+    "aliases": [
+      "全家福鞋店"
+    ],
+    "categories": [
+      "服飾",
+      "生活百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "HOLA",
+    "aliases": [
+      "特力和樂",
+      "HOLA和樂家居"
+    ],
+    "categories": [
+      "居家",
+      "生活百貨"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "汪喵星球",
+    "aliases": [
+      "DogCatStar"
+    ],
+    "categories": [
+      "寵物"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "東森寵物",
+    "aliases": [
+      "東森寵物雲",
+      "ETtoday Pet"
+    ],
+    "categories": [
+      "寵物"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "咕咕G",
+    "aliases": [
+      "咕咕G寵物"
+    ],
+    "categories": [
+      "寵物"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "魚中魚",
+    "aliases": [
+      "魚中魚寵物水族"
+    ],
+    "categories": [
+      "寵物"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "Bolt",
+    "aliases": [
+      "bolt",
+      "Bolt叫車"
+    ],
+    "categories": [
+      "交通"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "旅天下",
+    "aliases": [
+      "UniTour",
+      "unitour"
+    ],
+    "categories": [
+      "旅行社",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "加利利旅遊",
+    "aliases": [
+      "加利利",
+      "Galilee"
+    ],
+    "categories": [
+      "旅行社",
+      "旅遊"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "World Gym",
+    "aliases": [
+      "世界健身",
+      "worldgym"
+    ],
+    "categories": [
+      "運動",
+      "健身"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "健身工廠",
+    "aliases": [
+      "Fitness Factory"
+    ],
+    "categories": [
+      "運動",
+      "健身"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "Curves",
+    "aliases": [
+      "可爾姿",
+      "curves"
+    ],
+    "categories": [
+      "運動",
+      "健身"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "各縣市國民運動中心",
+    "aliases": [
+      "國民運動中心",
+      "運動中心"
+    ],
+    "categories": [
+      "運動",
+      "健身"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "KX Pilates",
+    "aliases": [
+      "KX皮拉提斯"
+    ],
+    "categories": [
+      "運動",
+      "健身"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "虎鐵健身皮拉提斯",
+    "aliases": [
+      "虎鐵健身",
+      "虎鐵"
+    ],
+    "categories": [
+      "運動",
+      "健身"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "城市綠洲",
+    "aliases": [
+      "Metro Oasis"
+    ],
+    "categories": [
+      "運動"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "桃源戶外",
+    "aliases": [
+      "Peach Outdoor"
+    ],
+    "categories": [
+      "運動"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "捷安特",
+    "aliases": [
+      "GIANT",
+      "giant"
+    ],
+    "categories": [
+      "運動"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "美利達",
+    "aliases": [
+      "MERIDA",
+      "merida"
+    ],
+    "categories": [
+      "運動"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "tixCraft拓元",
+    "aliases": [
+      "拓元",
+      "拓元售票",
+      "tixcraft"
+    ],
+    "categories": [
+      "購票",
+      "娛樂"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online",
+    "supportedPayments": [
+      "線上刷卡"
+    ]
+  },
+  {
+    "name": "KKTIX",
+    "aliases": [
+      "kktix"
+    ],
+    "categories": [
+      "購票",
+      "娛樂"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online",
+    "supportedPayments": [
+      "線上刷卡",
+      "LINE Pay"
+    ]
+  },
+  {
+    "name": "OPENTIX",
+    "aliases": [
+      "兩廳院售票",
+      "opentix"
+    ],
+    "categories": [
+      "購票",
+      "娛樂"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "寬宏售票",
+    "aliases": [
+      "寬宏",
+      "Kham"
+    ],
+    "categories": [
+      "購票",
+      "娛樂"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "年代線上售票",
+    "aliases": [
+      "年代售票",
+      "ERA Ticket"
+    ],
+    "categories": [
+      "購票",
+      "娛樂"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "online"
+  },
+  {
+    "name": "威秀影城",
+    "aliases": [
+      "威秀",
+      "Vieshow"
+    ],
+    "categories": [
+      "影城",
+      "娛樂"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "秀泰影城",
+    "aliases": [
+      "秀泰",
+      "Showtimes"
+    ],
+    "categories": [
+      "影城",
+      "娛樂"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "CHIIKAWA SHOP inTAIPEI",
+    "aliases": [
+      "吉伊卡哇台北常設店",
+      "CHIIKAWA常設店"
+    ],
+    "categories": [
+      "生活消費",
+      "娛樂"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "CHIIKAWA DAYS",
+    "aliases": [
+      "CHIIKAWA DAYS特展"
+    ],
+    "categories": [
+      "娛樂",
+      "生活消費"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
+  },
+  {
+    "name": "臺灣野灣野生動物保育協會",
+    "aliases": [
+      "野灣"
+    ],
+    "categories": [
+      "綠色捐贈",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "黑潮海洋文教基金會",
+    "aliases": [
+      "黑潮海洋"
+    ],
+    "categories": [
+      "綠色捐贈",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "台灣重新思考環境教育協會",
+    "aliases": [
+      "RE-THINK",
+      "重新思考"
+    ],
+    "categories": [
+      "綠色捐贈",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "中華民國荒野保護協會",
+    "aliases": [
+      "荒野保護協會"
+    ],
+    "categories": [
+      "綠色捐贈",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "台灣千里步道協會",
+    "aliases": [
+      "千里步道"
+    ],
+    "categories": [
+      "綠色捐贈",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "看見齊柏林基金會",
+    "aliases": [
+      "齊柏林基金會"
+    ],
+    "categories": [
+      "綠色捐贈",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "主婦聯盟環境保護基金會",
+    "aliases": [
+      "主婦聯盟基金會"
+    ],
+    "categories": [
+      "綠色捐贈",
+      "綠色消費"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "台電",
+    "aliases": [
+      "台灣電力公司",
+      "電費"
+    ],
+    "categories": [
+      "公用事業代繳"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "水費",
+    "aliases": [
+      "自來水",
+      "台水",
+      "北水"
+    ],
+    "categories": [
+      "公用事業代繳"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "瓦斯費",
+    "aliases": [
+      "天然氣",
+      "大台北瓦斯"
+    ],
+    "categories": [
+      "公用事業代繳"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "路邊停車費",
+    "aliases": [
+      "公有路邊停車",
+      "停車費"
+    ],
+    "categories": [
+      "公用事業代繳"
+    ],
+    "defaultRegion": "台灣"
   }
 ]

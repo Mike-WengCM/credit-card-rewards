@@ -302,7 +302,8 @@
     },
     "region": [
       "日本",
-      "韓國"
+      "韓國",
+      "泰國"
     ],
     "categories": [
       "一般消費",
@@ -1148,6 +1149,211 @@
     "notes": [
       "官網門檻為「當月國內累積消費滿 NT$20,000」（非單筆）；每月 15 日 10:00 開放登錄且每月需分別登錄",
       "搭配國內基本 1% + 自扣登錄 1% 合計最高 4%（加碼月上限 600 元，月刷 30,000 元封頂）"
+    ]
+  },
+  {
+    "id": "ubot-laidian-linepay-autopay-2027h1",
+    "sourceType": "combo",
+    "title": "聯邦賴點卡國內 LINE Pay 自扣登錄加碼 1%（合計 2%）",
+    "bank": "聯邦銀行",
+    "applicableCardIds": [
+      "ubot-laidian"
+    ],
+    "paymentMethods": [
+      "LINE Pay"
+    ],
+    "fundingRequirement": "credit_card",
+    "activationType": "register",
+    "stackable": true,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-06-30"
+    },
+    "registration": {
+      "required": true,
+      "openAt": null,
+      "closeAt": "2027-06-30T23:59:59+08:00",
+      "recurrenceRule": "需綁定聯邦帳戶自扣並完成活動登錄",
+      "quota": "每月歸戶上限 600 點",
+      "url": "https://card.ubot.com.tw/eCard/activity_login/register_activity.aspx",
+      "infoUrl": "https://card.ubot.com.tw/CardDetail/cardDetail201",
+      "urlType": "register",
+      "appPathHint": "聯邦銀行 eCard 登錄專區"
+    },
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "一般消費",
+      "行動支付"
+    ],
+    "merchants": [],
+    "minSpend": 100,
+    "rate": 1.0,
+    "fixedReward": null,
+    "rewardCap": 600,
+    "rewardCurrency": "LINE POINTS",
+    "notes": [
+      "2027 H1 新制：LINE Pay 綁定賴點卡於國內一般消費（不含保費）單筆滿 NT$100，綁定聯邦帳戶自扣並登錄享加碼 1%（每月歸戶上限 600 點）",
+      "可與國內基本 1%（合計 2%）及偶數日指定通路 5%（合計 7%）疊加"
+    ]
+  },
+  {
+    "id": "ubot-laidian-evenday-2027h1",
+    "sourceType": "combo",
+    "title": "聯邦賴點卡偶數日 LINE Pay 指定通路加碼 5%（月上限 100 點）",
+    "bank": "聯邦銀行",
+    "applicableCardIds": [
+      "ubot-laidian"
+    ],
+    "paymentMethods": [
+      "LINE Pay"
+    ],
+    "fundingRequirement": "credit_card",
+    "activationType": "none",
+    "stackable": true,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-06-30"
+    },
+    "registration": {
+      "required": false,
+      "openAt": null,
+      "closeAt": null,
+      "recurrenceRule": "每月偶數日（2、4、6、8...日）適用",
+      "quota": "每帳號每月上限 100 點／每月總上限 100 萬點",
+      "url": "https://activity.ubot.com.tw/2027LaiDianCard/index.htm",
+      "infoUrl": "https://card.ubot.com.tw/CardDetail/cardDetail201",
+      "urlType": "info",
+      "appPathHint": null
+    },
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "餐飲",
+      "速食",
+      "咖啡",
+      "藥妝",
+      "運動",
+      "居家",
+      "生活百貨",
+      "寵物"
+    ],
+    "merchants": [
+      "麥當勞",
+      "肯德基",
+      "摩斯漢堡",
+      "漢堡王",
+      "王品集團",
+      "三商集團",
+      "輕井澤集團",
+      "海底撈",
+      "築間幸福鍋物",
+      "春水堂",
+      "壽司郎",
+      "星巴克",
+      "屈臣氏",
+      "寶雅",
+      "唐吉訶德",
+      "大樹藥局",
+      "杏一",
+      "丁丁藥妝",
+      "佑全",
+      "躍獅",
+      "摩曼頓",
+      "鞋全家福",
+      "IKEA",
+      "HOLA",
+      "特力屋",
+      "小北百貨",
+      "汪喵星球",
+      "東森寵物",
+      "咕咕G",
+      "魚中魚",
+      "寵物公園"
+    ],
+    "minSpend": 100,
+    "rate": 5.0,
+    "fixedReward": null,
+    "rewardCap": 100,
+    "rewardCurrency": "LINE POINTS",
+    "activeSchedule": {
+      "evenDaysOnly": true,
+      "label": "限每月偶數日"
+    },
+    "notes": [
+      "2027 H1 月上限由 200 點調整為 100 點（月刷 NT$2,000 封頂）；每月活動總回饋上限 100 萬點",
+      "消費請款名稱須出現「連加＊」、「連支*」，部分線上／百貨店中店不適用；需同意 LINE Pay 行銷資訊提供政策"
+    ]
+  },
+  {
+    "id": "ubot-laidian-ip-2027h1",
+    "sourceType": "card",
+    "title": "聯邦賴點卡指定 IP 商店／售票／影城加碼 5%",
+    "bank": "聯邦銀行",
+    "applicableCardIds": [
+      "ubot-laidian"
+    ],
+    "paymentMethods": [
+      "實體卡",
+      "線上刷卡",
+      "LINE Pay",
+      "Google Pay",
+      "Samsung Pay",
+      "街口支付",
+      "Pi 拍錢包",
+      "悠遊付"
+    ],
+    "fundingRequirement": "credit_card",
+    "activationType": "none",
+    "stackable": true,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-06-30"
+    },
+    "registration": {
+      "required": false,
+      "openAt": null,
+      "closeAt": null,
+      "recurrenceRule": "每月計算上限（次月月底前回饋）",
+      "quota": "每月歸戶上限 200 點",
+      "url": "https://activity.ubot.com.tw/2027LaiDianCard/index.htm",
+      "infoUrl": "https://card.ubot.com.tw/CardDetail/cardDetail201",
+      "urlType": "info",
+      "appPathHint": null
+    },
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "購票",
+      "娛樂",
+      "影城",
+      "生活消費"
+    ],
+    "merchants": [
+      "CHIIKAWA SHOP inTAIPEI",
+      "CHIIKAWA DAYS",
+      "OPENTIX",
+      "tixCraft拓元",
+      "寬宏售票",
+      "年代線上售票",
+      "KKTIX",
+      "威秀影城",
+      "秀泰影城"
+    ],
+    "minSpend": null,
+    "rate": 5.0,
+    "fixedReward": null,
+    "rewardCap": 200,
+    "rewardCurrency": "LINE POINTS",
+    "notes": [
+      "期間限定加碼優惠（依 2027 賴點卡活動頁公告，每月歸戶上限 200 點，約月刷 NT$4,000 封頂）",
+      "可與國內一般 1%（合計 6%）或 LINE Pay 自扣登錄 2%（合計 7%）疊加"
     ]
   }
 ]

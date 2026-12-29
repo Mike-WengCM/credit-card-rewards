@@ -4,6 +4,45 @@
 
 ---
 
+## 2026-12-29：修復更新管線漏填／遺漏脈絡問題與聯邦 5 卡／富邦 J 卡權益同步
+
+### 根因盤點（為何已看到新權益卻未自動寫入）
+1. **聯邦銀行（本機排程 `2026-12-29 20:32`）**：`gemini-3.6-flash` 在 `changelog` 摘要中已偵測到賴點卡、M 卡、綠卡 2027 新期別與 LINE Bank 聯名卡新增購票白名單，但回傳 `add_ruleset`／`update_ruleset` 時**4 張卡皆漏填 `proposed_ruleset`**，被防呆機制攔截；主因為批次 Schema 允許 `proposed_ruleset` 為 `null` 且非 `required`。
+2. **聯邦 SPA 注意事項未展開**：`cardDetail201~204`／`601` 未點擊「注意事項」前僅抓到 831～1,306 字，缺乏完整條款與排除名單。
+3. **中國信託（雲端 `52476346284`）**：當日 5 個網址於 GitHub Actions 全數 `ConnectTimeoutError`；本機複測 `C_uniopen.html`、`C_LINEPay.html` 與 minisite 皆正常（2026 基礎權益尚未更新至 2027），`C_AllMe.html` 與登錄總覽維持 HTTP 202 不繞過。
+4. **台北富邦（雲端 Issue #2 與 PR #1）**：發現層雖偵測到 `omiyage.htm` 與 `benefits.htm` 異動，但舊版 `call_gemini_patch_batch` 僅傳入 `card.sourceUrl`、未將發現層補充公告頁與新連結納入 AI 上下文與雜湊快取；且 PR #1（富邦 J 卡 2026「日韓 → 日韓泰」）尚未合併；本機實測 `omiyage.htm`（44,218 字）與 `benefits.htm` 皆尚無 2027 基礎權益。
+5. **本機歷史改動與日誌編碼**：`2026-12-26` 本機排程曾把吉鶴卡 `ubot-jihe` 2027 Q1 滿 2 萬加碼重複寫入 `data/cards.json`（易與 `campaigns.json` 雙重計算）且未提交；`run_local_update.ps1` 混用 `Add-Content -Encoding UTF8` 與 PowerShell 5.1 預設 UTF-16LE `Tee-Object` 導致 `.cache/local_update.log` 亂碼。
+
+### 實作內容
+- **[scripts/update_cards.py](scripts/update_cards.py)**：
+  - `_build_patch_schema(single_required=...)`：批次 Schema 強化欄位說明，並新增單卡嚴格 Schema（`proposed_ruleset` 非 `null` 必填、`changes` `minItems: 1`）。
+  - 新增 `call_gemini_patch_single_card()` 與 `_patch_needs_single_retry()`：當批次輸出在 `add_ruleset`／`update_ruleset` 漏填 `proposed_ruleset` 或 `changes` 時，自動於節流後改以單卡嚴格 Schema 重試。
+  - 新增 `_collect_bank_extra_pages()` 與 `_format_extra_context()`：將該銀行關聯之發現層官方頁面（上限 `12,000` 字/頁）與新公告／PDF 連結併入 AI prompt、原文證據驗證池與 `batch_hash_payload`。
+  - `_fetch_with_playwright()` 針對 `card.ubot.com.tw/CardDetail/*` 主動點擊可見的官方「注意事項」按鈕展開完整條款（無任何反爬蟲繞過）。
+- **[scripts/run_local_update.ps1](scripts/run_local_update.ps1)**：移除 PowerShell 5.1 預設 UTF-16LE 之 `Tee-Object`，改以 `ForEach-Object` + `Out-File -Encoding utf8 -Append` 統一寫入純 UTF-8 日誌。
+- **[data/cards.json](data/cards.json)**（由 12 → 15 個 rulesets；排除新戶禮、Apple Pay 與電子票證自動加值）：
+  - `fubon-j`：對齊 PR #1 與官網原文，將 2026 年度海外 3% 無上限區域由「日韓」擴為「日韓泰」。
+  - `ubot-jihe`：移除 `2026-12-26` 本機重複寫入之「國內消費滿額加碼 2%」規則（改統一由 `campaigns.json` `ubot-jihe-tw-20k-2027q1` 精準控管 `116/1/1-116/3/31` 與滿 2 萬門檻，避免雙重計算）。
+  - `ubot-laidian`：新增 `2027-01-01 ~ 2027-06-30` 期別（國外 3% 含歐洲實體無上限、萊爾富天天現折 5% 限實體/GPay/SPay、國內 1% 無上限）。
+  - `ubot-m`：新增 `2027-01-01 ~ 2027-12-31` 期別（五大通路 6% 新增 `Bolt`／`旅天下`／`加利利旅遊`、國外 3% 無上限含歐洲實體與海外網路、舊戶保費 1.2% 期間總上限 10,000 元）。
+  - `ubot-green`：新增 `2027-01-01 ~ 2027-06-30` 期別（綠色消費 6% 新增 7 家綠色捐贈並移除已剔除之 12 家蔬食餐廳、新增運動生活 6% 月上限 100 元、新增生活代扣繳 1% 月上限 100 元）。
+  - `ubot-linebank`：現行期別（`115/8/1-116/7/31`）補入新增購票白名單 `tixCraft拓元`、`KKTIX` 與保費 1% 無上限。
+- **[data/campaigns.json](data/campaigns.json)**（20 → 23 項）：
+  - 修正 `fubon-j-jp-kr-th-2026q4` 的 `region` 補齊 `"泰國"`。
+  - 新增聯邦賴點卡 2027 H1 三項活動：`ubot-laidian-linepay-autopay-2027h1`（自扣登錄 +1%，月上限 600 點）、`ubot-laidian-evenday-2027h1`（偶數日指定通路 +5%，月上限調整為 100 點，共 31 通路）、`ubot-laidian-ip-2027h1`（IP 商店／票券／影城 +5%，月上限 200 點）。
+- **[data/merchants.json](data/merchants.json)**（221 → 266 家，+45）：補齊上述 2027 新白名單店家與別名（`築間`／`丁丁`／`大樹`），經檢查所有規則與活動白名單店家（除 `brandGroups.json` 之 `欣葉集團` 外）皆完整建檔。
+- **[src/engine/searchEngine.test.ts](src/engine/searchEngine.test.ts)**：新增聯邦 5 卡 2027 切換（含吉鶴卡滿 2 萬不重複計算為 4%、賴點卡偶數日 7% 與萊爾富 5%、M 卡 `Bolt`、綠卡 `World Gym` 6%／`陽明春天` 回落 1%、LINE Bank `tixCraft拓元` 4%）與富邦 J 卡泰國 6% 回歸測試。
+
+### 驗證紀錄
+- `python scripts/validate_data.py`：通過（`11 cards (15 rulesets), 266 merchants, 23 campaigns, 4 brand groups, 12 official sources`）。
+- Python 更新器單元驗證（單卡必填 Schema、批次 Schema、`single_retry` 判定、發現層補充頁面收集、幻覺原文攔截）：全數通過。
+- 本機 Dry-Run（`run_local_update.ps1 -Banks "聯邦銀行" -DryRun -LogToFile`）：聯邦 4 張卡成功展開注意事項擷取 3,222～4,143 字（先前僅 1,059～1,306 字），`.cache/local_update.log` 確認為純 UTF-8（無 null bytes）。
+- 實跑 Gemini 比對（`run_local_update.ps1 -Banks "聯邦銀行" -LogToFile`）：賴點卡、吉鶴卡、M 卡、綠卡 4 張卡全數回傳與現行 `rulesets` 完全一致（0 告警／0 缺漏），並已寫入 `bank_hashes["聯邦銀行"]` 快取。
+- 本機未安裝 Node.js，`npm test`／`tsc`／`vite build` 交由推送後 GitHub Actions `deploy.yml` 驗證部署。
+- **備註**：本機推送後，先前未合併之 GitHub PR #1（`fubon-j` 日韓泰）內容已完整納入 `main`，可手動關閉。
+
+---
+
 ## 2026-12-26：Google Stitch UI/UX 審查與 1A 全面改版
 
 ### 背景與設計流程

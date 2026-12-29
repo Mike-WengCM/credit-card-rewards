@@ -840,4 +840,103 @@ describe('searchEngine regression suite', () => {
     expect(jiheLopia?.effectiveRate).toBe(6);
     expect(jiheLopia?.paymentMethods).not.toContain('LINE Pay');
   });
+
+  it('switches UBOT 2027 cards accurately and avoids double-counting ubot-jihe 20k', () => {
+    const kfc = findMerchant('肯德基');
+    const laidianEven2027 = recommendOptions(cards, campaigns, {}, {
+      merchant: kfc,
+      categories: kfc.categories,
+      region: '台灣',
+      amount: 200,
+      includeUnregistered: true,
+      today: '2027-01-06',
+    });
+    expect(laidianEven2027.find((r) => r.card?.id === 'ubot-laidian')?.effectiveRate).toBe(7);
+
+    const hilife = findMerchant('萊爾富');
+    const laidianHilife = recommendOptions(cards, campaigns, {}, {
+      merchant: hilife,
+      categories: hilife.categories,
+      region: '台灣',
+      amount: 100,
+      includeUnregistered: false,
+      today: '2027-01-05',
+    });
+    const hilifePick = laidianHilife.find((r) => r.card?.id === 'ubot-laidian');
+    expect(hilifePick?.effectiveRate).toBe(5);
+    expect(hilifePick?.paymentMethods).not.toContain('LINE Pay');
+
+    const jihe20k = recommendOptions(cards, campaigns, {}, {
+      categories: ['一般消費'],
+      region: '台灣',
+      amount: 20000,
+      includeUnregistered: true,
+      today: '2027-01-05',
+    });
+    expect(jihe20k.find((r) => r.card?.id === 'ubot-jihe')?.effectiveRate).toBe(4);
+
+    const bolt = findMerchant('Bolt');
+    const m2026 = recommendOptions(cards, campaigns, {}, {
+      merchant: bolt,
+      categories: bolt.categories,
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: false,
+      today: '2026-12-29',
+    });
+    expect(m2026.find((r) => r.card?.id === 'ubot-m')?.effectiveRate).toBe(1);
+
+    const m2027 = recommendOptions(cards, campaigns, {}, {
+      merchant: bolt,
+      categories: bolt.categories,
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: false,
+      today: '2027-01-05',
+    });
+    expect(m2027.find((r) => r.card?.id === 'ubot-m')?.effectiveRate).toBe(6);
+
+    const worldGym = findMerchant('World Gym');
+    const greenGym2027 = recommendOptions(cards, campaigns, {}, {
+      merchant: worldGym,
+      categories: worldGym.categories,
+      region: '台灣',
+      amount: 1000,
+      includeUnregistered: false,
+      today: '2027-01-05',
+    });
+    expect(greenGym2027.find((r) => r.card?.id === 'ubot-green')?.effectiveRate).toBe(6);
+
+    const yangming = findMerchant('陽明春天');
+    const greenVeg2027 = recommendOptions(cards, campaigns, {}, {
+      merchant: yangming,
+      categories: yangming.categories,
+      region: '台灣',
+      amount: 1000,
+      includeUnregistered: false,
+      today: '2027-01-05',
+    });
+    expect(greenVeg2027.find((r) => r.card?.id === 'ubot-green')?.effectiveRate).toBe(1);
+
+    const tixcraft = findMerchant('tixCraft拓元');
+    const lb2027 = recommendOptions(cards, campaigns, {}, {
+      merchant: tixcraft,
+      categories: tixcraft.categories,
+      region: '台灣',
+      amount: 1000,
+      includeUnregistered: false,
+      today: '2027-01-05',
+    });
+    expect(lb2027.find((r) => r.card?.id === 'ubot-linebank')?.effectiveRate).toBe(4);
+    expect(lb2027.find((r) => r.card?.id === 'ubot-laidian')?.effectiveRate).toBe(6);
+
+    const fubonTh = recommendOptions(cards, campaigns, {}, {
+      categories: ['一般消費', '海外實體'],
+      region: '泰國',
+      amount: 2000,
+      includeUnregistered: true,
+      today: '2026-12-29',
+    });
+    expect(fubonTh.find((r) => r.card?.id === 'fubon-j')?.effectiveRate).toBe(6);
+  });
 });

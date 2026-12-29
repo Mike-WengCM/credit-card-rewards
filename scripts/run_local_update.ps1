@@ -65,10 +65,19 @@ if ($LogToFile) {
     New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
     $stamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
     Add-Content -Path $LogFile -Encoding UTF8 -Value "`n===== [$stamp] $PythonExe $($ArgsList -join ' ') ====="
-    & $PythonExe @ArgsList 2>&1 | Tee-Object -FilePath $LogFile -Append
+    # Avoid Windows PowerShell 5.1 Tee-Object (hardcoded UTF-16LE) mixing encodings with Add-Content UTF8
+    & $PythonExe @ArgsList 2>&1 | ForEach-Object {
+        $line = "$_"
+        Write-Host $line
+        $line
+    } | Out-File -FilePath $LogFile -Encoding utf8 -Append
     $rc = $LASTEXITCODE
     if ($rc -eq 0) {
-        & $PythonExe "scripts/validate_data.py" 2>&1 | Tee-Object -FilePath $LogFile -Append
+        & $PythonExe "scripts/validate_data.py" 2>&1 | ForEach-Object {
+            $line = "$_"
+            Write-Host $line
+            $line
+        } | Out-File -FilePath $LogFile -Encoding utf8 -Append
         $rc = $LASTEXITCODE
     }
     exit $rc

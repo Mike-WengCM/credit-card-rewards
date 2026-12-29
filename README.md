@@ -18,6 +18,7 @@
 | **UI／功能／PWA 全面優化（2026-12）** | 首頁精簡版面與「進階條件」收合、金額快選與「差額解鎖低消」提示、跨幣別明細拆解、首頁一鍵登錄／跳轉活動、週期日曆推算與 `RRULE` 重複提醒、自建活動編輯與固定金額/卡片/地區擴充、卡片搜尋／全部展開／個人隱藏比價、193 家店家完整收錄與全備份還原、`Safe Area` 與離線狀態即時監測 | ✅ 完成 |
 | **多期 `rulesets` 與抓取管線全面升級（2026-12-25）** | `cards.json` 改採多期 `rulesets` 自動切換（可預先排入明年規則並於 `CardsView` 切換檢視）；升級為 `gemini-3.6-flash`（免費額度搭配 SHA-256 雜湊快取與 13s 節流，並移除已棄用 `temperature` 參數）；新增純官方 `data/sources.json` 公告發現層、PDF 解析、一般無頭 Playwright SPA 渲染、Bot/WAF 防護偵測不繞過、關鍵字段落擷取與 `evidence_quote` 原文核對補丁；排程改為每日 09:00，雲端遭擋時改開 Issue 並附本機 `run_local_update.ps1` | ✅ 完成 |
 | **Stitch UI/UX 全面改版（2026-12-26，採用 1A 淺翠綠首選卡）** | 參考 Google Stitch 審查與 1A 設計方向完成 11 項實作：首頁條件預設收合為單行摘要膠囊、`TopPickCard` 淺色改用淺翠綠微漸層＋`emerald-500` 外框／深色改用翠綠微光漸層與強調框（白名單與備註折疊）、頂部 Header 卡片數可點擊管理隱藏卡、活動狀態切換附底部 **復原 Toast**、`CampaignCard` 改雙欄資訊格＋`1 主 1 次 + ⋯ 更多` 選單、匯入備份前新增覆蓋數量確認對話框、快速新增表單收合進階欄位並補上欄位級錯誤與 `inputMode`、`CardsView` 改扁平 `divide-y` 排版並新增 `CardPickerModal` 首次選卡／批量開關、全站最小字級 ≥ 12px（通知圓點 11px）、WCAG AA 對比、擴大觸控熱區與補齊空狀態重設按鈕 | ✅ 完成 |
+| **2027 聯邦全系列權益與更新管線修復（2026-12-29）** | 修復 `update_cards.py`（批次漏填 `proposed_ruleset`／`changes` 時自動改以單卡嚴格非空 Schema 重試、發現層異動頁面與連結併入 AI 上下文與雜湊快取、聯邦 `CardDetail` 自動展開「注意事項」完整條款）與 `run_local_update.ps1` UTF-8 日誌編碼；同步完成聯邦 5 卡（賴點／吉鶴／M 卡／綠卡 2027 新期別與 LINE Bank `tixCraft拓元`、`KKTIX`／保費 1%）及富邦 J 卡 2026「日韓泰」對齊（涵蓋 266 家店家與 23 項活動） | ✅ 完成 |
 
 ---
 
@@ -31,10 +32,10 @@
 ├── ARCHITECTURE.md                  # 系統架構、查詢引擎與更新管線設計文件
 ├── DEVLOG.md                        # 開發紀錄與關鍵決策歷程
 ├── data/
-│   ├── cards.json                   # 11 張信用卡多期 rulesets 回饋規則（吉鶴卡已含 2027 H1）
-│   ├── merchants.json               # 221 家常用店家別名、分類與支付限制（完整覆蓋規則與活動白名單）
+│   ├── cards.json                   # 11 張信用卡多期 rulesets 回饋規則（15 期別；聯邦 5 卡已涵蓋 2027）
+│   ├── merchants.json               # 266 家常用店家別名、分類與支付限制（完整覆蓋規則與活動白名單）
 │   ├── brandGroups.json             # 4 個餐飲集團子品牌對應（王品／三商／輕井澤／欣葉集團）
-│   ├── campaigns.json               # 20 項銀行登錄與行動支付活動（含吉鶴卡 2027 H1，非新戶）
+│   ├── campaigns.json               # 23 項銀行登錄與行動支付活動（含賴點卡與吉鶴卡 2027 H1/Q1，非新戶）
 │   ├── sources.json                 # 12 個純官方銀行／行動支付公告發現來源（無第三方新聞或論壇）
 │   └── schemas/                     # JSON Schema 定義檔（嚴格欄位與格式驗證，供前端與 AI 更新使用）
 │       ├── cards.schema.json
@@ -78,7 +79,7 @@
   - **聯邦銀行**：賴點卡、吉鶴卡、M 卡、LINE Bank 聯名卡、綠卡
 - **行動支付（7 種，Android 為主）**：LINE Pay、Pi 拍錢包、街口支付、icash Pay、悠遊付、Google Pay、Samsung Pay（含實體卡、線上刷卡；已排除不使用的悠遊卡／一卡通／icash2.0 自動加值）。
 - **查詢引擎與顯示功能**：
-  - **精準白名單與排除清單**：支援 **221 家**店家別名、空白／連字號正規化與預建搜尋索引（完整覆蓋全部規則與活動白名單）、集團子品牌與集團名稱搜尋（王品／三商／輕井澤／欣葉集團）與 `excludedMerchants` 過濾（已徹底移除不使用的電子票證自動加值規則與型別）；僅查分類時亦會顯示指定白名單提示與可展開名單，查無建檔店家時會主動提示目前套用的分類與地區。
+  - **精準白名單與排除清單**：支援 **266 家**店家別名、空白／連字號正規化與預建搜尋索引（完整覆蓋全部規則與活動白名單）、集團子品牌與集團名稱搜尋（王品／三商／輕井澤／欣葉集團）與 `excludedMerchants` 過濾（已徹底移除不使用的電子票證自動加值規則與型別）；僅查分類時亦會顯示指定白名單提示與可展開名單，查無建檔店家時會主動提示目前套用的分類與地區。
   - **時間／星期自動判斷與跨日同步**：支援 `activeSchedule`（偶數日、指定星期、每月指定日），統一依台灣時間（`Asia/Taipei`）與 UTC 日曆星期判斷當日適用性，PWA 回到前景時自動同步跨日狀態與檢查 Service Worker 更新，並於查詢條件確實命中時才計算特定日預覽。
   - **精準封頂、低消過濾、差額解鎖與跨幣別明細**：支援 `capRate` 區分無上限基本回饋與加碼上限（首選卡片亦會標示原卡封頂後實領率）；輸入金額未達 `minSpend` 時自動排除未達門檻之活動並顯示**「差額解鎖高回饋」**提示（可一鍵套用門檻金額試算）；跨幣別疊加時會於首選卡片與備選卡片拆解顯示各幣別與單位；多個不可疊加活動 (`stackable: false`) 僅取單一最優；同回饋率時依「無月累積低消（`monthlyMinSpend`）＞無單筆低消（`minSpend`）＞偏好幣別」排序。
   - **流暢無障礙與行動優先介面（2026-12-26 Stitch 1A 改版）**：首頁將分類／地區／金額／進階條件預設收合為單行摘要膠囊，`TopPickCard` 淺色採 **1A 淺翠綠微漸層＋`emerald-500` 外框**、深色採 **翠綠微光漸層與強調框**，並將白名單與備註折疊以確保首屏完整呈現；頂部 `X/Y 張卡` 膠囊可直接點擊管理隱藏卡片（不再埋在頁尾）；底部導覽上方浮動 Toast 支援活動狀態切換一鍵 **「復原」**；關鍵輔助文字 ≥ 12px、符合 WCAG AA 對比、擴大觸控熱區至 ≥ 44px 並補齊 `role="tablist"`／`aria-pressed` 與空狀態一鍵重設按鈕。
@@ -152,7 +153,7 @@ npm run build    # TypeScript 型別檢查與建置正式版 PWA
 
 - **每日官方發現與雜湊快取**：`.github/workflows/update-cards.yml` 於**每日台灣時間 09:00** 自動執行（使用 `actions/cache` 保存 `.cache/fetch_cache.json` SHA-256 內容雜湊與 Playwright Chromium），掃描 `data/sources.json` **純官方**公告／活動來源（不納入第三方新聞或論壇），並檢查到期卡片或內容有異動的銀行官網。網頁未變動時**不呼叫 Gemini API**（平常為 0 次）。
 - **模型與免費額度策略**：預設模型已由舊版升級為 **`gemini-3.6-flash`**（官方定價頁確認提供 Free Tier；搭配內容雜湊快取與預設 `13` 秒呼叫間隔，日常 0 次、換季期僅個位數次，符合免費額度；可於 Repo Variable `GEMINI_MODEL` 改寫，若遇 429 配額限制可暫切 `gemini-3.5-flash-lite`）。同時已依 Gemini 3.6 規範移除已棄用的 `temperature` 參數，改用 `system_instruction` 與 Pydantic JSON Schema 結構化輸出。
-- **補丁＋原文證據驗證與延遲防呆**：AI 改為輸出結構化 `add_ruleset`／`update_ruleset` 補丁與逐字 `evidence_quote`，腳本會以程式驗證原文確實出現在抓到的官網文字中，未通過核對或期別重疊時**不會自動寫入 `cards.json`**，改於 Issue 提醒人工核對。
-- **雲端優先、本機備援**：GitHub Actions 搭配一般無頭 Playwright 可正常抓取台北富邦、中信 `uniopen`/`LINE Pay`、悠遊付、Pi 拍錢包、LINE Pay、街口支付 SPA 與 icash Pay；實測僅**聯邦銀行（`card.ubot.com.tw`）**會被雲端拒絕連線（`ERR_CONNECTION_REFUSED`），故於本機以 Windows 工作排程器執行 `scripts/run_local_update.ps1 -Banks "聯邦銀行"`（中信 `C_AllMe.html` 與登錄總覽則在雲端與本機皆回 HTTP 202 `APP-1053`，不繞過、採人工查閱）。
+- **補丁＋原文證據驗證與延遲防呆**：AI 改為輸出結構化 `add_ruleset`／`update_ruleset` 補丁與逐字 `evidence_quote`，腳本會以程式驗證原文確實出現在抓到的官網文字（含發現層異動之補充官方公告頁）中；若批次輸出漏填 `proposed_ruleset`／`changes`，會自動改以**單卡嚴格非空 Schema** 重試，未通過核對或期別重疊時**不會自動寫入 `cards.json`**，改於 Issue 提醒人工核對。
+- **雲端優先、本機備援**：GitHub Actions 搭配一般無頭 Playwright 可正常抓取台北富邦、中信 `uniopen`/`LINE Pay`（偶發逾時時改於台灣本機抓取）、悠遊付、Pi 拍錢包、LINE Pay、街口支付 SPA 與 icash Pay；實測**聯邦銀行（`card.ubot.com.tw`）**會被雲端拒絕連線（`ERR_CONNECTION_REFUSED`），故於本機以 Windows 工作排程器執行 `scripts/run_local_update.ps1 -Banks "聯邦銀行" -LogToFile`（日誌統一寫為 UTF-8，且自動展開 `CardDetail` 頁面之「注意事項」條款；中信 `C_AllMe.html` 與登錄總覽在雲端與本機皆回 HTTP 202 `APP-1053`，不繞過、採人工查閱）。
 - **前置設定**：請於 GitHub Repo 的 **Settings > Secrets and variables > Actions** 新增名為 `GEMINI_API_KEY` 的 Repository Secret（可選 Repository Variable `GEMINI_MODEL` 覆蓋預設模型）。手動觸發支援 `dry_run`、`check_all`、`force_ai` 三種選項。
 - 若比對後有通過證據驗證的變更，Workflow 會自動建立 Pull Request 供人工審核合併；官方新公告／到期活動／遭擋來源／逾期卡片則各自自動建立或更新對應 GitHub Issue。

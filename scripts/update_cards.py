@@ -313,6 +313,23 @@ def _fetch_with_playwright(url: str, timeout_ms: int = 25000) -> FetchResult:
                 status = resp.status if resp else None
                 raw_html = page.content()
                 visible_text = page.inner_text("body")
+                # On UBOT CardDetail SPA pages, expand visible official "注意事項" modals to read complete terms
+                if "card.ubot.com.tw/carddetail/" in (final_url or "").lower():
+                    base_norm = normalize_for_match(visible_text)
+                    btns = page.locator("button:has-text('注意事項'), a:has-text('注意事項')")
+                    cnt = btns.count()
+                    for i in range(min(cnt, 3)):
+                        try:
+                            el = btns.nth(i)
+                            if el.is_visible():
+                                el.click(timeout=2000)
+                                page.wait_for_timeout(400)
+                                after_text = page.inner_text("body")
+                                if len(after_text) > len(visible_text) + 100 and normalize_for_match(after_text) != base_norm:
+                                    visible_text = after_text
+                                    base_norm = normalize_for_match(visible_text)
+                        except Exception:
+                            pass
             finally:
                 browser.close()
     except Exception as exc:
@@ -703,7 +720,7 @@ def verify_evidence_quote(quote: str, haystack_texts: list[str]) -> bool:
     return False
 
 
-def _build_patch_schema() -> dict[str, Any]:
+def _build_patch_schema(single_required: bool = False) -> dict[str, Any]:
     """Build strict JSON schema for Gemini structured patch output (google-genai compatible)."""
     from pydantic import BaseModel, Field
 
@@ -750,7 +767,7 @@ def _build_patch_schema() -> dict[str, Any]:
         sourceUrl: str | None = None
         excludedCategories: list[str] | None = None
         prerequisites: list[str] | None = None
-        rules: list[CardRuleModel]
+        rules: list[CardRuleModel] = Field(min_length=1)
 
     class ChangeEvidenceModel(BaseModel):
         field: str = Field(description="異動欄位名稱，例如 rate / monthlyCap / merchants / validUntil")
@@ -759,6 +776,21 @@ def _build_patch_schema() -> dict[str, Any]:
         effective_from: str = Field(description="生效日期 YYYY-MM-DD 或說明")
         evidence_quote: str = Field(description="從官網文字逐字複製的原文片段（至少 6 字，不可改寫）")
         source_url: str
+
+    if single_required:
+        class RequiredSingleCardPatch(BaseModel):
+            card_id: str
+            action: Literal["add_ruleset", "update_ruleset"]
+            summary: str
+            proposed_ruleset: CardRulesetModel = Field(
+                description="必填！完整的新期別或更新後期別 ruleset，不可省略或填 null"
+            )
+            changes: list[ChangeEvidenceModel] = Field(
+                min_length=1,
+                description="必填！至少 1 筆含逐字 evidence_quote 的證據",
+            )
+
+        return RequiredSingleCardPatch.model_json_schema()
 
     class CardPatchModel(BaseModel):
         card_id: str
@@ -770,8 +802,14 @@ def _build_patch_schema() -> dict[str, Any]:
             "update_ruleset",
         ]
         summary: str
-        proposed_ruleset: CardRulesetModel | None = None
-        changes: list[ChangeEvidenceModel] = Field(default_factory=list)
+        proposed_ruleset: CardRulesetModel | None = Field(
+            default=None,
+            description="若 action 為 add_ruleset 或 update_ruleset，必須填寫完整 proposed_ruleset（不可為 null）",
+        )
+        changes: list[ChangeEvidenceModel] = Field(
+            default_factory=list,
+            description="若 action 為 add_ruleset 或 update_ruleset，必須附上至少 1 筆逐字 evidence_quote",
+        )
 
     class BankPatchResponse(BaseModel):
         changelog: str = Field(description="Markdown 格式的銀行變更摘要")
@@ -831,6 +869,77 @@ def _is_quota_error(exc: Exception) -> bool:
     return "429" in msg or "resource_exhausted" in msg or "quota" in msg
 
 
+DEFAULT_EXTRA_PAGE_CHARS = 12000
+
+
+def _collect_bank_extra_pages(
+    bank: str,
+    bank_cards: list[dict],
+    primary_urls: set[str],
+    sources: list[dict],
+    disc_results_by_url: dict[str, FetchResult],
+    discovery_findings: list[dict[str, Any]],
+) -> tuple[dict[str, FetchResult], list[dict[str, str]]]:
+    """Gather supplementary official discovery pages & new announcement links for a bank."""
+    bank_card_ids = {c["id"] for c in bank_cards}
+    related_source_ids: set[str] = set()
+    extra_pages: dict[str, FetchResult] = {}
+    for src in sources:
+        if not src.get("enabled"):
+            continue
+        rel_ids = set(src.get("relatedCardIds") or [])
+        if src.get("bank") == bank or (rel_ids & bank_card_ids):
+            related_source_ids.add(src["id"])
+            url = src.get("url", "")
+            if url and url not in primary_urls and url in disc_results_by_url:
+                res = disc_results_by_url[url]
+                if res.outcome == "ok" and res.text:
+                    extra_pages[url] = res
+
+    extra_links: list[dict[str, str]] = []
+    seen_link_urls: set[str] = set()
+    for finding in discovery_findings:
+        src = finding.get("source", {})
+        if src.get("id") in related_source_ids:
+            for lk in finding.get("newLinks") or []:
+                lurl = lk.get("url", "")
+                if lurl and lurl not in seen_link_urls:
+                    seen_link_urls.add(lurl)
+                    extra_links.append(lk)
+    return extra_pages, extra_links[:20]
+
+
+def _format_extra_context(
+    extra_pages: dict[str, FetchResult],
+    extra_links: list[dict[str, str]],
+) -> str:
+    sections: list[str] = []
+    if extra_pages:
+        trimmed = {
+            url: extract_relevant_text(res.text, max_chars=DEFAULT_EXTRA_PAGE_CHARS)
+            for url, res in extra_pages.items()
+        }
+        sections.append(
+            "補充官方公告／活動頁文字內容（僅供輔助查核，不可憑此覆寫無關卡別）：\n"
+            + json.dumps(trimmed, ensure_ascii=False)
+        )
+    if extra_links:
+        sections.append(
+            "官方發現層偵測到的新公告／PDF 連結（如官網條款僅位於 PDF／子頁未在上方文字內，請將 action 設為 `needs_manual_review` 並於 summary 列出）：\n"
+            + json.dumps(extra_links, ensure_ascii=False)
+        )
+    return "\n\n".join(sections)
+
+
+def _patch_needs_single_retry(patch: dict[str, Any]) -> bool:
+    action = patch.get("action")
+    if action not in ("add_ruleset", "update_ruleset"):
+        return False
+    proposed = patch.get("proposed_ruleset")
+    changes = patch.get("changes") or []
+    return (not isinstance(proposed, dict)) or (not changes)
+
+
 def call_gemini_patch_batch(
     bank: str,
     bank_cards: list[dict],
@@ -838,6 +947,8 @@ def call_gemini_patch_batch(
     today_str: str,
     model_name: str,
     schema: dict[str, Any],
+    extra_pages: dict[str, FetchResult] | None = None,
+    extra_links: list[dict[str, str]] | None = None,
 ) -> tuple[str, list[dict[str, Any]]]:
     """Ask Gemini for structured diff patches + verbatim evidence quotes (no deprecated temperature)."""
     from google import genai  # type: ignore
@@ -853,6 +964,7 @@ def call_gemini_patch_batch(
         for c in bank_cards
         if c["sourceUrl"] in page_results and page_results[c["sourceUrl"]].outcome == "ok"
     }
+    extra_context = _format_extra_context(extra_pages or {}, extra_links or [])
 
     system_instruction = (
         "你是嚴謹的台灣信用卡權益查核助理。你只根據提供的「銀行官網文字」輸出結構化差異補丁（patch），"
@@ -873,7 +985,7 @@ def call_gemini_patch_batch(
 
 重要規則：
 - 保留原本每張卡的 `id`、`bank`、`name`、`tier`、`network`、`sourceUrl`，只輸出 `card_id` 對應的 patch。
-- 若 `action` 為 `add_ruleset` 或 `update_ruleset`，`changes` 陣列**至少要有 1 筆**，每筆必須附上逐字複製的 `evidence_quote`（至少 6 個字）。
+- **若 `action` 為 `add_ruleset` 或 `update_ruleset`，必須在該 patch 中完整輸出 `proposed_ruleset` 物件與至少 1 筆含逐字 `evidence_quote`（至少 6 字）的 `changes` 陣列，絕對不可只寫在 `changelog` 文字摘要而把 `proposed_ruleset` 留 null！**
 - 嚴格排除新戶禮、Apple Pay / iOS 限定與電子票證自動加值。僅保留：實體卡、線上刷卡、LINE Pay、Pi 拍錢包、街口支付、icash Pay、悠遊付、Google Pay、Samsung Pay。
 - 若有白名單增減，請在 `changes` 與 `changelog` 明確列出增減店家。
 - `proposed_ruleset` 需符合以下 cardRuleset schema：
@@ -884,6 +996,7 @@ def call_gemini_patch_batch(
 
 最新官網文字內容（依 sourceUrl 分組）：
 {json.dumps(bank_pages, ensure_ascii=False)}
+{("\n" + extra_context) if extra_context else ""}
 """
 
     response = client.models.generate_content(
@@ -892,7 +1005,7 @@ def call_gemini_patch_batch(
         config=types.GenerateContentConfig(
             system_instruction=system_instruction,
             response_mime_type="application/json",
-            response_json_schema=_build_patch_schema(),
+            response_json_schema=_build_patch_schema(single_required=False),
         ),
     )
     parsed = json.loads(_strip_code_fence(response.text or ""))
@@ -901,6 +1014,70 @@ def call_gemini_patch_batch(
     if not isinstance(patches, list):
         raise RuntimeError(f"Gemini returned invalid patches list for {bank}.")
     return changelog, patches
+
+
+def call_gemini_patch_single_card(
+    card: dict,
+    intended_action: str,
+    intended_summary: str,
+    page_results: dict[str, FetchResult],
+    today_str: str,
+    model_name: str,
+    schema: dict[str, Any],
+    extra_pages: dict[str, FetchResult] | None = None,
+    extra_links: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Retry a single card with a strict non-nullable proposed_ruleset schema."""
+    from google import genai  # type: ignore
+    from google.genai import types  # type: ignore
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
+
+    client = genai.Client(api_key=api_key)
+    card_page_text = page_results[card["sourceUrl"]].text
+    extra_context = _format_extra_context(extra_pages or {}, extra_links or [])
+
+    system_instruction = (
+        "你是嚴謹的台灣信用卡權益查核助理。本次只針對單一卡片輸出完整且必填的結構化補丁，"
+        "絕對不可將 `proposed_ruleset` 留空或編造沒有官網原文依據的數字。"
+        "所有 `evidence_quote` 必須從官網文字中逐字複製（至少 6 字，不可改寫）。"
+        "嚴格排除新戶優惠、Apple Pay / iOS 限定規則，以及悠遊卡／一卡通／icash2.0 自動加值規則。"
+    )
+
+    prompt = f"""今天日期為 {today_str}。前一批次回應已判定卡片 `{card['id']}`（{card['bank']} {card['name']}）需要執行 `{intended_action}`，但漏填了必填的 `proposed_ruleset` 或 `changes`。
+前次摘要：{intended_summary}
+
+請**只針對這 1 張卡**重新輸出完整物件，且必須符合以下要求：
+- `action` 必須為 `{intended_action}`（只允許 `add_ruleset` 或 `update_ruleset`）。
+- `proposed_ruleset` **必填不可為 null**：完整包含 `validFrom`、`validUntil`、`label`、`sourceUrl`、`rules`（至少 1 條規則；若為 `update_ruleset`，`validFrom` 與 `validUntil` 必須與現有對應期別完全一致；若為 `add_ruleset`，不可與既有期別重疊）。
+- `changes` **必填且至少 1 筆**，每筆必須含逐字複製自下方官網文字的 `evidence_quote`（至少 6 字）。
+- `proposed_ruleset` 需符合 cardRuleset schema：
+{json.dumps(schema["definitions"]["cardRuleset"], ensure_ascii=False)}
+
+現有單卡 JSON：
+{json.dumps(card, ensure_ascii=False, indent=2)}
+
+該卡官網文字（`{card['sourceUrl']}`）：
+{card_page_text}
+{("\n" + extra_context) if extra_context else ""}
+"""
+
+    response = client.models.generate_content(
+        model=model_name,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            system_instruction=system_instruction,
+            response_mime_type="application/json",
+            response_json_schema=_build_patch_schema(single_required=True),
+        ),
+    )
+    parsed = json.loads(_strip_code_fence(response.text or ""))
+    if not isinstance(parsed, dict):
+        raise RuntimeError(f"Gemini returned invalid single-card patch for {card['id']}.")
+    parsed.setdefault("card_id", card["id"])
+    return parsed
 
 
 def apply_verified_patches(
@@ -1093,6 +1270,7 @@ def main() -> int:
 
     # 1. Official-only Discovery Layer
     discovery_findings: list[dict[str, Any]] = []
+    disc_results_by_url: dict[str, FetchResult] = {}
     discovery_logs: list[str] = []
     blocked_items: list[FetchResult] = []
 
@@ -1109,7 +1287,9 @@ def main() -> int:
             verify_ssl=not args.insecure,
         )
         for res in disc_results:
-            if res.outcome in ("blocked", "spa_empty", "error"):
+            if res.outcome == "ok":
+                disc_results_by_url[res.url] = res
+            elif res.outcome in ("blocked", "spa_empty", "error"):
                 blocked_items.append(res)
 
     # 2. Card Official Pages Fetch
@@ -1217,6 +1397,17 @@ def main() -> int:
             )
             continue
 
+        primary_urls = {c["sourceUrl"] for c in ok_cards}
+        extra_pages, extra_links = _collect_bank_extra_pages(
+            bank,
+            ok_cards,
+            primary_urls,
+            sources,
+            disc_results_by_url,
+            discovery_findings,
+        )
+        combined_pages = {**page_results, **extra_pages}
+
         batch_hash_payload = {
             "model": model_name,
             "cards": [
@@ -1226,6 +1417,10 @@ def main() -> int:
                     "page_hash": page_results[c["sourceUrl"]].content_hash,
                 }
                 for c in ok_cards
+            ],
+            "extra_pages": [
+                {"url": u, "hash": extra_pages[u].content_hash}
+                for u in sorted(extra_pages)
             ],
         }
         batch_hash = compute_sha256(
@@ -1250,11 +1445,54 @@ def main() -> int:
         try:
             last_ai_call_ts = time.monotonic()
             bank_changelog, patches = call_gemini_patch_batch(
-                bank, ok_cards, page_results, today.isoformat(), model_name, schema
+                bank,
+                ok_cards,
+                page_results,
+                today.isoformat(),
+                model_name,
+                schema,
+                extra_pages=extra_pages,
+                extra_links=extra_links,
             )
             changelogs.append(bank_changelog)
+
+            # Retry incomplete add_ruleset/update_ruleset patches per card with a strict non-null schema
+            ok_cards_by_id = {c["id"]: c for c in ok_cards}
+            retry_notes: list[str] = []
+            for idx, patch in enumerate(patches):
+                cid = patch.get("card_id")
+                if cid not in ok_cards_by_id or not _patch_needs_single_retry(patch):
+                    continue
+                if quota_hit:
+                    retry_notes.append(f"- ⏸️ `{cid}` 缺漏 `proposed_ruleset`，因已觸及配額暫緩單卡重試。")
+                    continue
+                elapsed = time.monotonic() - last_ai_call_ts
+                if last_ai_call_ts > 0 and elapsed < args.min_ai_interval:
+                    time.sleep(args.min_ai_interval - elapsed)
+                try:
+                    last_ai_call_ts = time.monotonic()
+                    retried = call_gemini_patch_single_card(
+                        ok_cards_by_id[cid],
+                        patch["action"],
+                        str(patch.get("summary", "")).strip(),
+                        page_results,
+                        today.isoformat(),
+                        model_name,
+                        schema,
+                        extra_pages=extra_pages,
+                        extra_links=extra_links,
+                    )
+                    patches[idx] = retried
+                    retry_notes.append(f"- 🔁 `{cid}` 批次漏填 `proposed_ruleset`／`changes`，已以單卡嚴格 Schema 重試成功。")
+                except Exception as retry_exc:
+                    if _is_quota_error(retry_exc):
+                        quota_hit = True
+                    retry_notes.append(f"- ⚠️ `{cid}` 單卡嚴格 Schema 重試失敗：{retry_exc}")
+            if retry_notes:
+                changelogs.append("\n".join(retry_notes))
+
             bank_updated, diff_lines, alerts, _ = apply_verified_patches(
-                bank, ok_cards, patches, page_results, schema
+                bank, ok_cards, patches, combined_pages, schema
             )
             for cid, card_obj in bank_updated.items():
                 updated_by_id[cid] = card_obj
