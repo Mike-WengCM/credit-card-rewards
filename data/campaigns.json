@@ -1355,5 +1355,504 @@
       "期間限定加碼優惠（依 2027 賴點卡活動頁公告，每月歸戶上限 200 點，約月刷 NT$4,000 封頂）",
       "可與國內一般 1%（合計 6%）或 LINE Pay 自扣登錄 2%（合計 7%）疊加"
     ]
+  },
+  {
+    "id": "ctbc-uniopen-icashpay-2027h1",
+    "sourceType": "combo",
+    "title": "中信 uniopen 卡綁定 icash Pay 全通路單筆滿 199 加碼 3%",
+    "bank": "中國信託",
+    "applicableCardIds": [
+      "ctbc-uniopen"
+    ],
+    "paymentMethods": [
+      "icash Pay"
+    ],
+    "fundingRequirement": "credit_card",
+    "activationType": "none",
+    "stackable": true,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-06-30"
+    },
+    "registration": {
+      "required": false,
+      "openAt": null,
+      "closeAt": null,
+      "recurrenceRule": "每月計算上限（總預算 250 萬點/月，活動總上限 1,500 萬點）",
+      "quota": "每一 icash Pay 會員每月上限 150 點",
+      "url": "https://www.icashpay.com.tw/Activity/Detail/2727",
+      "infoUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_uniopen.html",
+      "urlType": "info",
+      "appPathHint": "icash Pay App > 最新活動"
+    },
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "一般消費",
+      "統一集團",
+      "超商",
+      "藥妝",
+      "咖啡",
+      "百貨",
+      "餐飲",
+      "網購",
+      "超市",
+      "生活百貨"
+    ],
+    "merchants": [],
+    "minSpend": 199,
+    "rate": 3.0,
+    "fixedReward": null,
+    "rewardCap": 150,
+    "rewardCurrency": "OPENPOINT",
+    "notes": [
+      "2027 H1 改制：全通路一般商品單筆滿 NT$199 加碼 3%（非僅限統一集團）；排除自動加值、儲值、自助加油、菸品與代收代售",
+      "可與國內一般 1%（合計 4%）或統一集團 3%（合計 6%）疊加；若統一集團月滿 NT$5,000 再贈 100 點（最高 8%）"
+    ]
+  },
+  {
+    "id": "ctbc-uniopen-5k-bonus-2027h1",
+    "sourceType": "card",
+    "title": "中信 uniopen 卡統一集團月累計滿 5,000 贈 100 點（不累贈）",
+    "bank": "中國信託",
+    "applicableCardIds": [
+      "ctbc-uniopen"
+    ],
+    "paymentMethods": [
+      "實體卡",
+      "線上刷卡",
+      "icash Pay",
+      "Google Pay",
+      "Samsung Pay",
+      "LINE Pay"
+    ],
+    "fundingRequirement": "credit_card",
+    "activationType": "none",
+    "stackable": true,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-06-30"
+    },
+    "registration": {
+      "required": false,
+      "openAt": null,
+      "closeAt": null,
+      "recurrenceRule": "每月累計消費不限品牌數滿 NT$5,000（不累贈）",
+      "quota": "每戶每月限回饋 100 點",
+      "url": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_uniopen.html",
+      "urlType": "info",
+      "appPathHint": null
+    },
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "統一集團",
+      "超商",
+      "藥妝",
+      "咖啡",
+      "百貨"
+    ],
+    "merchants": [
+      "7-ELEVEN",
+      "萬家福",
+      "樂家康",
+      "康是美",
+      "UNIKCY",
+      "玲廊滿藝",
+      "星巴克",
+      "夢時代",
+      "統一時代百貨",
+      "DREAM PLAZA",
+      "21Plus",
+      "Mister Donut",
+      "COLD STONE",
+      "Semeur 聖娜",
+      "Mia C'bon",
+      "聖德科斯",
+      "統一生機",
+      "CupiCho",
+      "博客來",
+      "Yahoo購物中心",
+      "foodomo",
+      "速邁樂加油站",
+      "黑貓宅急便",
+      "BEING spa",
+      "台北 W 飯店",
+      "台北時代寓所",
+      "統一渡假村",
+      "ibon售票",
+      "DUSKIN",
+      "統一友友旅行社",
+      "統一夢公園",
+      "統一商場",
+      "太子文旅"
+    ],
+    "minSpend": 5000,
+    "rate": null,
+    "fixedReward": 100,
+    "rewardCap": 100,
+    "rewardCurrency": "OPENPOINT",
+    "notes": [
+      "2027 H1 取代舊版跨品牌踩點任務：當月於統一集團不限品牌數累計滿 NT$5,000 贈 100 點 OPENPOINT（不累贈）",
+      "儲值交易不計入，惟星巴克線上儲值適用至 2027/6/30；可與統一集團 3% 及 icash Pay 綁定 3% 疊加（滿 5,000 時最高 8%）"
+    ]
+  },
+  {
+    "id": "ctbc-linepay-overseas-2027q1",
+    "sourceType": "card",
+    "title": "中信 LINE Pay 卡海外實體消費加碼 2.2%（合計最高 5%）",
+    "bank": "中國信託",
+    "applicableCardIds": [
+      "ctbc-linepay-visa",
+      "ctbc-linepay-jcb"
+    ],
+    "paymentMethods": [
+      "實體卡",
+      "Google Pay",
+      "Samsung Pay"
+    ],
+    "fundingRequirement": "credit_card",
+    "activationType": "register",
+    "stackable": true,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-03-31"
+    },
+    "registration": {
+      "required": true,
+      "openAt": "2027-01-02T12:00:00+08:00",
+      "closeAt": "2027-03-31T23:59:59+08:00",
+      "recurrenceRule": "每月 2 號、20 號 12:00 各開放 8,000 名（每季限量 25,000 名）",
+      "quota": "每季限量 25,000 名，每歸戶加碼上限 450 點",
+      "url": "https://www.ctbcbank.com/twrbo/zh_tw/onlinecounter_index/cc_service/cc_service_register/cc_service_register_activity.html#/",
+      "infoUrl": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/page_travel.html#lightbox_overseas",
+      "urlType": "register",
+      "appPathHint": "中信 Home Bank App > 信用卡 > 優惠活動登錄"
+    },
+    "region": [
+      "日本",
+      "韓國",
+      "海外"
+    ],
+    "categories": [
+      "一般消費",
+      "海外實體"
+    ],
+    "merchants": [],
+    "minSpend": null,
+    "rate": 2.2,
+    "fixedReward": null,
+    "rewardCap": 450,
+    "rewardCurrency": "LINE POINTS",
+    "notes": [
+      "限 LINE Pay 信用卡（簽帳金融卡不適用），排除部分歐洲地區國家實體消費；可與原卡 2.8% 疊加合計 5%",
+      "2027 Q1 加碼上限由 500 點調整為 450 點；須於 2027/4/20 前完成請款入帳"
+    ],
+    "channel": "physical"
+  },
+  {
+    "id": "ctbc-linepay-visa-dining-2027h1",
+    "sourceType": "combo",
+    "title": "中信 LINE Pay VISA 卡點數生活圈登錄加碼（5%）",
+    "bank": "中國信託",
+    "applicableCardIds": [
+      "ctbc-linepay-visa"
+    ],
+    "paymentMethods": [
+      "LINE Pay",
+      "實體卡",
+      "線上刷卡"
+    ],
+    "fundingRequirement": "credit_card",
+    "activationType": "register",
+    "stackable": false,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-06-30"
+    },
+    "registration": {
+      "required": true,
+      "openAt": "2027-01-02T12:00:00+08:00",
+      "closeAt": "2027-03-31T23:59:59+08:00",
+      "recurrenceRule": "每季登錄一次，每月 2 號 12:00 開放登錄（4-6 月須重新登錄）",
+      "quota": "每月限量 8,000 名，每季每戶上限 100 點",
+      "url": "https://www.ctbcbank.com/twrbo/zh_tw/onlinecounter_index/cc_service/cc_service_register/cc_service_register_activity.html#/",
+      "infoUrl": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/index.html",
+      "urlType": "register",
+      "appPathHint": "中信 Home Bank App > 信用卡 > 優惠活動登錄"
+    },
+    "region": [
+      "台灣",
+      "海外"
+    ],
+    "categories": [
+      "外送",
+      "咖啡",
+      "網購",
+      "服飾",
+      "藥妝",
+      "生活百貨",
+      "居家",
+      "影音串流",
+      "運動",
+      "旅遊",
+      "訂房",
+      "旅行社"
+    ],
+    "merchants": [
+      "Uber Eats",
+      "星巴克",
+      "蝦皮購物",
+      "酷澎 Coupang",
+      "ZARA",
+      "寶雅",
+      "IKEA",
+      "Netflix",
+      "lululemon",
+      "Trip.com",
+      "雄獅旅遊",
+      "Airbnb"
+    ],
+    "minSpend": null,
+    "rate": 5.0,
+    "capRate": 4.0,
+    "fixedReward": null,
+    "rewardCap": 100,
+    "rewardCurrency": "LINE POINTS",
+    "notes": [
+      "含原卡 1% 回饋，限 VISA 卡（每季登錄一次，每季每戶上限 100 點，4-6 月需重新登錄）",
+      "2027 H1 新納入寶雅、ZARA、lululemon、雄獅旅遊；萬家福／樂家康已移除"
+    ]
+  },
+  {
+    "id": "ctbc-linepay-jcb-jpfood-2027h1",
+    "sourceType": "combo",
+    "title": "中信 LINE Pay JCB 卡點數生活圈登錄加碼（10%）",
+    "bank": "中國信託",
+    "applicableCardIds": [
+      "ctbc-linepay-jcb"
+    ],
+    "paymentMethods": [
+      "LINE Pay",
+      "實體卡",
+      "線上刷卡"
+    ],
+    "fundingRequirement": "credit_card",
+    "activationType": "register",
+    "stackable": false,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-06-30"
+    },
+    "registration": {
+      "required": true,
+      "openAt": "2027-01-02T12:00:00+08:00",
+      "closeAt": "2027-03-31T23:59:59+08:00",
+      "recurrenceRule": "每季登錄一次，每月 2 號 12:00 開放登錄（4-6 月須重新登錄）",
+      "quota": "每月限量 5,000 名，每季每戶上限 200 點",
+      "url": "https://www.ctbcbank.com/twrbo/zh_tw/onlinecounter_index/cc_service/cc_service_register/cc_service_register_activity.html#/",
+      "infoUrl": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/index.html",
+      "urlType": "register",
+      "appPathHint": "中信 Home Bank App > 信用卡 > 優惠活動登錄"
+    },
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "餐飲",
+      "速食",
+      "咖啡",
+      "服飾",
+      "藥妝",
+      "居家",
+      "生活百貨",
+      "航空"
+    ],
+    "merchants": [
+      "摩斯漢堡",
+      "客美多咖啡",
+      "壽司郎",
+      "藏壽司",
+      "すき家SUKIYA",
+      "GU",
+      "UNIQLO",
+      "日藥本舖",
+      "宜得利家居",
+      "唐吉訶德",
+      "台灣虎航"
+    ],
+    "minSpend": null,
+    "rate": 10.0,
+    "capRate": 9.0,
+    "fixedReward": null,
+    "rewardCap": 200,
+    "rewardCurrency": "LINE POINTS",
+    "notes": [
+      "含原卡 1% 回饋，限 JCB 卡（不限實體卡或綁定 LINE Pay，每季登錄一次，每季每戶上限 200 點）",
+      "2027 H1 新增すき家 SUKIYA、日藥本舖；另韓國新世界百貨亦享 10%（活動至 2027/3/31，限韓國實體）"
+    ]
+  },
+  {
+    "id": "easywallet-monthly-tier-2027q1",
+    "sourceType": "payment",
+    "title": "悠遊付「月級挑戰」筆筆最高 3% 現金回饋（白金上限 300 元）",
+    "bank": null,
+    "applicableCardIds": [],
+    "paymentMethods": [
+      "悠遊付"
+    ],
+    "fundingRequirement": "bank_account_only",
+    "activationType": "none",
+    "stackable": false,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-03-31"
+    },
+    "registration": {
+      "required": false,
+      "openAt": null,
+      "closeAt": null,
+      "recurrenceRule": "每月計算前月交易筆數與金額（2027/1/1 02:00 ~ 2027/4/1 01:59）",
+      "quota": "依等級：銀 1%／100元、金 2%／150元、白金 3%／300元",
+      "url": "https://www.easycard.com.tw/offers?page=1",
+      "urlType": "info",
+      "appPathHint": "悠遊付 EasyWallet App > 我的 > 會員等級"
+    },
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "超商",
+      "餐飲",
+      "網購",
+      "藥妝",
+      "交通"
+    ],
+    "merchants": [],
+    "minSpend": null,
+    "rate": 3.0,
+    "fixedReward": null,
+    "rewardCap": 300,
+    "rewardCurrency": "悠遊付回饋金",
+    "notes": [
+      "限悠遊付錢包或綁定銀行帳戶扣款（信用卡不計入）；2027 Q1 白金級月上限由 150 元調高為 300 元",
+      "資格：銀級 3 筆且滿 NT$2,000／金級 10 筆且滿 NT$5,000／白金級 20 筆且滿 NT$10,000"
+    ]
+  },
+  {
+    "id": "easywallet-friday-member-2027q1",
+    "sourceType": "payment",
+    "title": "悠遊付週五會員日單筆滿 100 享 2%（疊加月級挑戰最高 5%）",
+    "bank": null,
+    "applicableCardIds": [],
+    "paymentMethods": [
+      "悠遊付"
+    ],
+    "fundingRequirement": "any",
+    "activationType": "none",
+    "stackable": true,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-03-26"
+    },
+    "registration": {
+      "required": false,
+      "openAt": null,
+      "closeAt": null,
+      "recurrenceRule": "2027/1/1~2027/3/26 每週五適用",
+      "quota": "每週五每戶回饋上限 100 元",
+      "url": "https://www.easycard.com.tw/offers?page=1",
+      "urlType": "info",
+      "appPathHint": "悠遊付 EasyWallet App > 筆筆享回饋"
+    },
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "一般消費",
+      "超商",
+      "餐飲",
+      "網購",
+      "藥妝",
+      "交通"
+    ],
+    "merchants": [],
+    "minSpend": 100,
+    "rate": 2.0,
+    "fixedReward": null,
+    "rewardCap": 100,
+    "rewardCurrency": "悠遊付回饋金",
+    "activeSchedule": {
+      "weekdays": [
+        5
+      ],
+      "label": "限每週五"
+    },
+    "notes": [
+      "錢包、綁定銀行帳戶與信用卡扣款皆適用；單筆滿 NT$100 享 2%（可疊加月級挑戰最高 3% 合計 5%，或疊加信用卡原回饋）",
+      "排除儲值、轉帳、提領、菸品與基金；3/26 當天繳納地方稅不計入"
+    ]
+  },
+  {
+    "id": "jkopay-day5-member-2027h1",
+    "sourceType": "payment",
+    "title": "街口支付每月 5 號會員日單筆滿 100 享 30%（上限 50 街口幣）",
+    "bank": null,
+    "applicableCardIds": [],
+    "paymentMethods": [
+      "街口支付"
+    ],
+    "fundingRequirement": "any",
+    "activationType": "register",
+    "stackable": true,
+    "newUserOnly": false,
+    "spendPeriod": {
+      "start": "2027-01-01",
+      "end": "2027-06-30"
+    },
+    "registration": {
+      "required": true,
+      "openAt": "2027-01-01T00:00:00+08:00",
+      "closeAt": "2027-01-05T23:59:59+08:00",
+      "recurrenceRule": "2027/1/1-6/5 每月 1 日～5 日登記，每月 5 日 10:00-23:59 消費",
+      "quota": "限量先用先贏，每人每月上限 50 街口幣",
+      "url": "https://mkt.jkopay.com/zh-TW/campaign/newevent",
+      "urlType": "info",
+      "appPathHint": "街口支付 App > 活動頁 > 5 號會員日"
+    },
+    "region": [
+      "台灣"
+    ],
+    "categories": [
+      "一般消費",
+      "超商",
+      "餐飲",
+      "網購"
+    ],
+    "merchants": [],
+    "minSpend": 100,
+    "rate": 30.0,
+    "fixedReward": null,
+    "rewardCap": 50,
+    "rewardCurrency": "街口幣",
+    "activeSchedule": {
+      "monthDays": [
+        5
+      ],
+      "label": "限每月 5 號"
+    },
+    "notes": [
+      "2027 H1 新制：不分會員等級，單筆滿 NT$100 享 30% 街口幣即時回饋（月上限 50 街口幣，約消費 NT$167 封頂）",
+      "排除生活繳費、休息站、機場、百貨商場館內門市與星巴克隨行卡儲值"
+    ]
   }
 ]

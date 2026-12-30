@@ -6,7 +6,7 @@
     "tier": "鈦金卡",
     "network": "Mastercard",
     "rewardCurrency": "OPENPOINT",
-    "validUntil": "2026-12-31",
+    "validUntil": "2027-06-30",
     "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_uniopen.html",
     "excludedCategories": [
       "繳稅",
@@ -220,6 +220,170 @@
             ]
           }
         ]
+      },
+      {
+        "validFrom": "2027-01-01",
+        "validUntil": "2027-06-30",
+        "label": "2027 上半年權益",
+        "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_uniopen.html",
+        "excludedCategories": [
+          "繳稅",
+          "公用事業代繳",
+          "全聯",
+          "超商",
+          "特約商店分期"
+        ],
+        "prerequisites": [
+          "須於中國信託銀行 App 完成 uniopen 會員連結，方可自動累積 OPENPOINT",
+          "部分位於百貨／美食街／車站內之統一集團店櫃可能因帳單明細無法辨識而不回饋；含菸品、代收代售或儲值卡商品可能不適用"
+        ],
+        "rules": [
+          {
+            "name": "統一企業集團指定通路（含基本 1% + 集團加碼 2%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "統一集團",
+              "超商",
+              "藥妝",
+              "咖啡",
+              "百貨"
+            ],
+            "merchants": [
+              "7-ELEVEN",
+              "萬家福",
+              "樂家康",
+              "康是美",
+              "UNIKCY",
+              "玲廊滿藝",
+              "星巴克",
+              "夢時代",
+              "統一時代百貨",
+              "DREAM PLAZA",
+              "21Plus",
+              "Mister Donut",
+              "COLD STONE",
+              "Semeur 聖娜",
+              "Mia C'bon",
+              "聖德科斯",
+              "統一生機",
+              "CupiCho",
+              "博客來",
+              "Yahoo購物中心",
+              "foodomo",
+              "速邁樂加油站",
+              "黑貓宅急便",
+              "BEING spa",
+              "台北 W 飯店",
+              "台北時代寓所",
+              "統一渡假村",
+              "ibon售票",
+              "DUSKIN",
+              "統一友友旅行社",
+              "統一夢公園",
+              "統一商場",
+              "太子文旅"
+            ],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "icash Pay",
+              "Google Pay",
+              "Samsung Pay",
+              "LINE Pay"
+            ],
+            "rate": 3.0,
+            "capRate": 2.0,
+            "monthlyCap": 300,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "基本 1% 無上限 + 統一集團加碼 2%（2027 H1 月上限由 500 點調降為 300 點，月刷 NT$15,000 封頂）",
+              "綁定 icash Pay 單筆滿 NT$199 可再疊加 3%（月上限 150 點）；統一集團月累計滿 NT$5,000 再贈 100 點（最高 8%）"
+            ]
+          },
+          {
+            "name": "國外實體商店消費（最高 6%）",
+            "region": [
+              "日本",
+              "韓國",
+              "海外"
+            ],
+            "categories": [
+              "一般消費",
+              "海外實體"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 6.0,
+            "capRate": 3.0,
+            "monthlyCap": 400,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "2027 H1 調整：國外一般 2% 無上限 + 國外實體加碼 1% 無上限 + 再加碼 3%（每戶每月上限 400 點，超過部分享 3%）",
+              "僅限面對面實體刷卡／感應支付，不含網路交易、條碼支付或第三方支付"
+            ],
+            "channel": "physical"
+          },
+          {
+            "name": "國外線上／一般消費",
+            "region": [
+              "日本",
+              "韓國",
+              "海外"
+            ],
+            "categories": [
+              "網購",
+              "一般消費"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "線上刷卡"
+            ],
+            "rate": 2.0,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "國外非實體一般消費 2% OPENPOINT 無上限"
+            ],
+            "channel": "online"
+          },
+          {
+            "name": "國內一般消費",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "一般消費"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "Google Pay",
+              "Samsung Pay",
+              "LINE Pay",
+              "街口支付",
+              "Pi 拍錢包",
+              "icash Pay",
+              "悠遊付"
+            ],
+            "rate": 1.0,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "國內一般消費 1% OPENPOINT 無上限；綁定 icash Pay 全通路單筆滿 NT$199 再加碼 3%（最高 4%）"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -230,7 +394,7 @@
     "tier": "無限卡",
     "network": "VISA",
     "rewardCurrency": "LINE POINTS",
-    "validUntil": "2026-12-31",
+    "validUntil": "2027-12-31",
     "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_LINEPay.html",
     "excludedCategories": [
       "超商",
@@ -504,6 +668,268 @@
             ]
           }
         ]
+      },
+      {
+        "validFrom": "2027-01-01",
+        "validUntil": "2027-12-31",
+        "label": "2027 年度權益",
+        "sourceUrl": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/notice.html",
+        "excludedCategories": [
+          "超商",
+          "全聯",
+          "繳稅",
+          "公用事業代繳",
+          "特約商店分期"
+        ],
+        "prerequisites": [
+          "需綁定台灣 LINE Pay 帳號（116 年度享免年費禮遇）",
+          "分期交易、跨機構共用平台掃碼及部分百貨店中店可能不適用加碼；部分歐洲地區國家排除海外加碼"
+        ],
+        "rules": [
+          {
+            "name": "海外實體商店消費（基本 2.8%）",
+            "region": [
+              "日本",
+              "韓國",
+              "海外"
+            ],
+            "categories": [
+              "一般消費",
+              "海外實體"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 2.8,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "基本 1% + 國外實體加碼 1.8% 無上限（2027/1/1-2027/12/31；韓國指定商店掃 LINE Pay 亦適用）",
+              "搭配 2027 Q1 登錄活動加碼 2.2%（每歸戶上限 450 點），合計最高 5%（排除部分歐洲國家）"
+            ],
+            "channel": "physical"
+          },
+          {
+            "name": "LINE Pay 直給加碼：全國特急電（10%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "電動車充電",
+              "綠色消費"
+            ],
+            "merchants": [
+              "全國特急電"
+            ],
+            "paymentMethods": [
+              "線上刷卡"
+            ],
+            "rate": 10.0,
+            "capRate": 9.0,
+            "monthlyCap": 500,
+            "minSpend": 100,
+            "requiresRegistration": false,
+            "notes": [
+              "2027/1/1-2027/12/31，需於全國特急電 App 綁定特急 PAY 刷 LINE Pay 信用卡，單筆滿 NT$100 享 10%（加碼 9% 每人每月上限 500 點）"
+            ]
+          },
+          {
+            "name": "LINE Pay 直給加碼：屈臣氏（週五滿 888 享 7%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "藥妝"
+            ],
+            "merchants": [
+              "屈臣氏"
+            ],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "LINE Pay",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 7.0,
+            "capRate": 6.0,
+            "monthlyCap": 150,
+            "minSpend": 888,
+            "requiresRegistration": false,
+            "activeSchedule": {
+              "weekdays": [
+                5
+              ],
+              "label": "限每週五"
+            },
+            "notes": [
+              "2027/1/1-2027/6/30，每週五單筆滿 NT$888 享 7%（含基本 1% + 加碼 6%，加碼上限 150 點），不限實體或行動支付",
+              "週日實體卡滿 NT$888 另有屈臣氏寵i點 3 萬點（等同 NT$100，非 LINE POINTS）"
+            ]
+          },
+          {
+            "name": "LINE Pay 直給加碼：格上租車（6%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "交通"
+            ],
+            "merchants": [
+              "格上租車"
+            ],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡"
+            ],
+            "rate": 6.0,
+            "capRate": 5.0,
+            "monthlyCap": 150,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "2027/1/1-2027/2/28，含基本 1% + 加碼 5%（每人每月上限 150 點）；僅限直接刷卡，不適用 LINE Pay／街口等行動支付"
+            ]
+          },
+          {
+            "name": "LINE Pay 直給加碼：NPC 全國加油站（5%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "加油"
+            ],
+            "merchants": [
+              "NPC全國加油站"
+            ],
+            "paymentMethods": [
+              "實體卡",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 5.0,
+            "capRate": 4.0,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "2027/1/1-2027/12/31，限指定全國加油站自助加油島（單筆上限 NT$2,250 或 100 公升，不含排除站點及條碼支付）"
+            ],
+            "channel": "physical"
+          },
+          {
+            "name": "LINE Pay 直給加碼：小北百貨（週四滿 399 享 5%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "生活消費"
+            ],
+            "merchants": [
+              "小北百貨"
+            ],
+            "paymentMethods": [
+              "實體卡",
+              "LINE Pay"
+            ],
+            "rate": 5.0,
+            "capRate": 4.0,
+            "monthlyCap": 40,
+            "minSpend": 399,
+            "requiresRegistration": false,
+            "activeSchedule": {
+              "weekdays": [
+                4
+              ],
+              "label": "限每週四"
+            },
+            "notes": [
+              "2027/1/1-2027/12/31，每週四單筆滿 NT$399 享 5%（含基本 1%），每人每月上限 40 點"
+            ]
+          },
+          {
+            "name": "LINE Pay 直給加碼：魚中魚（滿 1,500 享 4%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "寵物"
+            ],
+            "merchants": [
+              "魚中魚"
+            ],
+            "paymentMethods": [
+              "實體卡",
+              "LINE Pay",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 4.0,
+            "capRate": 3.0,
+            "monthlyCap": 150,
+            "minSpend": 1500,
+            "requiresRegistration": false,
+            "notes": [
+              "2027/1/1-2027/12/31，單筆滿 NT$1,500 享 4%（含基本 1% + 加碼 3%，每人每月上限 150 點，排除分期）"
+            ]
+          },
+          {
+            "name": "LINE Pay 直給加碼：大樹藥局（1.5%／補貨週加碼）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "藥妝"
+            ],
+            "merchants": [
+              "大樹藥局"
+            ],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡"
+            ],
+            "rate": 1.5,
+            "capRate": 0.5,
+            "monthlyCap": 80,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "2027/1/1-2027/6/30，限直接刷 VISA 卡／線上購物（不適用 LINE Pay／Google Pay 等行動支付），天天享 1.5%（加碼 0.5% 月上限 80 點）",
+              "每月 1-7 日累積滿 NT$2,500 另加碼 3%（月上限 200 點）+ 大樹折價券；排除藥品及 1 歲以下嬰幼兒奶粉"
+            ]
+          },
+          {
+            "name": "國內一般消費",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "一般消費"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "LINE Pay",
+              "Google Pay",
+              "Samsung Pay",
+              "街口支付",
+              "Pi 拍錢包",
+              "悠遊付"
+            ],
+            "rate": 1.0,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "1% LINE POINTS 回饋無上限（2027/1/1-2027/12/31）"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -514,7 +940,7 @@
     "tier": "極緻卡",
     "network": "JCB",
     "rewardCurrency": "LINE POINTS",
-    "validUntil": "2026-12-31",
+    "validUntil": "2027-12-31",
     "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_LINEPay.html",
     "excludedCategories": [
       "超商",
@@ -735,6 +1161,217 @@
             ]
           }
         ]
+      },
+      {
+        "validFrom": "2027-01-01",
+        "validUntil": "2027-12-31",
+        "label": "2027 年度權益",
+        "sourceUrl": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/notice.html",
+        "excludedCategories": [
+          "超商",
+          "全聯",
+          "繳稅",
+          "公用事業代繳",
+          "特約商店分期"
+        ],
+        "prerequisites": [
+          "需綁定台灣 LINE Pay 帳號（116 年度享免年費禮遇）；JCB 極緻卡已停止受理新申辦",
+          "分期交易、跨機構共用平台掃碼及部分百貨店中店可能不適用加碼；部分歐洲地區國家排除海外加碼"
+        ],
+        "rules": [
+          {
+            "name": "海外實體商店消費（基本 2.8%）",
+            "region": [
+              "日本",
+              "韓國",
+              "海外"
+            ],
+            "categories": [
+              "一般消費",
+              "海外實體"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 2.8,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "基本 1% + 國外實體加碼 1.8% 無上限（2027/1/1-2027/12/31；韓國指定商店掃 LINE Pay 亦適用）",
+              "搭配 2027 Q1 登錄活動加碼 2.2%（每歸戶上限 450 點），合計最高 5%（排除部分歐洲國家）"
+            ],
+            "channel": "physical"
+          },
+          {
+            "name": "LINE Pay 直給加碼：全國特急電（10%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "電動車充電",
+              "綠色消費"
+            ],
+            "merchants": [
+              "全國特急電"
+            ],
+            "paymentMethods": [
+              "線上刷卡"
+            ],
+            "rate": 10.0,
+            "capRate": 9.0,
+            "monthlyCap": 500,
+            "minSpend": 100,
+            "requiresRegistration": false,
+            "notes": [
+              "2027/1/1-2027/12/31，需於全國特急電 App 綁定特急 PAY 刷 LINE Pay 信用卡，單筆滿 NT$100 享 10%（加碼 9% 每人每月上限 500 點）"
+            ]
+          },
+          {
+            "name": "LINE Pay 直給加碼：屈臣氏（週五滿 888 享 7%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "藥妝"
+            ],
+            "merchants": [
+              "屈臣氏"
+            ],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "LINE Pay",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 7.0,
+            "capRate": 6.0,
+            "monthlyCap": 150,
+            "minSpend": 888,
+            "requiresRegistration": false,
+            "activeSchedule": {
+              "weekdays": [
+                5
+              ],
+              "label": "限每週五"
+            },
+            "notes": [
+              "2027/1/1-2027/6/30，每週五單筆滿 NT$888 享 7%（含基本 1% + 加碼 6%，加碼上限 150 點），不限實體或行動支付",
+              "週日實體卡滿 NT$888 另有屈臣氏寵i點 3 萬點（等同 NT$100，非 LINE POINTS）"
+            ]
+          },
+          {
+            "name": "LINE Pay 直給加碼：NPC 全國加油站（5%，限實體卡）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "加油"
+            ],
+            "merchants": [
+              "NPC全國加油站"
+            ],
+            "paymentMethods": [
+              "實體卡"
+            ],
+            "rate": 5.0,
+            "capRate": 4.0,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "2027/1/1-2027/12/31，限指定全國加油站自助加油島；行動支付綁定 JCB 極緻卡／晶緻卡及條碼支付皆不適用"
+            ],
+            "channel": "physical"
+          },
+          {
+            "name": "LINE Pay 直給加碼：小北百貨（週四滿 399 享 5%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "生活消費"
+            ],
+            "merchants": [
+              "小北百貨"
+            ],
+            "paymentMethods": [
+              "實體卡",
+              "LINE Pay"
+            ],
+            "rate": 5.0,
+            "capRate": 4.0,
+            "monthlyCap": 40,
+            "minSpend": 399,
+            "requiresRegistration": false,
+            "activeSchedule": {
+              "weekdays": [
+                4
+              ],
+              "label": "限每週四"
+            },
+            "notes": [
+              "2027/1/1-2027/12/31，每週四單筆滿 NT$399 享 5%（含基本 1%），每人每月上限 40 點"
+            ]
+          },
+          {
+            "name": "LINE Pay 直給加碼：魚中魚（滿 1,500 享 4%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "寵物"
+            ],
+            "merchants": [
+              "魚中魚"
+            ],
+            "paymentMethods": [
+              "實體卡",
+              "LINE Pay",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 4.0,
+            "capRate": 3.0,
+            "monthlyCap": 150,
+            "minSpend": 1500,
+            "requiresRegistration": false,
+            "notes": [
+              "2027/1/1-2027/12/31，單筆滿 NT$1,500 享 4%（含基本 1% + 加碼 3%，每人每月上限 150 點，排除分期）"
+            ]
+          },
+          {
+            "name": "國內一般消費",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "一般消費"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "LINE Pay",
+              "Google Pay",
+              "Samsung Pay",
+              "街口支付",
+              "Pi 拍錢包",
+              "悠遊付"
+            ],
+            "rate": 1.0,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "1% LINE POINTS 回饋無上限（2027/1/1-2027/12/31）"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -745,7 +1382,7 @@
     "tier": "鈦金卡",
     "network": "Mastercard",
     "rewardCurrency": "中信點（可換 P 幣 / Hami Point）",
-    "validUntil": "2026-12-31",
+    "validUntil": "2027-06-30",
     "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_AllMe.html",
     "excludedCategories": [
       "繳稅",
@@ -867,6 +1504,186 @@
             "requiresRegistration": false,
             "notes": [
               "含基本 1% + 加碼 2%（與 Pi 掃碼指定通路合併每月上限 300 點）；中華電信/神腦不含繳納電信費，分期不適用"
+            ]
+          },
+          {
+            "name": "國外實體商店消費",
+            "region": [
+              "日本",
+              "韓國",
+              "海外"
+            ],
+            "categories": [
+              "一般消費",
+              "海外實體"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 2.2,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "基本 1% + 國外實體加碼 1.2% 無上限"
+            ],
+            "channel": "physical"
+          },
+          {
+            "name": "國內一般消費",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "一般消費"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "Pi 拍錢包",
+              "LINE Pay",
+              "街口支付",
+              "Google Pay",
+              "Samsung Pay",
+              "悠遊付"
+            ],
+            "rate": 1.0,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "1% 中信點回饋無上限"
+            ]
+          }
+        ]
+      },
+      {
+        "validFrom": "2027-01-01",
+        "validUntil": "2027-06-30",
+        "label": "2027 上半年權益",
+        "sourceUrl": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_AllMe.html",
+        "excludedCategories": [
+          "繳稅",
+          "公用事業代繳",
+          "全聯"
+        ],
+        "prerequisites": [
+          "需綁定 Pi 拍錢包或 Hami Pay App 享 116 年度免年費",
+          "官網產品頁回傳 HTTP 202 無法自動抓取，核心費率已確認續行至 2027/6/30，細部白名單暫沿用 2026 年版本"
+        ],
+        "rules": [
+          {
+            "name": "Pi 拍錢包掃碼指定通路（超商／藥妝／3C／餐飲／百貨 3%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "超商",
+              "餐飲",
+              "咖啡",
+              "藥妝",
+              "百貨",
+              "交通",
+              "生活消費"
+            ],
+            "merchants": [
+              "7-ELEVEN",
+              "全家便利商店",
+              "萊爾富",
+              "OK超商",
+              "美廉社",
+              "小北百貨",
+              "心樸市集",
+              "棉花田",
+              "新東陽",
+              "康是美",
+              "屈臣氏",
+              "寶雅",
+              "松本清",
+              "日藥本舖",
+              "丁丁藥妝",
+              "特力屋",
+              "全國電子",
+              "三井3C",
+              "台灣大車隊",
+              "台鐵",
+              "嘟嘟房",
+              "京站時尚廣場",
+              "美麗華百樂園",
+              "宏匯廣場",
+              "三創生活園區",
+              "ATT 4 FUN",
+              "中友百貨",
+              "屏東太平洋百貨",
+              "鬍鬚張",
+              "85度C",
+              "漢堡王",
+              "屋馬燒肉",
+              "勝博殿",
+              "大戶屋",
+              "bb.q CHICKEN",
+              "金色三麥",
+              "赤鬼炙燒牛排",
+              "築間幸福鍋物",
+              "欣葉集團",
+              "Tea-Top",
+              "康青龍",
+              "貢茶",
+              "FunNow",
+              "卡多摩",
+              "九乘九文具專家",
+              "寵物公園",
+              "讀墨電子書"
+            ],
+            "paymentMethods": [
+              "Pi 拍錢包"
+            ],
+            "rate": 3.0,
+            "capRate": 2.0,
+            "monthlyCap": 300,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "含基本 1% 無上限 + 指定通路加碼 2%（與網家/電信加碼合併計算，每月上限 300 點，月刷 15,000 元內享 3%）",
+              "需透過 Pi 拍錢包 App 掃碼交易才計入加碼",
+              "2027 H1 細部合作名單因官網 HTTP 202 無法自動抓取，目前沿用 2026 白名單，建議消費前核對"
+            ]
+          },
+          {
+            "name": "指定電信／網家集團通路（3%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "網購",
+              "電信"
+            ],
+            "merchants": [
+              "PChome 24h",
+              "露天市集",
+              "中華電信",
+              "神腦國際",
+              "KKBOX"
+            ],
+            "paymentMethods": [
+              "線上刷卡",
+              "Pi 拍錢包",
+              "Google Pay",
+              "Samsung Pay",
+              "實體卡"
+            ],
+            "rate": 3.0,
+            "capRate": 2.0,
+            "monthlyCap": 300,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "含基本 1% + 加碼 2%（與 Pi 掃碼指定通路合併每月上限 300 點）；中華電信/神腦不含繳納電信費，分期不適用",
+              "2027 H1 官網公告亦支援綁定 Hami Pay / Pi 拍錢包 / Google Pay / Samsung Pay（合併月上限 300 點，至 2027/7/15 入帳）"
             ]
           },
           {
@@ -1063,7 +1880,7 @@
     "tier": "鈦金卡",
     "network": "Mastercard",
     "rewardCurrency": "現金回饋",
-    "validUntil": "2026-12-31",
+    "validUntil": "2027-12-31",
     "sourceUrl": "https://www.fubon.com/banking/personal/credit_card/all_card/all_card.htm",
     "discontinued": true,
     "excludedCategories": [
@@ -1081,6 +1898,139 @@
         "validFrom": "2026-01-01",
         "validUntil": "2026-12-31",
         "label": "2026 年度權益",
+        "rules": [
+          {
+            "name": "指定網購／電信通路（滿 5,000 享 2%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "網購",
+              "電信",
+              "數位通路"
+            ],
+            "merchants": [
+              "PChome 24h",
+              "momo購物網",
+              "蝦皮購物",
+              "Yahoo購物中心",
+              "博客來",
+              "中華電信",
+              "台灣大哥大",
+              "遠傳電信"
+            ],
+            "paymentMethods": [
+              "線上刷卡"
+            ],
+            "rate": 2.0,
+            "capRate": 1.5,
+            "monthlyCap": 300,
+            "minSpend": null,
+            "monthlyMinSpend": 5000,
+            "requiresRegistration": false,
+            "notes": [
+              "含基本 0.5% 無上限 + 加碼 1.5%（每月加碼上限 300 元，約月刷 20,000 元封頂）",
+              "需當月該卡新增消費滿 NT$5,000，未達門檻則僅 0.5%"
+            ]
+          },
+          {
+            "name": "指定行動支付（滿 5,000 享 2%）",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "一般消費",
+              "行動支付",
+              "數位通路"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "LINE Pay",
+              "街口支付",
+              "Pi 拍錢包"
+            ],
+            "rate": 2.0,
+            "capRate": 1.5,
+            "monthlyCap": 300,
+            "minSpend": null,
+            "monthlyMinSpend": 5000,
+            "requiresRegistration": false,
+            "notes": [
+              "含基本 0.5% + 行動支付加碼 1.5%（與數位/海外加碼合計每月上限 300 元）",
+              "需當月該卡新增消費滿 NT$5,000，未達門檻則僅 0.5%"
+            ]
+          },
+          {
+            "name": "海外一般消費（滿 5,000 享 2%）",
+            "region": [
+              "日本",
+              "韓國",
+              "海外"
+            ],
+            "categories": [
+              "一般消費",
+              "海外實體",
+              "網購"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 2.0,
+            "capRate": 1.5,
+            "monthlyCap": 300,
+            "minSpend": null,
+            "monthlyMinSpend": 5000,
+            "requiresRegistration": false,
+            "notes": [
+              "含基本 0.5% + 海外加碼 1.5%（與數位通路加碼合計每月上限 300 元）",
+              "需當月該卡新增消費滿 NT$5,000，未達門檻則僅 0.5%"
+            ]
+          },
+          {
+            "name": "一般消費／保費",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "一般消費",
+              "保費"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "Google Pay",
+              "Samsung Pay",
+              "悠遊付"
+            ],
+            "rate": 0.5,
+            "monthlyCap": null,
+            "minSpend": null,
+            "requiresRegistration": false,
+            "notes": [
+              "0.5% 現金回饋無上限"
+            ]
+          }
+        ]
+      },
+      {
+        "validFrom": "2027-01-01",
+        "validUntil": "2027-12-31",
+        "label": "2027 年度權益",
+        "sourceUrl": "https://www.fubon.com/banking/personal/credit_card/all_card/all_card.htm",
+        "excludedCategories": [
+          "超商",
+          "全聯",
+          "繳稅",
+          "公用事業代繳"
+        ],
+        "prerequisites": [
+          "已於 2025/01/01 停發，既有卡友可使用至效期屆滿（icash 聯名卡合作已於 2026/06/30 終止，換補發改發無 icash 新卡）",
+          "當月帳單需新增消費滿 NT$5,000 才享數位/海外 2%（適用 2027/2/1-2028/1/31 結帳帳單）"
+        ],
         "rules": [
           {
             "name": "指定網購／電信通路（滿 5,000 享 2%）",

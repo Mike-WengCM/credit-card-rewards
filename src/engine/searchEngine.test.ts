@@ -939,4 +939,147 @@ describe('searchEngine regression suite', () => {
     });
     expect(fubonTh.find((r) => r.card?.id === 'fubon-j')?.effectiveRate).toBe(6);
   });
+
+  it('switches CTBC, Fubon Digital, EasyWallet, and JKOPay to 2027 rulesets and campaigns accurately', () => {
+    // uniopen 2027 H1: 7-ELEVEN + icash Pay >= 199 => 3% + 3% = 6%; >= 5000 => +100pt = 8%
+    const seven = findMerchant('7-ELEVEN');
+    const uni7_200 = recommendOptions(cards, campaigns, {}, {
+      merchant: seven,
+      categories: seven.categories,
+      region: '台灣',
+      amount: 200,
+      includeUnregistered: false,
+      today: '2027-01-05',
+    });
+    const u200 = uni7_200.find((r) => r.card?.id === 'ctbc-uniopen' && r.paymentMethods.includes('icash Pay'));
+    expect(u200?.effectiveRate).toBe(6);
+
+    const uni7_5k = recommendOptions(cards, campaigns, {}, {
+      merchant: seven,
+      categories: seven.categories,
+      region: '台灣',
+      amount: 5000,
+      includeUnregistered: false,
+      today: '2027-01-05',
+    });
+    const u5k = uni7_5k.find((r) => r.card?.id === 'ctbc-uniopen' && r.paymentMethods.includes('icash Pay'));
+    expect(u5k?.effectiveRate).toBe(8);
+    expect(u5k?.totalRewardAmount).toBe(400);
+
+    // uniopen 2027 H1: overseas physical dropped from 11% to 6%
+    const uniJp = recommendOptions(cards, campaigns, {}, {
+      categories: ['一般消費', '海外實體'],
+      region: '日本',
+      amount: 1000,
+      channel: 'physical',
+      includeUnregistered: false,
+      today: '2027-01-05',
+    });
+    expect(uniJp.find((r) => r.card?.id === 'ctbc-uniopen')?.effectiveRate).toBe(6);
+
+    // CTBC LINE Pay 2027: Watsons Friday 7%, Sukiya JCB 10%, Poya VISA requires registration (5% vs 1%), overseas cap 450
+    const watsons = findMerchant('屈臣氏');
+    const lpWatsonsFri = recommendOptions(cards, campaigns, {}, {
+      merchant: watsons,
+      categories: watsons.categories,
+      region: '台灣',
+      amount: 1000,
+      includeUnregistered: false,
+      today: '2027-01-08', // Friday
+    });
+    expect(lpWatsonsFri.find((r) => r.card?.id === 'ctbc-linepay-visa')?.effectiveRate).toBe(7);
+
+    const sukiya = findMerchant('すき家SUKIYA');
+    const lpSukiya = recommendOptions(cards, campaigns, {}, {
+      merchant: sukiya,
+      categories: sukiya.categories,
+      region: '台灣',
+      amount: 300,
+      includeUnregistered: true,
+      today: '2027-01-05',
+    });
+    expect(lpSukiya.find((r) => r.card?.id === 'ctbc-linepay-jcb')?.effectiveRate).toBe(10);
+
+    const poya = findMerchant('寶雅');
+    const lpPoyaUnreg = recommendOptions(cards, campaigns, {}, {
+      merchant: poya,
+      categories: poya.categories,
+      region: '台灣',
+      amount: 300,
+      includeUnregistered: false,
+      today: '2027-01-05',
+    });
+    expect(lpPoyaUnreg.find((r) => r.card?.id === 'ctbc-linepay-visa')?.effectiveRate).toBe(1);
+
+    const lpPoyaReg = recommendOptions(cards, campaigns, {}, {
+      merchant: poya,
+      categories: poya.categories,
+      region: '台灣',
+      amount: 300,
+      includeUnregistered: true,
+      today: '2027-01-05',
+    });
+    expect(lpPoyaReg.find((r) => r.card?.id === 'ctbc-linepay-visa')?.effectiveRate).toBe(5);
+
+    const lpOverseas = recommendOptions(cards, campaigns, {}, {
+      categories: ['一般消費', '海外實體'],
+      region: '日本',
+      amount: 30000,
+      channel: 'physical',
+      includeUnregistered: true,
+      today: '2027-01-05',
+    });
+    const lpVisaJp = lpOverseas.find((r) => r.card?.id === 'ctbc-linepay-visa');
+    expect(lpVisaJp?.totalRewardAmount).toBe(1290); // 30000*2.8%=840 + cap 450 = 1290
+
+    // CTBC LINE Pay VISA 2027: 大樹藥局 excludes LINE Pay, 格上租車 6% excludes LINE Pay
+    const greatTree = findMerchant('大樹藥局');
+    const lpGreatTree = recommendOptions(cards, campaigns, {}, {
+      merchant: greatTree,
+      categories: greatTree.categories,
+      region: '台灣',
+      amount: 500,
+      includeUnregistered: false,
+      today: '2027-01-05',
+    });
+    const gtVisa = lpGreatTree.find((r) => r.card?.id === 'ctbc-linepay-visa');
+    expect(gtVisa?.effectiveRate).toBe(1.5);
+    expect(gtVisa?.paymentMethods).not.toContain('LINE Pay');
+
+    // Fubon Digital 2027 continues 2% with 5,000 monthly min spend
+    const fubonDig = recommendOptions(cards, campaigns, {}, {
+      categories: ['網購'],
+      region: '台灣',
+      amount: 5000,
+      includeUnregistered: false,
+      today: '2027-01-05',
+    });
+    expect(fubonDig.find((r) => r.card?.id === 'fubon-digital')?.effectiveRate).toBe(2);
+
+    // EasyWallet 2027 Q1 Friday: standalone tier 3% (cap 300) + Friday +2% on card-bound EasyWallet
+    const ewFri = recommendOptions(cards, campaigns, {}, {
+      categories: ['餐飲'],
+      region: '台灣',
+      amount: 200,
+      includeUnregistered: false,
+      today: '2027-01-08', // Friday
+    });
+    const ewStandalone = ewFri.find((r) => r.card === null && r.paymentMethods.includes('悠遊付'));
+    expect(ewStandalone?.effectiveRate).toBe(3);
+    expect(ewStandalone?.appliedCampaigns[0]?.campaign.id).toBe('easywallet-monthly-tier-2027q1');
+    const ewCardFri = ewFri.find((r) => r.card !== null && r.paymentMethods.includes('悠遊付'));
+    expect(ewCardFri?.appliedCampaigns.some((ac) => ac.campaign.id === 'easywallet-friday-member-2027q1')).toBe(true);
+
+    // JKOPay 2027 H1 day 5: 30% capped at 50 coins
+    const jkoDay5 = recommendOptions(cards, campaigns, {}, {
+      categories: ['餐飲'],
+      region: '台灣',
+      amount: 200,
+      includeUnregistered: true,
+      today: '2027-01-05',
+    });
+    const jkoBest = jkoDay5.find((r) => r.paymentMethods.includes('街口支付'));
+    expect(jkoBest?.appliedCampaigns.some((ac) => ac.campaign.id === 'jkopay-day5-member-2027h1')).toBe(true);
+    expect(jkoBest?.appliedCampaigns.find((ac) => ac.campaign.id === 'jkopay-day5-member-2027h1')?.addedRewardAmount).toBe(50);
+  });
 });

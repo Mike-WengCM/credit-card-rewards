@@ -3498,5 +3498,109 @@
       "公用事業代繳"
     ],
     "defaultRegion": "台灣"
+  },
+  {
+    "name": "玲廊滿藝",
+    "aliases": [
+      "LALUNG"
+    ],
+    "categories": [
+      "統一集團",
+      "生活百貨"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "DUSKIN",
+    "aliases": [
+      "樂清",
+      "Duskin"
+    ],
+    "categories": [
+      "統一集團",
+      "居家"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "統一友友旅行社",
+    "aliases": [
+      "友友旅行社"
+    ],
+    "categories": [
+      "統一集團",
+      "旅行社"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "統一夢公園",
+    "aliases": [
+      "夢公園"
+    ],
+    "categories": [
+      "統一集團",
+      "生活百貨"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "統一商場",
+    "aliases": [],
+    "categories": [
+      "統一集團",
+      "百貨"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "太子文旅",
+    "aliases": [
+      "太子會館"
+    ],
+    "categories": [
+      "統一集團",
+      "國內飯店"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "ZARA",
+    "aliases": [
+      "zara",
+      "Zara"
+    ],
+    "categories": [
+      "服飾"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "lululemon",
+    "aliases": [
+      "Lululemon",
+      "露露檸檬"
+    ],
+    "categories": [
+      "運動",
+      "服飾"
+    ],
+    "defaultRegion": "台灣"
+  },
+  {
+    "name": "すき家SUKIYA",
+    "aliases": [
+      "すき家",
+      "SUKIYA",
+      "sukiya",
+      "食其家"
+    ],
+    "categories": [
+      "餐飲",
+      "日系餐飲",
+      "速食"
+    ],
+    "defaultRegion": "台灣",
+    "channel": "physical"
   }
 ]
