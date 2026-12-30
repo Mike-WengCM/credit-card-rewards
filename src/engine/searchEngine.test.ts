@@ -834,7 +834,7 @@ describe('searchEngine regression suite', () => {
       region: '台灣',
       amount: 1000,
       includeUnregistered: true,
-      today: '2027-01-05',
+      today: '2027-01-13',
     });
     const jiheLopia = lopia2027.find((r) => r.card?.id === 'ubot-jihe');
     expect(jiheLopia?.effectiveRate).toBe(6);
@@ -871,7 +871,7 @@ describe('searchEngine regression suite', () => {
       region: '台灣',
       amount: 20000,
       includeUnregistered: true,
-      today: '2027-01-05',
+      today: '2027-01-13',
     });
     expect(jihe20k.find((r) => r.card?.id === 'ubot-jihe')?.effectiveRate).toBe(4);
 
@@ -996,7 +996,7 @@ describe('searchEngine regression suite', () => {
       region: '台灣',
       amount: 300,
       includeUnregistered: true,
-      today: '2027-01-05',
+      today: '2027-01-13',
     });
     expect(lpSukiya.find((r) => r.card?.id === 'ctbc-linepay-jcb')?.effectiveRate).toBe(10);
 
@@ -1007,7 +1007,7 @@ describe('searchEngine regression suite', () => {
       region: '台灣',
       amount: 300,
       includeUnregistered: false,
-      today: '2027-01-05',
+      today: '2027-01-13',
     });
     expect(lpPoyaUnreg.find((r) => r.card?.id === 'ctbc-linepay-visa')?.effectiveRate).toBe(1);
 
@@ -1017,7 +1017,7 @@ describe('searchEngine regression suite', () => {
       region: '台灣',
       amount: 300,
       includeUnregistered: true,
-      today: '2027-01-05',
+      today: '2027-01-13',
     });
     expect(lpPoyaReg.find((r) => r.card?.id === 'ctbc-linepay-visa')?.effectiveRate).toBe(5);
 
