@@ -1750,7 +1750,7 @@
     "tier": "晶緻卡",
     "network": "JCB",
     "rewardCurrency": "LINE POINTS",
-    "validUntil": "2026-12-31",
+    "validUntil": "2027-12-31",
     "sourceUrl": "https://www.fubon.com/banking/personal/credit_card/all_card/omiyage/omiyage.htm",
     "excludedCategories": [
       "超商",
@@ -1870,6 +1870,123 @@
           }
         ],
         "sourceUrl": "https://www.fubon.com/banking/personal/credit_card/all_card/omiyage/omiyage.htm"
+      },
+      {
+        "validFrom": "2027-01-01",
+        "validUntil": "2027-12-31",
+        "label": "2027 年度權益",
+        "sourceUrl": "https://www.fubon.com/banking/personal/credit_card/all_card/omiyage/omiyage.htm",
+        "excludedCategories": [
+          "超商",
+          "全聯",
+          "繳稅",
+          "公用事業代繳",
+          "特約商店分期",
+          "YouTube/Spotify/Google等指定平台",
+          "歐洲經濟區實體商店",
+          "紐西蘭地區實體及線上商店",
+          "澳洲地區實體及線上商店"
+        ],
+        "prerequisites": [
+          "需設定富邦帳戶自動扣繳或申請電子帳單，否則國內/日韓基本回饋降為 0.5%",
+          "歐洲經濟區實體商店、紐西蘭與澳洲地區商店及特約商店分期不列入一般消費回饋"
+        ],
+        "rules": [
+          {
+            "name": "日韓泰旅遊基本回饋（無上限 3%）",
+            "region": [
+              "日本",
+              "韓國",
+              "泰國"
+            ],
+            "categories": [
+              "一般消費",
+              "海外實體",
+              "網購"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 3.0,
+            "monthlyCap": null,
+            "requiresRegistration": false,
+            "notes": [
+              "日韓泰消費 3% LINE POINTS/現金回饋無上限；搭配當季登錄活動單筆滿 NT$1,000 可再加碼 3%（合計 6%，每季上限 1,000 元）"
+            ]
+          },
+          {
+            "name": "國內一般消費",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "一般消費"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "LINE Pay",
+              "街口支付",
+              "Pi 拍錢包",
+              "悠遊付",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 1.0,
+            "monthlyCap": null,
+            "requiresRegistration": false,
+            "notes": [
+              "1% LINE POINTS/現金回饋無上限（需設電子帳單或富邦帳戶自扣）"
+            ]
+          },
+          {
+            "name": "其他海外一般消費",
+            "region": [
+              "海外"
+            ],
+            "categories": [
+              "一般消費"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡",
+              "Google Pay",
+              "Samsung Pay"
+            ],
+            "rate": 1.0,
+            "monthlyCap": null,
+            "requiresRegistration": false,
+            "notes": [
+              "日韓泰以外海外地區享 1% 無上限（排除歐洲經濟區實體商店、紐西蘭與澳洲地區商店）"
+            ]
+          },
+          {
+            "name": "保費回饋",
+            "region": [
+              "台灣"
+            ],
+            "categories": [
+              "保費"
+            ],
+            "merchants": [],
+            "paymentMethods": [
+              "實體卡",
+              "線上刷卡"
+            ],
+            "rate": 0.5,
+            "monthlyCap": null,
+            "requiresRegistration": false,
+            "notes": [
+              "0.5% 無上限或可選分期 0 利率（二擇一）"
+            ]
+          }
+        ]
       }
     ]
   },
